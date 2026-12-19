@@ -1,0 +1,12 @@
+contribution   FIXED  SEEDED(G1)  SEEDED(G2)  REAL
+REAL           1.000       1.000       1.000  1.000
+KEYED          1.000       0.000       0.000  0.000
+GEN-SPECIAL    1.000       1.000       0.690  0.693
+PARTIAL        1.000       0.996       0.944  0.932
+
+G3(q): ring controls share q of the traces and fills them with pairs of at most 64 bytes
+q     GEN-SPECIAL SEEDED  REAL   gain  predicted q*(1-REAL)
+0.0                0.690  0.693  -0.003  +0.000
+0.1                0.719  0.693  +0.026  +0.031
+0.3                0.781  0.693  +0.088  +0.092
+0.5                0.855  0.693  +0.162  +0.154

@@ -31,3 +31,7 @@ Run one at a time; pre-register each (PREREG.md before any result, sha256 in RES
   synthesis: open generator, contribution committed first, tasks drawn with randomness revealed after the commit.
 - NEXT candidates: E9 (done above) what an unenumerable task generator looks like for code (fuzzing, property tests, held-out
   downstream builds); E10 partial knowledge and generalizing keys (relax the E8 cartoon).
+- E11 DONE (E11-seeded-tests/RESULTS.md, pre-registered, 4/4 held, mostly by construction): commit then draw
+  removes answer keys (1.0 -> 0.0); real-use traces align test score with usefulness (within 0.012); poisoning a
+  share q of traces buys about q*(1 - usefulness). Demand ('is it wanted') still reduces to P2: whose needs set
+  the task distribution.
