@@ -1,0 +1,4 @@
+funded n=32  fit log(usd) = 13.30 + 0.84 x   R^2=0.400
+SD(log usd) = 1.050   residual SD (fitted slope, ddof 2) = 0.827
+residual SD if slope forced to 1 = 0.823
+check: SD(log usd)*sqrt(1-R^2) = 0.813
