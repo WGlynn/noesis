@@ -8,7 +8,9 @@ Run one at a time; pre-register each (PREREG.md before any result, sha256 in RES
   frictions, since it pays itself). Compare rate estimators (mean, median, trimmed, per-payer cap, an imperfect
   payer-independence flag q, cost-floor/ceiling clamp) incl. Sybil payer identities; find the boundary where
   manipulation stops paying. Noise calibrated from data/deepfunding (E2-peg/calibrate_sigma.py).
-- E3 judge selection: price vs coarse-verdict vs ranking calibration, with deliberately correlated judges and the
+- E3 DONE (E3-judges/RESULTS.md): calibrate on order not price; never weight by agreement (bloc takes
+  0.91-1.00 when sharp); audits must be unpredictable (selective ring falls to 0.02-0.10 weight).
+  Original entry: judge selection: price vs coarse-verdict vs ranking calibration, with deliberately correlated judges and the
   selective ring from docs/research/calibrated-judges-2026-11-18.md.
 - E4 DONE (E4-clawback/RESULTS.md): vesting and bonds are worth only the detection they ride on plus an existing
   cost gap; for acyclic wash, deterrence with a fair honest margin needs c_fake ~1.8x c_real; two traces beat one.

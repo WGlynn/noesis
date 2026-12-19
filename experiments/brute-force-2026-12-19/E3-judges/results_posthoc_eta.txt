@@ -1,0 +1,16 @@
+eta=20.0  PRICE   PREDICTABLE  0.955  bloc 0.246  ring 0.208  infl +0.108
+eta=20.0  RANK    PREDICTABLE  0.965  bloc 0.258  ring 0.184  infl +0.091
+eta=20.0  COARSE  PREDICTABLE  0.962  bloc 0.253  ring 0.176  infl +0.084
+eta=20.0  AGREE   PREDICTABLE  0.869  bloc 0.921  ring 0.013  infl +0.014
+eta=20.0  PRICE   RANDOM       0.956  bloc 0.297  ring 0.104  infl +0.041
+eta=20.0  RANK    RANDOM       0.962  bloc 0.346  ring 0.079  infl +0.029
+eta=20.0  COARSE  RANDOM       0.961  bloc 0.342  ring 0.079  infl +0.027
+eta=20.0  AGREE   RANDOM       0.872  bloc 0.913  ring 0.013  infl +0.008
+eta=50.0  PRICE   PREDICTABLE  0.949  bloc 0.175  ring 0.219  infl +0.113
+eta=50.0  RANK    PREDICTABLE  0.964  bloc 0.226  ring 0.143  infl +0.066
+eta=50.0  COARSE  PREDICTABLE  0.937  bloc 0.217  ring 0.139  infl +0.065
+eta=50.0  AGREE   PREDICTABLE  0.876  bloc 1.000  ring 0.000  infl +0.009
+eta=50.0  PRICE   RANDOM       0.949  bloc 0.250  ring 0.040  infl +0.016
+eta=50.0  RANK    RANDOM       0.960  bloc 0.354  ring 0.020  infl +0.009
+eta=50.0  COARSE  RANDOM       0.943  bloc 0.339  ring 0.016  infl +0.003
+eta=50.0  AGREE   RANDOM       0.879  bloc 1.000  ring 0.000  infl +0.004
