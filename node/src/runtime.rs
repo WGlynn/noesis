@@ -102,7 +102,10 @@ pub struct Constitution {
     /// base units) a submission must post as a live bonded cell. `0` ⇒ INERT (no bond required, blocks
     /// carry no `bonds`, byte-identical to pre-L5 — the `pow_enforced`/`vesting_w`/`work_clock_ceiling`
     /// precedent). When `> 0` every cell must be bonded; a bond is refunded iff its cell banks novelty
-    /// and burned iff it scores zero, so a K-junk flood costs `K · submission_deposit`.
+    /// and burned iff it scores zero, so a K-DUPLICATE flood costs `K · submission_deposit`. Varied
+    /// valueless content banks novelty and is refunded: open gap, pinned by
+    /// `tests/submission_deposit.rs::varied_junk_is_refunded_today_open_gap` (designed fix: refund on
+    /// realized use).
     /// ⚑ ACTIVATION IS A GOVERNANCE ACT ON A LIVE CHAIN, never a genesis default: a bond requires
     /// circulating JUL (a coinbase must have paid a submitter first), so a genesis with `> 0` and zero
     /// seeded JUL cannot produce a non-empty block. It also requires `control_binding` (the
@@ -677,8 +680,8 @@ pub struct PowSeal {
 /// already in canonical commit order. Assembly is presentation-independent — no producer
 /// can bias which cell lands in which slot (the temporal-order strategyproofness guarantee).
 /// A Bound-B commit-deposit (`docs/RESOURCE-DOS-BOUNDING.md` §Bound B): the escrow that attaches a
-/// cost to the ACT of submission, refunded iff the bonded cell is a genuine contribution and burned
-/// iff it scores zero novelty — the SAME per-cell predicate the attribution gate already computes, so
+/// cost to the ACT of submission, refunded iff the bonded cell banks novelty (novel, not necessarily
+/// genuine: varied junk is refunded, the pinned open gap) and burned iff it scores zero novelty — the SAME per-cell predicate the attribution gate already computes, so
 /// no new judgment/oracle (SubstrateGeometryMatch). Keyed by `for_cell` (not positional) so
 /// `Block::assemble`'s canonical permutation can never misalign a bond with the wrong cell.
 #[derive(Clone)]

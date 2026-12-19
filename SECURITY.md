@@ -81,8 +81,10 @@ to genuinely contribute.
     name wash-building as open with a designed-not-built solution.
 
 ### 2. DoS / spam — split into two distinct threats (be precise here)
-- **Economic spam (point-farming): ✅ built & tested.** Flooding the chain with junk or variations
-  is *unprofitable by construction* — it scores 0 (class 1 above), so there is no incentive to do it.
+- **Economic spam (point-farming): partly built.** Flooding the chain with VARIATIONS (near-duplicates)
+  scores 0 (class 1 above), so it is unprofitable by construction. VARIED junk does not score 0: novel
+  coverage earns standing in proportion to its length whatever its worth (correction 2026-12-19; known since
+  `docs/SYBIL-SURFACE-deployed-franchise-2026-07-19.md`). That is the open value problem, not a spam bound.
 - **Validator sybil cost: ✅ built & tested.** Consensus eligibility requires `MIN_STAKE`; the number
   of eligible identities is bounded by `capital / MIN_STAKE` (`audit_a3_sybil_splitting_is_bounded_by_min_stake`).
 - **Dispute/escalation spam: ✅ bounded.** A griefer spamming challenges pays doubling bonds (`2^k·B`)
@@ -93,7 +95,9 @@ to genuinely contribute.
   (`Constitution.max_mempool`; `Node::submit` rejects admission once the pool is at the cap — a
   deterministic, economics-independent ceiling, ✅ built & tested:
   `runtime.rs::resource_dos_flood_is_bounded_by_mempool_cap`). The **economic teeth** — a commit-deposit
-  refunded on genuine contribution / forfeited on junk, making a K-junk flood cost K·d — is now ✅ built &
+  refunded when the cell banks novelty / forfeited when it scores zero, making a K-DUPLICATE flood cost K·d
+  (varied junk banks novelty and is refunded today: the open gap pinned by
+  `tests/submission_deposit.rs::varied_junk_is_refunded_today_open_gap`; designed fix: refund on realized use) — is ✅ built &
   tested (L5: `runtime.rs` `check_bonds`/`apply_transition`, `tests/submission_deposit.rs`). Refund = the
   bonded cell stays live; burn = retire exactly one instance ⇒ conservation by construction. ⚑ activation
   is a governance act on a live chain, gated behind control binding (`Constitution::control_binding`,

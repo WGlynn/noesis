@@ -1,7 +1,7 @@
 //! L5 — Bound-B commit-deposit (`docs/RESOURCE-DOS-BOUNDING.md` §Bound B). Consensus-adjacent
 //! (forfeiture is value movement), so the load-bearing property is VALUE CONSERVATION: a bond is
-//! either left live (refund) or retired (burn), never created or moved. Proves a K-junk flood costs
-//! `K·d`, an honest contribution is made whole, the refund/burn is PER-CELL (not per-contributor), and
+//! either left live (refund) or retired (burn), never created or moved. Proves a K-duplicate flood costs
+//! `K·d` (VARIED junk is refunded today: the open-gap pin at the end), an honest contribution is made whole, the refund/burn is PER-CELL (not per-contributor), and
 //! a fake/underfunded/non-JUL/duplicate/double-spent bond is rejected. `submission_deposit` is ⚑
 //! Will-gated; every test supplies its own. Each test names the anti-theater break that turns it RED.
 
@@ -265,4 +265,43 @@ fn forfeit_burns_exactly_one_instance_not_a_clone() {
 
     assert_eq!(before - live_jul(&l), D, "a forfeit burns exactly one instance (D), never the clone too (2D)");
     assert_eq!(l.token_cells.iter().filter(|c| c.id == 7000).count(), 1, "exactly one duplicate remains");
+}
+
+// ---- OPEN GAP, pinned: varied junk is refunded today ----
+
+/// The refund predicate keys on NOVELTY, so the K·d flood above holds only for junk that copies what is
+/// already on chain. VARIED valueless content (here: K distinct pseudo-random payloads from a fresh
+/// contributor) banks novelty, so every bond is refunded and the flood costs nothing beyond lockup.
+/// Known since `docs/SYBIL-SURFACE-deployed-franchise-2026-07-19.md`; pinned 2026-12-19 because no test
+/// covered it and the docs claimed the opposite. The designed fix is refund on realized use
+/// (ARCHITECTURE.md, v(S) section 4). When it lands this test MUST be inverted: varied junk with no
+/// downstream use forfeits K·d. ANTI-THEATER: if this goes RED without that fix, the refund rule changed
+/// silently — find out what changed before touching the assertion.
+#[test]
+fn varied_junk_is_refunded_today_open_gap() {
+    const K: u64 = 5;
+    let (mut l, ids) = seeded(K);
+    let before = live_jul(&l);
+    let mut s: u64 = 0x9E37_79B9_7F4A_7C15;
+    let mut props = vec![];
+    let mut bonds = vec![];
+    for k in 0..K {
+        let junk: Vec<u8> = (0..400)
+            .map(|_| {
+                s ^= s << 13;
+                s ^= s >> 7;
+                s ^= s << 17;
+                (s & 0xff) as u8
+            })
+            .collect();
+        let j = cell(200 + k, b"mallory", &junk);
+        props.push((j.clone(), com(1, 50 + k as u8)));
+        bonds.push(bond(j.id, jul_cell(ids[k as usize], b"sub", D)));
+    }
+    let b = Block::assemble(1, &props).with_bonds(bonds);
+    l = apply_block(l, &b, &con()).expect("varied-junk block applies");
+    assert_eq!(live_jul(&l), before, "OPEN GAP: varied junk banks novelty, so no bond is forfeited");
+    for k in 0..K {
+        assert!(l.token_cells.iter().any(|c| c.id == ids[k as usize]), "each varied-junk bond is refunded today");
+    }
 }
