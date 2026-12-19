@@ -35,3 +35,6 @@ Run one at a time; pre-register each (PREREG.md before any result, sha256 in RES
   removes answer keys (1.0 -> 0.0); real-use traces align test score with usefulness (within 0.012); poisoning a
   share q of traces buys about q*(1 - usefulness). Demand ('is it wanted') still reduces to P2: whose needs set
   the task distribution.
+- E12 DONE (E12-task-mixture/ANALYSIS.md, derivation): P2 candidate = capped mixture of independent task sources
+  (paid demand, downstream traces, spec draws, standing-weighted requests); capturing sources of total share Q tilts
+  scores by at most Q*(1 - usefulness). Open: collusion across all sources; who sets the caps. Design choice is Will's.
