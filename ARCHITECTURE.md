@@ -582,7 +582,9 @@ September-October 2026 research:
 - **Layered anchors; "outside" means too costly for this attacker to move**
   (`docs/research/layered-anchors-2026-10-16.md`; designed, not measured). Stack anchors rooted in different
   scarce resources (capital, energy, time) so a ring has to look independent in every layer at once; the
-  faking cost multiplies only if the roots can't be bought together. Task labels come from realized use one
+  faking cost multiplies only across independent detecting layers that destroy the fake's sunk cost (and where
+  capital is locked for a time layer's duration); priced layers mostly add, per identity, and roots bought together
+  collapse either (E13, `experiments/brute-force-2026-12-19/E13-layers/NOTE.md`). Task labels come from realized use one
   layer up; proof of work anchors independence and bootstrap, not worth; revenue needs an oracle. Brains
   that disagree on prices give a signal, not noise (OPH-style local consistency; Glynn 2026, *Value Disputes
   Are Missing Dimensions*): a fake that fools one judge but not the others should

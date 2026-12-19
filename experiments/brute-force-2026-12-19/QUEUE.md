@@ -42,3 +42,6 @@ Run one at a time; pre-register each (PREREG.md before any result, sha256 in RES
 ## Round 2 review (REVIEW-round2.md): round 2 re-expressed P1, it did not narrow it. Capability is testable (never
   P1); independence of demand reappears as independence of task sources. Prior art: October trilemma, PoR spot
   checks, reusable holdout, contamination. E12's mixture is weaker than the October conjunctive anchors. P1 open.
+- E13 DONE (E13-layers/NOTE.md, arithmetic on October's open test 2, skeptic-checked): across layers priced costs
+  mostly add (per identity; locked capital over time multiplies), independent detectors that destroy a sunk cost
+  multiply, shared assets and correlated blind spots collapse. ARCHITECTURE.md:585 wording softened accordingly.
