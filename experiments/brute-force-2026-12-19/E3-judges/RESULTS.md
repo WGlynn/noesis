@@ -1,5 +1,7 @@
 # E3 results: what judges should report, and how to weight them (2026-12-19 ~16:00 CT)
 
+> **Same-day review (REVIEW-round2.md) supersedes the headline here:** the quoted numbers are post-hoc; agreement weighting suppressed the selective ring best (ring weight 0.013), a trade-off this file did not report.
+
 PREREG.md sha256: 41c2b9ea371089277afde677bac4545d99883238d95826a0101d9b82958d6c92 (prereg.sha256). Script:
 e3_sim.py (10 seeds, rounds 21-40 scored). Raw: results_raw.txt. Post-hoc, labeled, not pre-registered:
 results_posthoc_eta.txt (same model at eta 20 and 50).

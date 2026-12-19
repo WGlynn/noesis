@@ -1,5 +1,7 @@
 # E4 results: vesting, clawback and bonds against faked use (2026-12-19 ~15:40 CT)
 
+> **Same-day review (REVIEW-round2.md) supersedes the headline here:** the 1.8x figure is a grid artifact; the general statement is c_fake above c_real plus the honest margin, with the multiple depending on margin and discount.
+
 PREREG.md sha256: 9041bd003f810b72d3e61b3966841ad9d95960f1d443a8cc567baf5b0510b4c0 (prereg.sha256). Script:
 e4_sim.py (deterministic grid). Raw output: results_raw.txt. Post-hoc check (not pre-registered, labeled):
 e4_margin_posthoc.py, results_posthoc.txt.

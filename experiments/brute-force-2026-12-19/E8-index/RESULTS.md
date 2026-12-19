@@ -1,5 +1,7 @@
 # E8 results: faking a transfer test vs doing the work (2026-12-19 ~16:40 CT)
 
+> **Same-day review (REVIEW-round2.md) supersedes the headline here:** the 10-100x range holds only at a key-to-skill cost ratio of 0.1; 'knowledge is generative' is built into the cartoon; known as benchmark contamination.
+
 PREREG.md sha256: a4ebb465087e1e3ce2df92e254e6ec9a498299973917b4d5382247b8124337e9. Script: e8_calc.py
 (deterministic). Raw: results_raw.txt.
 

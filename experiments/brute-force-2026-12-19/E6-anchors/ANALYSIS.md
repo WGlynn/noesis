@@ -1,5 +1,7 @@
 # E6: what can anchor independence? A taxonomy by cost to fake (2026-12-19 ~16:30 CT)
 
+> **Same-day review (REVIEW-round2.md) supersedes the headline here:** the taxonomy restates the October trilemma (time, capital, authority); the 1.8x condition it cites is a grid artifact.
+
 Status: derivation, not an experiment. It organizes E2, E3, E4 and the nature sweep into one table and names
 what E7 and E8 test.
 

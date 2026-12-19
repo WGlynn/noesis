@@ -1,5 +1,7 @@
 # E12: who sets the task distribution? A capped mixture instead of a decider (2026-12-19 ~16:50 CT)
 
+> **Same-day review (REVIEW-round2.md) supersedes the headline here:** the capped mixture is dilution, not a bound, and not the finality floor (a conjunction with vetoes); a funded ring can hold three of four sources; paid demand reopens money-to-standing. The October conjunctive-anchor design stands stronger.
+
 Status: derivation and design candidate, built on E11's measured bound. Not built, not simulated beyond E11. A
 binding design choice for Noesis is Will's call; this lays out the option.
 

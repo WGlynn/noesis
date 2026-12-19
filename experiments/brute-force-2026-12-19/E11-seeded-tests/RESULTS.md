@@ -1,5 +1,7 @@
 # E11 results: tests drawn after the contribution is fixed (2026-12-19 ~16:40 CT)
 
+> **Same-day review (REVIEW-round2.md) supersedes the headline here:** the commit step was not tested (the commitment hashed a name, the beacon was a counter); H3 is a sample estimating its own distribution; the chain relabels P1 rather than narrowing it.
+
 PREREG.md sha256: 5a11fc6b16719293c0010e28ed7cdf0e6198f0ae1f16b88802cabaeb0f7fe19c. Script: e11_seeded.py.
 Raw: results_raw.txt.
 
