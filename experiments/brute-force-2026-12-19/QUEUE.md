@@ -27,5 +27,7 @@ Run one at a time; pre-register each (PREREG.md before any result, sha256 in RES
 - E7 DONE (analytic, in E6): burned money anchors pay (ring loses 1 - y per unit) but must never write standing.
 - E8 DONE (E8-index/RESULTS.md): fresh tasks from a large space make faking 10-100x real work; any leaked task
   pool caps the fake's cost at P/2 keys. The index route needs a task generator nobody can enumerate.
-- NEXT candidates: E9 what an unenumerable task generator looks like for code (fuzzing, property tests, held-out
+- E9 DONE (E9-task-source/NOTE.md, literature + design idea): AI evals already ran E8 (contamination);
+  synthesis: open generator, contribution committed first, tasks drawn with randomness revealed after the commit.
+- NEXT candidates: E9 (done above) what an unenumerable task generator looks like for code (fuzzing, property tests, held-out
   downstream builds); E10 partial knowledge and generalizing keys (relax the E8 cartoon).
