@@ -133,8 +133,8 @@ It is also the answer to "isn't this gameable by paying?": on-chain, money never
 recognition, nor into weight over the measure.
 
 "Unpurchasable" means on-chain. Nothing stops a holder selling the keys or renting the vote off-chain; the
-design answer is to make that sale buy nothing, in four parts, two of them built
-([`DESIGN-sale-buys-nothing.md`](DESIGN-sale-buys-nothing.md)).
+adopted direction is to make that sale buy nothing; a same-day review found the current parts only raise the cost
+of a naive sale ([`DESIGN-sale-buys-nothing.md`](DESIGN-sale-buys-nothing.md)).
 
 ## Two value problems — don't conflate them
 

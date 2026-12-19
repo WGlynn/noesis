@@ -56,7 +56,9 @@ including Bitcoin and every PoS chain — has dissolved. Don't claim it. Name it
 **Update 2026-12-19 (design decision, not built):** the closure route is adopted in
 [`DESIGN-sale-buys-nothing.md`](DESIGN-sale-buys-nothing.md): do not try to prevent the sale or rental, make it buy
 nothing (standing tied to behavior 🟡, the permanent cold key ✅, secret ballots for governance 🔬, the floor ✅).
-Renting finality votes stays open. Until parts 1 and 3 are built, the verdict above stands.
+Renting finality votes stays open. A same-day devil's-advocate review found the parts fall short as written (the
+cold key can be burned by a buyer; a freeze does not reach finality weight; see the review at the top of that doc),
+so the verdict above stands.
 
 ---
 

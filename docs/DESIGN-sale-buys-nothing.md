@@ -5,6 +5,28 @@
 > affected but we can put a pin in that for now"). Two of the four parts are built in the reference node; one is
 > designed and not wired; one is not designed yet. Status marks: ✅ built · 🟡 designed · 🔬 open.
 
+> **Review, same day (devil's-advocate subagent; the code findings re-checked by hand): the headline overclaims.
+> Read this doc as a direction under review, not a closure.**
+> - **Part 2 is weaker than stated.** A buyer can burn the cold key. Cold operations accept any unused index up
+>   to the last (`identity_key.rs:383`, floor check `:558`, floor set to `j + 1` at `:605`), and unlike the hot
+>   key (`ROTATION_LEAF`, `:111`) no cold leaf is reserved, so operations at the last indices push the floor past
+>   the end and no cold operation is ever valid again. An escrow can release payment once that is visible on
+>   chain. And a freeze stops new credit only: finality weight never reads key cells (`identity_key.rs:12-13`;
+>   a test asserts the same finality weight with and without key operations, `:1727-1730`).
+> - **Part 4 is not a defense against a sale.** The floor does not care who holds the weight (with both sides
+>   present: `a + 2b >= 2`, `a >= 1/2`, `b >= 1/2`, `runtime.rs:1915-1917`). A bought bloc adds to honest voters;
+>   it only sets how large a bloc must be to matter, and a bloc over half the standing can halt finality by
+>   abstaining.
+> - **Part 1, as described, turns a sale into a subscription**, and shifts relative share toward always-on,
+>   capital-funded contributors (shares are relative). The `Decay` op takes any amount with no schedule
+>   (`lib.rs:676`), so wiring it means designing it from scratch.
+> - **Prior art not cited below:** Dark DAOs (Daian, Kell, Miers, Juels, 2018); Complete Knowledge (Kelkar et al.,
+>   CCS 2024, ePrint 2023/044); Liquefaction (Austgen et al., 2024, arXiv 2412.02634). Keys generated or
+>   encumbered in trusted hardware leave the seller no copy and defeat key-change defenses, MACI's included.
+>   Their proposed countermeasure, proofs of complete knowledge, is a candidate fifth part.
+> - **Honest restatement until revised:** the four parts raise the cost of a naive sale; a prepared buyer pays
+>   little extra, and rental stays open.
+
 ## The problem
 
 Standing in Noesis is soulbound. The type script makes reassigning it to another identity unrepresentable, so
@@ -85,4 +107,4 @@ of its dimension; below that, it cannot finalize anything on its own or with cap
 ## Public-claim rule
 
 Wherever "standing cannot be bought" is said, say both halves: the sale cannot be prevented, and the design aims to
-make it buy nothing, with the per-part status above. Never round parts 1 or 3 up to built.
+make it buy nothing (today the parts only raise the cost of a naive sale; see the review at the top), with the per-part status above. Never round parts 1 or 3 up to built.
