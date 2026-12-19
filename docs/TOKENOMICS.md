@@ -129,8 +129,12 @@ This is the sentence the whole tokenomics exists to protect:
 > as contribution.
 
 This is what separates Noesis from proof-of-stake, where influence simply *is* wealth.
-It is also the answer to "isn't this gameable by paying?": money never converts into
+It is also the answer to "isn't this gameable by paying?": on-chain, money never converts into
 recognition, nor into weight over the measure.
+
+"Unpurchasable" means on-chain. Nothing stops a holder selling the keys or renting the vote off-chain; the
+design answer is to make that sale buy nothing, in four parts, two of them built
+([`DESIGN-sale-buys-nothing.md`](DESIGN-sale-buys-nothing.md)).
 
 ## Two value problems — don't conflate them
 

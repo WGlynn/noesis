@@ -361,7 +361,8 @@ test, gate, or constitutional constant. Per [AA#2: claim-needs-structural-enforc
    (`runtime.rs:1523`).
 6. **Public-claim rule:** wherever "cannot be bought" is claimed, state the recorded residual —
    the type-script makes on-chain reassignment unrepresentable; it does not and cannot prevent
-   off-chain account sale.
+   off-chain account sale. Since 2026-12-19, add the closure route (a route, not yet a fix) with its per-part status: the design
+   aims to make the sale buy nothing (`DESIGN-sale-buys-nothing.md`; two of four parts built).
 
 ---
 

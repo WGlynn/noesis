@@ -50,8 +50,13 @@ channel through the back door?
   out-of-protocol, uncoordinated, individually-priced act rather than a smooth on-chain market). That raises
   the cost of a rental cartel but does not dissolve it.
 
-**Verdict:** transfer closed (✅); *renting/bribery* is the honestly-open residual that no franchise system —
+**Verdict:** transfer closed (✅); *renting/bribery* is the honestly-open residual that no franchise system we know of —
 including Bitcoin and every PoS chain — has dissolved. Don't claim it. Name it as shared open ground.
+
+**Update 2026-12-19 (design decision, not built):** the closure route is adopted in
+[`DESIGN-sale-buys-nothing.md`](DESIGN-sale-buys-nothing.md): do not try to prevent the sale or rental, make it buy
+nothing (standing tied to behavior 🟡, the permanent cold key ✅, secret ballots for governance 🔬, the floor ✅).
+Renting finality votes stays open. Until parts 1 and 3 are built, the verdict above stands.
 
 ---
 
@@ -142,7 +147,9 @@ gate — built and tested. The four indirect surfaces resolve to **three named r
 them is what earns a serious researcher's trust:
 
 1. **Franchise renting / bribery (delegation)** — non-transferable ≠ non-rentable. Honestly unsolved
-   *everywhere*; shared open ground, not a Noesis-specific hole. 🔬
+   *everywhere*; shared open ground, not a Noesis-specific hole. 🔬 Closure route adopted 2026-12-19, not
+   built: [`DESIGN-sale-buys-nothing.md`](DESIGN-sale-buys-nothing.md) (its part 1, standing decay, is also the
+   design answer to residual 2 below).
 2. **Intra-dimension concentration (reputation accumulation)** — the floor is per-dimension, not per-identity;
    concentration of earned standing is un-floored and compounds into measure-governance. Design questions
    (standing decay? intra-dimension cap?) are open. 🔬 / ⚑
