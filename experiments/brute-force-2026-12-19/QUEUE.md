@@ -20,3 +20,12 @@ Run one at a time; pre-register each (PREREG.md before any result, sha256 in RES
 - N1 nature sweep (ETM ledger method, predictions before search): costly signalling (handicap vs index, differential
   vs flat cost; is PoW costly signalling?), neural credit assignment and value range adaptation, honeybee quorum,
   immune two-signal and danger model, greenbeards, thin-market price discovery. Not covered by ETM X5-X11.
+
+## Round 2 (2026-12-19 ~16:30, aimed at P1)
+- E6 DONE (E6-anchors/ANALYSIS.md, derivation): every signal that holds bottoms out in money that leaves the ring
+  or a measured property on unforeseeable tasks.
+- E7 DONE (analytic, in E6): burned money anchors pay (ring loses 1 - y per unit) but must never write standing.
+- E8 DONE (E8-index/RESULTS.md): fresh tasks from a large space make faking 10-100x real work; any leaked task
+  pool caps the fake's cost at P/2 keys. The index route needs a task generator nobody can enumerate.
+- NEXT candidates: E9 what an unenumerable task generator looks like for code (fuzzing, property tests, held-out
+  downstream builds); E10 partial knowledge and generalizing keys (relax the E8 cartoon).
