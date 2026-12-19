@@ -47,5 +47,24 @@ labels, and it generalizes to unseen repos — but the effect is **modest (~0.60
 not the moat.** This VINDICATES the prior framing (the predictive win is *upside*, small, not load-bearing);
 it does not resurrect a strong learned-value-oracle claim. The structural defense (253/253) remains the
 moat, unchanged. **(B)** jury value ≠ funding (ρ ≈ 0) and only weakly ~stars (ρ = +0.26).
+*(Correction 2026-12-19: "jury value ≠ funding" over-read the all-repo number; see the split below.)*
 
 Reproduce: `python rich_judge_backtest.py` (numpy + pandas + sklearn, Python 3.12).
+
+## (B) split, 2026-12-19: the near-zero hides two different answers
+
+76 of the 108 repos got no funding, so the all-repo ρ mixes two questions. Asked by Boardy; run with
+`funding_split.py` (reuses this backtest's own Bradley-Terry fit, so the all-repo ρ reproduces -0.053 exactly).
+
+- **Among the 32 funded repos, jury value tracks the money:** Spearman ρ = **+0.665** (bootstrap 95% +0.36 to
+  +0.85; no shuffle of 5000 matched it). Controlling for log stars it is still **+0.540**, so it is not only
+  popularity. It is a rate as well as an order: log(usd) = 13.30 + 0.84 × jury strength, R² 0.40, so one unit
+  of jury log-odds goes with about 2.3× the money.
+- **The jury does not separate funded from unfunded repos:** AUC 0.433 (0.5 = none), permutation p 0.28; the
+  unfunded set's median jury strength is, if anything, higher (+0.18 vs -0.14).
+
+**Reading.** The money and the jury agree on how much among the funded and disagree on who gets funded at
+all. The earlier line "jury value ≠ funding" is wrong as stated; the near-zero comes from the unfunded block.
+**Caveats:** n = 32; the money is grants (Gitcoin, retro rounds), decided by mechanisms with their own judgment,
+not purchases; Deep Funding jurors can see funding histories, so part of the agreement may be shared priors
+rather than independent confirmation.
