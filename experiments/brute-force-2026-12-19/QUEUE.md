@@ -10,8 +10,11 @@ Run one at a time; pre-register each (PREREG.md before any result, sha256 in RES
   manipulation stops paying. Noise calibrated from data/deepfunding (E2-peg/calibrate_sigma.py).
 - E3 judge selection: price vs coarse-verdict vs ranking calibration, with deliberately correlated judges and the
   selective ring from docs/research/calibrated-judges-2026-11-18.md.
-- E4 honest beats dishonest: vest + clawback on later independent use vs star / acyclic wash / dense ring /
+- E4 DONE (E4-clawback/RESULTS.md): vesting and bonds are worth only the detection they ride on plus an existing
+  cost gap; for acyclic wash, deterrence with a fair honest margin needs c_fake ~1.8x c_real; two traces beat one.
+  Original entry: honest beats dishonest: vest + clawback on later independent use vs star / acyclic wash / dense ring /
   laundering, with c_fake (cost to fake one unit of independent use) explicit; the poor-honest-patience failure.
+- N8, N9 DONE (etm 803c2d5): delayed credit splits provisional from settled; thin first prints are unreliable.
 - N1 nature sweep (ETM ledger method, predictions before search): costly signalling (handicap vs index, differential
   vs flat cost; is PoW costly signalling?), neural credit assignment and value range adaptation, honeybee quorum,
   immune two-signal and danger model, greenbeards, thin-market price discovery. Not covered by ETM X5-X11.

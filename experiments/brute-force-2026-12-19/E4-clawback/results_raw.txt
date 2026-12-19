@@ -1,0 +1,53 @@
+
+SINGLE-TRACE (B=0), e=0
+  h\c_fake     0   0.1  0.25   0.5  0.75   0.9
+  0            .     .     .     .     .     Y
+  0.001        .     .     .     .     .     Y
+  0.005        .     .     .     .     Y     Y
+  0.02         .     .     .     .     Y     Y
+  0.1          .     .     .     Y     Y     Y
+  0.5          .     Y     Y     Y     Y     Y
+  working cells: 14
+TWO-TRACE (bonds allowed), e=0
+  h\c_fake     0   0.1  0.25   0.5  0.75   0.9
+  0            .     .     .     .     Y     Y
+  0.001        .     .     .     .     Y     Y
+  0.005        .     .     .     .     Y     Y
+  0.02         .     .     .     .     Y     Y
+  0.1          .     .     Y     Y     Y     Y
+  0.5          Y     Y     Y     Y     Y     Y
+  working cells: 18
+  cells only bonds make work: [(0, 0.75), (0.001, 0.75), (0.1, 0.25), (0.5, 0)]
+    (0, 0.75) example design (a, W, B, W_B): (0, 0, 0.5, 200)
+    (0.001, 0.75) example design (a, W, B, W_B): (0, 0, 0.5, 200)
+    (0.1, 0.25) example design (a, W, B, W_B): (0, 1, 1, 10)
+    (0.5, 0) example design (a, W, B, W_B): (0, 1, 0.5, 10)
+
+SINGLE-TRACE (B=0), e=0.01
+  h\c_fake     0   0.1  0.25   0.5  0.75   0.9
+  0            .     .     .     .     .     Y
+  0.001        .     .     .     .     .     Y
+  0.005        .     .     .     .     Y     Y
+  0.02         .     .     .     .     Y     Y
+  0.1          .     .     .     Y     Y     Y
+  0.5          .     Y     Y     Y     Y     Y
+  working cells: 14
+TWO-TRACE (bonds allowed), e=0.01
+  h\c_fake     0   0.1  0.25   0.5  0.75   0.9
+  0            .     .     .     .     Y     Y
+  0.001        .     .     .     .     Y     Y
+  0.005        .     .     .     .     Y     Y
+  0.02         .     .     .     .     Y     Y
+  0.1          .     .     Y     Y     Y     Y
+  0.5          Y     Y     Y     Y     Y     Y
+  working cells: 18
+  cells only bonds make work: [(0, 0.75), (0.001, 0.75), (0.1, 0.25), (0.5, 0)]
+    (0, 0.75) example design (a, W, B, W_B): (0, 0, 0.5, 200)
+    (0.001, 0.75) example design (a, W, B, W_B): (0, 0, 0.5, 200)
+    (0.1, 0.25) example design (a, W, B, W_B): (0, 5, 0.5, 10)
+    (0.5, 0) example design (a, W, B, W_B): (0, 1, 0.5, 10)
+
+PAY-AT-ONCE (a=1,W=0,B=0), e=0 working cells: 0
+H1 single-trace works at (h=.005, c=.25), e=0: False
+H3 at h=0: single [0.9] two [0.75, 0.9] pay-now []
+H4 at h=.5 (two-trace, e=0): [0, 0.1, 0.25, 0.5, 0.75, 0.9]

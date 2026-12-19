@@ -1,0 +1,14 @@
+C:\Users\Will\noesis\experiments\brute-force-2026-12-19\E4-clawback\e4_sim.py:40: SyntaxWarning: invalid escape sequence '\c'
+  print("  h\c_fake " + " ".join(f"{c:>5}" for c in CF))
+  h\c_fake     0   0.1  0.25   0.5  0.75   0.9
+  h\c_fake     0   0.1  0.25   0.5  0.75   0.9
+  h\c_fake     0   0.1  0.25   0.5  0.75   0.9
+  h\c_fake     0   0.1  0.25   0.5  0.75   0.9
+margin>0.0  single    cells=14  low-h (wash) cells=[(0, 0.9), (0.001, 0.9), (0.005, 0.75), (0.005, 0.9)]
+margin>0.0  two-trace cells=18  low-h (wash) cells=[(0, 0.75), (0, 0.9), (0.001, 0.75), (0.001, 0.9), (0.005, 0.75), (0.005, 0.9)]
+margin>0.05 single    cells=11  low-h (wash) cells=[(0.001, 0.9), (0.005, 0.9)]
+margin>0.05 two-trace cells=16  low-h (wash) cells=[(0, 0.9), (0.001, 0.9), (0.005, 0.75), (0.005, 0.9)]
+margin>0.1  single    cells=11  low-h (wash) cells=[(0.001, 0.9), (0.005, 0.9)]
+margin>0.1  two-trace cells=15  low-h (wash) cells=[(0, 0.9), (0.001, 0.9), (0.005, 0.75), (0.005, 0.9)]
+margin>0.2  single    cells=10  low-h (wash) cells=[(0.001, 0.9), (0.005, 0.9)]
+margin>0.2  two-trace cells=14  low-h (wash) cells=[(0, 0.9), (0.001, 0.9), (0.005, 0.9)]
