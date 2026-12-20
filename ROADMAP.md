@@ -33,6 +33,18 @@
    `internal/DESIGN-joint-decay-damping-rate.md`. Code comments + patent line 233 relabeled to match.
 
 ## Adversarial-loop log (RSAW — newest first)
+- **2026-12-20 (the semantic floor misses sized noise and compressible junk)**: OPEN, pinned. Checking an
+  outside contributor's sybil sim, which modelled the incompressibility floor as zeroing noise-farmed
+  standing, on the shipped `NoveltyOracleV0` and `value_fixed::semantic_floor_q16` at the 0.95 default:
+  random bytes passed the floor 50 of 50 at each length tested from 160 to 400 bytes (160, 192, 224, 256,
+  320, 400), 39 of 50 at 512 and 0 of 50 at 640, 768, 1024 and 2048 (near n = 256, n draws from 256 symbols
+  sit well below log2(min(n, 256))); a 1,001-byte word salad kept novelty 834 against 79 to 94 for short
+  honest sentences. The floor feeds the value paths, the PoM export and the on-VM PoM script
+  (`onchain/pom-typescript/src/main.rs:149`, `floored_from_counts`), and the bonded vouch in
+  `docs/DESIGN-bootstrap-admission.md` bonds against an invitee scoring zero novelty, which both kinds of
+  junk avoid. Pinned as passing tests of the current behaviour in `node/tests/semantic_floor_gaps.rs`, to
+  be inverted with a fix. The fix changes consensus code shared with the on-chain fixtures and is not
+  designed.
 - **2026-12-20 (block validation now checks parent links)**: CLOSED a gap found while reviewing an
   outside contributor's adversarial sim (a ring of cells citing each other). The RPC door refused a
   dangling parent (`rpc.rs:976`) and handed out fresh ids, but `validate_block` checked neither. So a block
