@@ -261,7 +261,10 @@ Testnet step 7, topology A of `docs/DESIGN-live-gossip.md` (Will 2026-11-17: "on
   `rpc.rs:2426`). A follower polls every 2 s (`POLL`, `follow.rs:55`), backing off to 30 s on errors; no long-poll.
 - **Validation.** Every pulled block goes through `ChainSpec::accept_block` (`chainspec.rs:302`), the
   producer's own path: `validate_block` (the block's chain id, the PoW seal at the chain's own bits, token
-  conservation, spend signatures under control binding; see the next section), the finality gate, then
+  conservation, spend signatures under control binding; see the next section; and since 2026-12-20 a fresh
+  id for every contribution and a parent committed in an earlier block, `runtime.rs:1451`,
+  `node/tests/parent_link.rs`. Each parent then precedes its child in commit order, so a validated chain's
+  provenance graph has no cycles), the finality gate, then
   apply. A refused block stops following and the follower keeps its
   chain (`a_follower_refuses_a_tampered_block_and_keeps_its_chain`, `rpc.rs:2225`;
   `a_follower_refuses_a_payout_whose_signature_was_tampered`, `:2267`). Standing on a follower is what its

@@ -1418,6 +1418,13 @@ pub enum Violation {
     /// for a rotation, or is credited to a frozen identity ([`crate::identity_key::check_block`],
     /// 2026-11-18).
     IdentityKey { reason: &'static str },
+    /// (14) a contribution's id is already taken: by a committed cell, or by another cell in the same
+    /// block. One id names one cell, so a parent link cannot be re-pointed by reusing an id (2026-12-20).
+    DuplicateCellId { cell: u64 },
+    /// (15) a contribution's `parent` names no cell committed in an EARLIER block: dangling, itself, a
+    /// cell in the same block, or one not yet made. The rulebook form of the RPC door's dangling-parent
+    /// refusal, so the provenance graph is acyclic on every path (2026-12-20).
+    ParentNotCommitted { cell: u64, parent: u64 },
 }
 
 /// The acceptance gate: the six conjoined checks of the old `Node::validate`, returning the typed
@@ -1440,6 +1447,24 @@ pub fn validate_block(ledger: &Ledger, b: &Block, c: &Constitution) -> Result<()
     }
     if !b.coords.iter().all(|c| c.height == b.height) {
         return Err(Violation::CoordHeightMismatch);
+    }
+    // (14)+(15) provenance integrity (2026-12-20). The RPC door hands out fresh ids and refuses a parent
+    // that names no finalized contribution, but the rulebook checked neither, so a producer could commit
+    // a dangling, self, same-block or forward parent, or reuse an id to re-point one. A two-cell parent
+    // cycle then earned `value_v5` downstream flow with no outside use. With both checks here, every
+    // parent was committed in an EARLIER block and an id names exactly one cell, so the provenance graph
+    // is acyclic by construction on every path (producer, follower, replay, sync, reorg), not only RPC.
+    let committed: HashSet<u64> = ledger.cells.iter().map(|c| c.id).collect();
+    let mut in_block: HashSet<u64> = HashSet::new();
+    for cell in &b.cells {
+        if committed.contains(&cell.id) || !in_block.insert(cell.id) {
+            return Err(Violation::DuplicateCellId { cell: cell.id });
+        }
+        if let Some(parent) = cell.parent {
+            if !committed.contains(&parent) {
+                return Err(Violation::ParentNotCommitted { cell: cell.id, parent });
+            }
+        }
     }
     if !token_txs_conserve_and_single_use(ledger, b, c) {
         return Err(Violation::TokenTxInvalidOrDoubleSpend);

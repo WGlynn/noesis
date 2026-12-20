@@ -33,6 +33,21 @@
    `internal/DESIGN-joint-decay-damping-rate.md`. Code comments + patent line 233 relabeled to match.
 
 ## Adversarial-loop log (RSAW — newest first)
+- **2026-12-20 (block validation now checks parent links)**: CLOSED a gap found while reviewing an
+  outside contributor's adversarial sim (a ring of cells citing each other). The RPC door refused a
+  dangling parent (`rpc.rs:976`) and handed out fresh ids, but `validate_block` checked neither. So a block
+  producer could commit a dangling, self, same-block or forward parent, or reuse an id to re-point one.
+  Measured before the fix: a two-cell parent cycle between two identities earned `value_v5` downstream flow
+  (about 167 and 146) with no outside use, against 0 for the same cells as roots. In the same probe the
+  finality-path scores were identical with every parent stripped, and the three parent-chain loops found
+  were already bounded. Not a new attack class: it is the known wash in two cells instead of three. Fix:
+  rules (14) `DuplicateCellId` and (15) `ParentNotCommitted` in `validate_block` (`runtime.rs:1451`).
+  Producer, follower, store replay, sync and reorg all call it before applying, so all of them now
+  enforce what only the RPC did. Pinned by
+  `node/tests/parent_link.rs`, each rule's tests go RED with it removed (checked). The live devnet was at
+  height 0 with no cells, so nothing had to replay under the new rule. The identity-level ring (acyclic
+  cells, cyclic identities) is unchanged and remains the alarms' job (`attribution_circulation`,
+  `attribution_cycle_energy`).
 - **2026-11-18 (calibrated judges: does weighting value judges by track record break the circle?)**: a
   measure-only simulation; no consensus code touched. Pre-registered in `50ef8b86` before any data
   (`docs/research/calibrated-judges-2026-11-18.md`; sim `node/examples/calibrated_judges_sim.rs`, 23,808 runs,

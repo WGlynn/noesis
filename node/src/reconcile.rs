@@ -84,8 +84,10 @@ pub struct FactSet {
 impl FactSet {
     /// Facts from a chain's cells in COMMIT ORDER (pass `&ledger.cells`). Each local `parent` id
     /// resolves to the ContentId of the most recent EARLIER cell with that id. `Err(id)` names the
-    /// first cell whose local parent was not committed before it (validation does not check
-    /// `parent`): its provenance cannot be named, and dropping or re-rooting it would change the fact.
+    /// first cell whose local parent was not committed before it: its provenance cannot be named, and
+    /// dropping or re-rooting it would change the fact. Since 2026-12-20 `validate_block` refuses such a
+    /// cell (rules 14 and 15), so a validated chain never hits this; it stays as the fail-closed answer
+    /// for cell lists that did not come through validation.
     pub fn from_cells(cells: &[Cell]) -> Result<Self, u64> {
         let mut set = FactSet::default();
         let mut local: BTreeMap<u64, ContentId> = BTreeMap::new();
