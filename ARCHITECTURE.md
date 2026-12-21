@@ -264,9 +264,10 @@ Testnet step 7, topology A of `docs/DESIGN-live-gossip.md` (Will 2026-11-17: "on
   conservation, spend signatures under control binding; see the next section; and since 2026-12-20 a fresh
   id for every contribution and a parent committed in an earlier block, `runtime.rs:1451`,
   `node/tests/parent_link.rs`. Each parent then precedes its child in commit order, so a validated chain's
-  provenance graph has no cycles. These two rules are the reference node's: the on-VM type scripts in
-  `onchain/*-typescript/src` do not read parent links yet, and how a parent would reach them is a design
-  question), the finality gate, then
+  provenance graph has no cycles. These two rules are graph rules, so they sit in the consensus layer
+  with flow, which reads the same graph (`docs/CKB-VM-PORT.md`, authority split: graph-global state runs
+  off-VM, since a type script sees one transaction). The on-VM type scripts in `onchain/*-typescript/src`
+  do not read parent links), the finality gate, then
   apply. A refused block stops following and the follower keeps its
   chain (`a_follower_refuses_a_tampered_block_and_keeps_its_chain`, `rpc.rs:2225`;
   `a_follower_refuses_a_payout_whose_signature_was_tampered`, `:2267`). Standing on a follower is what its
