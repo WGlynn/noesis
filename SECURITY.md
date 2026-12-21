@@ -111,6 +111,14 @@ to genuinely contribute.
 - Mint authority is *derived* from control of a consumed authority cell, never a self-declared field.
 - **🟡 deploy-coupled:** the cryptographic nullifier set + on-VM UTXO-set retirement are the deploy
   layer; the reference model proves the rule, the on-chain enforcement ships at deploy.
+- **A payment never recreates a token cell** (2026-12-21). A token tx output is refused if the same cell
+  (`id`, lock, type script, data) is live, was ever spent or burned, or is already produced in the block
+  (`runtime.rs`, FRESH OUTPUTS in `conserve_and_single_use`; tests `node/tests/token_cell_freshness.rs`).
+  Before this, a recreated cell accepted its old signature again, so a signed payment could be replayed
+  even with control binding on, and two identical live outputs both retired on one spend, which destroyed
+  value. The identity is a full 256-bit hash because the payer picks the 64-bit `id` and could grind a
+  collision. Cost: 32 bytes per retired cell, never pruned. Floor: reference node only; no on-VM script
+  applies it, and genesis cells are not checked.
 
 ### 4. Chain rollback / finality safety — ✅ built (reference) / 🟡 on-VM mirror designed
 - **PoW is excluded from finality.** PoW is probabilistic and reorgeable — a finality-safety hazard —

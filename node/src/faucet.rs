@@ -338,11 +338,11 @@ impl Faucet {
     /// Re-sign the pending payout against `live` if it no longer holds there (a missed block can leave it
     /// stale). If it cannot be rebuilt, drop it and its payees' limit records, so they can ask again.
     /// Safe because the replaced signatures were never published (see the module).
-    pub fn refresh(&mut self, live: &[Cell], control_binding: bool) {
+    pub fn refresh(&mut self, live: &[Cell], spent: &crate::runtime::SpentCells, control_binding: bool) {
         let ok = self
             .pending
             .as_ref()
-            .is_none_or(|p| crate::runtime::txs_conserve_and_single_use(live, std::slice::from_ref(p), control_binding));
+            .is_none_or(|p| crate::runtime::txs_conserve_and_single_use(live, spent, std::slice::from_ref(p), control_binding));
         if ok {
             return;
         }
@@ -444,9 +444,9 @@ mod tests {
         assert_eq!(tx.auths.len(), 1);
         // the block gate accepts it with control binding on, and refuses it unsigned
         assert!(node.constitution.control_binding);
-        assert!(crate::runtime::txs_conserve_and_single_use(&node.ledger.token_cells, std::slice::from_ref(&tx), true));
+        assert!(crate::runtime::txs_conserve_and_single_use(&node.ledger.token_cells, &node.ledger.spent_token_cells, std::slice::from_ref(&tx), true));
         let unsigned = TokenTx { auths: vec![], ..tx.clone() };
-        assert!(!crate::runtime::txs_conserve_and_single_use(&node.ledger.token_cells, &[unsigned], true));
+        assert!(!crate::runtime::txs_conserve_and_single_use(&node.ledger.token_cells, &node.ledger.spent_token_cells, &[unsigned], true));
 
         let reward_to = f.reward_lock(2);
         let b2 = block(&spec, &mut node, 2, &contributor, vec![tx], reward_to);

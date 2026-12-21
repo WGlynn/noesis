@@ -234,6 +234,9 @@ Testnet step 3 (`docs/TESTNET.md`), built as designed there: app layer, a funded
   (`faucet.rs:492`): two replicas, rewards to the placeholder vs to the faucet plus payouts (one to the
   contributor's own key bytes), with vesting W = 0 and W > 0, give identical cells, index root, PoM,
   work clock, finality weight and finality decision; folding JUL into `pom` breaks it (checked).
+- **Every payment makes new cells.** A token cell that is live or was ever spent cannot be produced again
+  (`conserve_and_single_use`, `runtime.rs`), so an old signature does not apply twice. See SECURITY.md
+  section 3 for the rule and its floor.
 - **Honest floor.** The seed is a plaintext file outside the repo (`~/.noesis/noesis-faucet-testnet.seed`
   or `NOESIS_FAUCET_SEED`, `faucet.rs:116`); unlike the identity issuer's (sealable since A8), it is read
   unattended each time the producing node starts (a follower never reads it), so a passphrase typed at

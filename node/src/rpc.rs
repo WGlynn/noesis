@@ -747,7 +747,7 @@ impl ServerState {
         }
         let mut batch = self.pending_token_txs.clone();
         batch.push(tx.clone());
-        if !txs_conserve_and_single_use(&self.node.ledger.token_cells, &batch, self.node.constitution.control_binding) {
+        if !txs_conserve_and_single_use(&self.node.ledger.token_cells, &self.node.ledger.spent_token_cells, &batch, self.node.constitution.control_binding) {
             return Err("token tx is not valid against the live chain (or conflicts with a pending one)".into());
         }
         self.pending_token_txs.push(tx);
@@ -758,16 +758,17 @@ impl ServerState {
     /// spent since), then keep the largest valid prefix-greedy set, the faucet's pending payout last.
     fn carry_pending(&mut self) -> Vec<TokenTx> {
         let live = &self.node.ledger.token_cells;
+        let spent = &self.node.ledger.spent_token_cells;
         let binding = self.node.constitution.control_binding;
-        self.pending_token_txs.retain(|t| txs_conserve_and_single_use(live, std::slice::from_ref(t), binding));
+        self.pending_token_txs.retain(|t| txs_conserve_and_single_use(live, spent, std::slice::from_ref(t), binding));
         let mut carried: Vec<TokenTx> = Vec::new();
         let faucet_tx = self.faucet.as_mut().and_then(|f| {
-            f.refresh(live, binding);
+            f.refresh(live, spent, binding);
             f.pending().cloned()
         });
         for t in self.pending_token_txs.iter().cloned().chain(faucet_tx) {
             carried.push(t);
-            if !txs_conserve_and_single_use(live, &carried, binding) {
+            if !txs_conserve_and_single_use(live, spent, &carried, binding) {
                 carried.pop();
             }
         }

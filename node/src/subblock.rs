@@ -24,7 +24,7 @@
 //! YAGNI v1: sub-blocks carry VALUE txs only, never contribution cells — a contribution accrues PoM over the
 //! vesting window `W`, so there is nothing to fast-confirm; the first/second-class tx split is also deferred.
 
-use crate::runtime::{Ledger, TokenTx};
+use crate::runtime::{token_cell_identity, Ledger, SpentCells, TokenTx};
 use crate::Cell;
 use noesis_core::pow::{hash, put};
 
@@ -72,11 +72,13 @@ pub enum ConfirmationTier {
 
 /// The provisional token-cell live set: `ledger.token_cells` with the effects of the prior accepted
 /// sub-blocks in THIS interval folded in — retire each consumed input on its FULL identity (id + lock +
-/// type_script + data, the amount-binding the ordering-block gate uses), then append outputs. This is the
+/// type_script + data, the amount-binding the ordering-block gate uses), then append outputs. Returned with
+/// the spent set advanced the same way, so a soft-confirm refuses the recreated cells settlement refuses. This is the
 /// exact [`crate::runtime`] `apply_transition` token discipline, run on a NON-FINALIZED copy: the overlay
 /// is discarded if the interval's ordering block does not absorb these sub-blocks (revertible).
-fn provisional_live(ledger: &Ledger, prior: &[SubBlock]) -> Vec<Cell> {
+fn provisional_live(ledger: &Ledger, prior: &[SubBlock]) -> (Vec<Cell>, SpentCells) {
     let mut live = ledger.token_cells.clone();
+    let mut spent = ledger.spent_token_cells.clone();
     // Fold the prior sub-blocks in `seq` order — the SAME total order `absorb` uses — so the provisional
     // overlay is receipt-order-independent and cannot drift from the deterministic absorption (a multi-hop
     // soft-chain retires-then-produces, so the fold order changes the live set on unsorted input).
@@ -85,6 +87,7 @@ fn provisional_live(ledger: &Ledger, prior: &[SubBlock]) -> Vec<Cell> {
     for sub in ordered {
         for tx in &sub.txs {
             for inp in &tx.inputs {
+                spent.insert(token_cell_identity(inp));
                 live.retain(|c| {
                     !(c.id == inp.id
                         && c.lock == inp.lock
@@ -99,7 +102,7 @@ fn provisional_live(ledger: &Ledger, prior: &[SubBlock]) -> Vec<Cell> {
             }
         }
     }
-    live
+    (live, spent)
 }
 
 /// Validate a sub-block against the current ledger + the provisional overlay of prior accepted sub-blocks
@@ -136,7 +139,8 @@ pub fn validate_sub_block(
     //     double-spend of an input already consumed earlier in the interval is rejected). SINGLE-SOURCED
     //     onto the settlement gate `runtime::txs_conserve_and_single_use` so the fast tier runs the SAME
     //     rule as finalization (incl. JUL-conservation + coinbase-squat) — the two tiers cannot drift.
-    if !crate::runtime::txs_conserve_and_single_use(&provisional_live(ledger, prior), &sub.txs, control_binding) {
+    let (live, spent) = provisional_live(ledger, prior);
+    if !crate::runtime::txs_conserve_and_single_use(&live, &spent, &sub.txs, control_binding) {
         return Err(SubBlockViolation::TxInvalidOrDoubleSpend);
     }
     Ok(())

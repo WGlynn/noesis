@@ -288,6 +288,12 @@ pub struct Ledger {
     /// inputs from and appends produced outputs to this set, enabling multi-hop token flow while
     /// preserving cross-block single-use. Issuance authority cells are seeded into it.
     pub token_cells: Vec<Cell>,
+    /// Identities ([`token_cell_identity`]) of every token cell ever retired: spent by a token tx, or
+    /// burned as a forfeited bond (2026-12-21). A tx output may not recreate one, or the spent cell's old
+    /// signature would authorize a spend of the new cell (a replay). 32 bytes per retired cell, never
+    /// pruned: that growth is the rule's cost. Written only by [`apply_transition`]. Excluded from
+    /// [`Ledger::state_digest`] like `finalized_at`: a pure fold over the replayed blocks.
+    pub spent_token_cells: SpentCells,
     /// Phase-1 vesting index: the cumulative-work time ([`Ledger::now`]) at which each cell was
     /// finalized, keyed by `cell.id`. The clearing rule (a cell is *cleared* at `now` iff
     /// `finalized_at ≤ now − W`) reads this; a younger cell is *pending* — it still earns
@@ -334,6 +340,26 @@ pub struct Ledger {
     pub last_timestamp: u64,
 }
 
+/// The identities of retired token cells ([`Ledger::spent_token_cells`]).
+pub type SpentCells = HashSet<[u8; 32]>;
+
+/// 32-byte identity of a token cell over `(id, lock, type_script, data)`: the tuple
+/// [`TokenTx::is_valid_in_ledger`] resolves existence on and [`TokenTx::digest`] signs. `parent` and
+/// `timestamp` are left out for that reason: a cell differing only there would accept the same signature.
+/// The full hash, not the 64-bit `id`: ids are chosen by the payer, and 64 bits can be ground to collide.
+pub fn token_cell_identity(c: &Cell) -> [u8; 32] {
+    use noesis_core::pow::{hash, put};
+    let mut buf: Vec<u8> = Vec::new();
+    buf.extend_from_slice(b"noesis-token-cell-identity-v1");
+    buf.extend_from_slice(&c.id.to_le_bytes());
+    buf.extend_from_slice(&c.lock.code_hash);
+    put(&mut buf, &c.lock.args);
+    buf.extend_from_slice(&c.type_script.code_hash);
+    put(&mut buf, &c.type_script.args);
+    put(&mut buf, &c.data);
+    hash(&buf)
+}
+
 /// Comparable digest of a replica's state (see [`Ledger::state_digest`]): finalized cell-id
 /// sequence, novelty-index root, sorted PoM attribution, token-cell id sequence, and the
 /// cumulative-work clock. Two honest replicas that finalized the same blocks hold equal digests.
@@ -348,6 +374,7 @@ impl Ledger {
             height: 0,
             work: 0,
             token_cells: Vec::new(),
+            spent_token_cells: SpentCells::new(),
             finalized_at: HashMap::new(),
             refuted: HashSet::new(),
             jul_supply: crate::jul::JulSupply::new(),
@@ -1383,7 +1410,8 @@ pub enum Violation {
     NonCanonicalOrder,
     /// (5) a coordinate's height does not equal the block height.
     CoordHeightMismatch,
-    /// (6) a token movement is not ledger-valid, or an input identity is spent twice in-block.
+    /// (6) a token movement is not ledger-valid, an input identity is spent twice in-block, or an output
+    /// recreates a token cell that is live, already spent, or also produced in this block.
     TokenTxInvalidOrDoubleSpend,
     /// (7) PoW is enforced (`Constitution.pow_enforced`) but the block carries no seal.
     PowMissing,
@@ -1573,7 +1601,7 @@ fn token_txs_conserve_and_single_use(ledger: &Ledger, b: &Block, c: &Constitutio
     // Identity-key txs are not value movements: `identity_key::check_block` checks them, and their
     // cells are confined to them (`TokenTx::is_valid`), so they can share no input with a value tx.
     let value = b.token_txs.iter().filter(|t| t.standard != TokenStandard::IdentityKey);
-    conserve_and_single_use(&ledger.token_cells, value, c.control_binding)
+    conserve_and_single_use(&ledger.token_cells, &ledger.spent_token_cells, value, c.control_binding)
 }
 
 /// Conserve + single-use for a batch of value txs against a live cell set — the SINGLE consensus rule
@@ -1584,13 +1612,25 @@ fn token_txs_conserve_and_single_use(ledger: &Ledger, b: &Block, c: &Constitutio
 /// tier would soft-confirm a guaranteed revert. Each tx must: conserve its DECLARED token + spend only
 /// live inputs (`is_valid_in_ledger`); not inflate JUL (`jul_out ≤ jul_in`, measured by the cells' real
 /// `is_jul` identity, since the coinbase is the money layer's sole inflation channel); not squat a
-/// reserved coinbase id; and consume each input at most once. `control_binding` is the chain's
+/// reserved coinbase id; consume each input at most once; and produce only cells that never existed
+/// before (not live, not in `spent`, not twice in the batch). `control_binding` is the chain's
 /// [`Constitution::control_binding`] (whether an unsigned input still authorizes).
-pub(crate) fn txs_conserve_and_single_use(live: &[Cell], txs: &[TokenTx], control_binding: bool) -> bool {
-    conserve_and_single_use(live, txs.iter(), control_binding)
+pub(crate) fn txs_conserve_and_single_use(
+    live: &[Cell],
+    spent: &SpentCells,
+    txs: &[TokenTx],
+    control_binding: bool,
+) -> bool {
+    conserve_and_single_use(live, spent, txs.iter(), control_binding)
 }
 
-fn conserve_and_single_use<'a>(live: &[Cell], txs: impl Iterator<Item = &'a TokenTx>, control_binding: bool) -> bool {
+fn conserve_and_single_use<'a>(
+    live: &[Cell],
+    spent: &SpentCells,
+    txs: impl Iterator<Item = &'a TokenTx>,
+    control_binding: bool,
+) -> bool {
+    let mut produced = SpentCells::new();
     let mut consumed: HashSet<(u64, Script, Script)> = HashSet::new();
     for tx in txs {
         if !tx.is_valid_in_ledger(live, control_binding) {
@@ -1625,6 +1665,17 @@ fn conserve_and_single_use<'a>(live: &[Cell], txs: impl Iterator<Item = &'a Toke
             if out.id & crate::jul::COINBASE_ID_BIT != 0 {
                 return false;
             }
+            // FRESH OUTPUTS (2026-12-21): a token cell exists at most once in the chain's history. A
+            // recreated SPENT cell would accept its old signature again (replay: whoever was paid from it
+            // pays it back in the same shape, then re-sends the old tx). Two identical LIVE cells would
+            // both retire on one spend and destroy value.
+            let identity = token_cell_identity(out);
+            let is_live = live
+                .iter()
+                .any(|c| c.id == out.id && c.lock == out.lock && c.type_script == out.type_script && c.data == out.data);
+            if is_live || spent.contains(&identity) || !produced.insert(identity) {
+                return false;
+            }
         }
         for inp in &tx.inputs {
             let identity = (inp.id, inp.lock.clone(), inp.type_script.clone());
@@ -1650,6 +1701,7 @@ pub(crate) fn apply_transition(state: &mut Ledger, b: &Block, params: &Constitut
     // perturb attribution. (Crypto nullifier + on-VM UTXO-set retirement are the deploy-coupled layer.)
     for tx in &b.token_txs {
         for inp in &tx.inputs {
+            state.spent_token_cells.insert(token_cell_identity(inp));
             // Retire the EXACT validated cell — match the full identity INCLUDING `data`. `is_valid_in_ledger`
             // binds the input to a live cell on `(id, lock, type_script, data)`, so retirement must remove
             // precisely that cell; without the `data` clause, two cells sharing `(id, lock, type_script)` but
@@ -1767,6 +1819,7 @@ pub(crate) fn apply_transition(state: &mut Ledger, b: &Block, params: &Constitut
                         c.id == d.id && c.lock == d.lock && c.type_script == d.type_script && c.data == d.data
                     }) {
                         state.token_cells.remove(pos);
+                        state.spent_token_cells.insert(token_cell_identity(d));
                     }
                 }
             }
