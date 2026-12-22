@@ -344,13 +344,20 @@ pub fn meta_block_pool_wei(nonce: u64) -> u128 {
     subsidy - proposer_cut - tranche
 }
 
+/// `pay_to` of a HELD share: its contributor had no payout address when the block was priced.
+/// The share is recorded in the block's root under the contributor's id and nothing is minted for it.
+/// The current claim path cannot pay it out: `claimContributorReward` mints to the in-leaf address, and
+/// an ERC-20 mint to the zero address reverts. Paying it needs a claim path that proves who the
+/// contributor is (open: the identity bridge, `docs/MINDCOIN-FOUNDING.md`).
+pub const HELD: [u8; 20] = [0; 20];
+
 /// One delta-priced payout. The on-chain claim leaf is
 /// `keccak256(keccak256(abi.encode(bytes32 contributor, address payTo, uint256 amount)))`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PayoutEntry {
     /// Soulbound contributor id (`contributor_id(type_script.args)`), the on-chain claim key.
     pub contributor: [u8; 32],
-    /// Registered payout address the reward mints to.
+    /// Registered payout address the reward mints to, or [`HELD`].
     pub pay_to: [u8; 20],
     /// This meta-block's share, in wei of MIND.
     pub amount: u128,
@@ -377,10 +384,11 @@ fn payout_leaf_hash(contributor: &[u8; 32], pay_to: &[u8; 20], amount: u128) -> 
 /// is `curr - prev`, clamped at 0 (a theta change could shrink a cumulative; v1 pins theta so it
 /// never does). The pool splits pro-rata by delta with FLOOR division, so the amounts always sum to
 /// `<= pool` — the on-chain `blockClaimed <= blockPool` guard therefore never trips on an honest
-/// root, and the floor dust is simply never minted (the lost-coins analog). Only REGISTERED
-/// contributors with a positive amount get a leaf; an unregistered contributor's share is left
-/// unminted (the v1 "accrue-unclaimable-until-registered" default) yet its delta STILL counts in the
-/// denominator, so no rival is over-paid. Deterministic: sorted by contributor id.
+/// root, and the floor dust is simply never minted (the lost-coins analog). Every contributor with a
+/// positive amount gets a leaf. Without a registration the leaf's `pay_to` is [`HELD`], so the share
+/// stays on record in its own block and no rival is over-paid. It is held in its own block because
+/// `blockPool` caps claims per block: adding it to a later block could make honest claims there revert.
+/// Deterministic: sorted by contributor id.
 pub fn payout_entries(
     prev: &[([u8; 32], u64)],
     curr: &[([u8; 32], u64)],
@@ -403,11 +411,10 @@ pub fn payout_entries(
         if delta == 0 {
             continue;
         }
-        if let Some(pay_to) = registrations.get(id) {
-            let amount = pool * delta / total_delta; // floor; sum over i <= pool
-            if amount > 0 {
-                out.push(PayoutEntry { contributor: *id, pay_to: *pay_to, amount });
-            }
+        let amount = pool * delta / total_delta; // floor; sum over i <= pool
+        if amount > 0 {
+            let pay_to = registrations.get(id).copied().unwrap_or(HELD);
+            out.push(PayoutEntry { contributor: *id, pay_to, amount });
         }
     }
     out.sort_by(|a, b| a.contributor.cmp(&b.contributor));
@@ -703,25 +710,40 @@ mod tests {
     }
 
     #[test]
-    fn payout_is_delta_priced_and_dilutes_unregistered() {
+    fn payout_is_delta_priced_and_holds_an_unregistered_share() {
         let alice = contributor_id(b"alice");
         let bob = contributor_id(b"bob");
-        let carol = contributor_id(b"carol"); // never registers -> accrue-unclaimable
+        let carol = contributor_id(b"carol"); // not registered -> held
         let mut pay_a = [0u8; 20];
         pay_a[19] = 0xA1;
         let mut regs: BTreeMap<[u8; 32], [u8; 20]> = BTreeMap::new();
         regs.insert(alice, pay_a); // only alice registered
 
-        // Block 1 delta: alice +1000, carol +1000 (bob unchanged). Only alice gets a leaf; carol's
-        // delta still dilutes the denominator (its share is unminted, not handed to alice).
+        // Block 1 delta: alice +1000, carol +1000 (bob unchanged). Alice is paid; carol's equal share
+        // is held under her id, not handed to alice and not dropped.
         let prev = vec![(alice, 500u64), (bob, 500u64)];
         let curr = vec![(alice, 1500u64), (bob, 500u64), (carol, 1000u64)];
         let pool = 3000u128;
         let entries = payout_entries(&prev, &curr, &regs, pool);
-        assert_eq!(entries.len(), 1, "only the registered contributor is paid");
-        assert_eq!(entries[0].contributor, alice);
-        // total_delta = 1000 (alice) + 0 (bob) + 1000 (carol) = 2000; alice = pool*1000/2000 = 1500.
-        assert_eq!(entries[0].amount, 1500u128, "delta-priced; carol's 1000 dilutes but is not paid to alice");
+        // total_delta = 1000 (alice) + 0 (bob) + 1000 (carol) = 2000; each = pool*1000/2000 = 1500.
+        let mut want = vec![
+            PayoutEntry { contributor: alice, pay_to: pay_a, amount: 1500 },
+            PayoutEntry { contributor: carol, pay_to: HELD, amount: 1500 },
+        ];
+        want.sort_by(|a, b| a.contributor.cmp(&b.contributor));
+        assert_eq!(entries, want);
+
+        // The held share is in the block's root, so it can be proven later.
+        let root = payout_root(&entries);
+        let i = entries.iter().position(|e| e.contributor == carol).unwrap();
+        assert!(oz_verify(payout_leaf_hash(&carol, &HELD, 1500), &payout_proof(&entries, i), root));
+
+        // A proposer can neither drop a held share nor mark a registered contributor's share as held.
+        let dropped: Vec<_> = entries.iter().filter(|e| e.contributor != carol).cloned().collect();
+        assert!(!verify_payout(&dropped, &prev, &curr, &regs, pool), "dropped held share rejected");
+        let mut withheld = entries.clone();
+        withheld.iter_mut().for_each(|e| e.pay_to = HELD);
+        assert!(!verify_payout(&withheld, &prev, &curr, &regs, pool), "withheld payment rejected");
 
         // Pays for NEW info only: a block that adds no delta for alice pays her nothing.
         let entries2 = payout_entries(&curr, &curr, &regs, pool);

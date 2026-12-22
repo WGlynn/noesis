@@ -173,7 +173,9 @@ These are genuine calls, not defaults. Each changes the founding parameters.
    residual trust caveat plainly.
 4. **Identity bridge.** The payout-root commits an ETH address per soulbound contributor,
    sourced from an in-band registration; its authenticated cell format needs deciding.
-   Default until then: accrue-unclaimable until registered.
+   Decided 2026-12-21: an unregistered contributor's share is held, not dropped. The payout root
+   records it under their id with an empty address, and nothing is minted for it. Paying a held
+   share still needs the bridge and a claim path that uses it; neither is built.
 5. **Name timing.** Lead with "Ethereum Cogcoin" now, with the v1 caveats stated, or wait
    until the blob-DA upgrade earns the full analogy. (Ticker note: an ERC-20 "MIND"
    already exists on Ethereum; the public symbol is a launch-day decision.)
