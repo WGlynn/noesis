@@ -25,7 +25,7 @@
 
 **Consensus.** Finality takes two keys: contribution carries two thirds of the vote and stake one third, each counted as a share of its own side, and each side must bring at least half of its own weight. So money can't finalize without contributors, and contributors can't finalize without stake. At genesis, before any contribution has vested, stake finalizes alone. Mining stays off the finality path: it orders blocks, prices fake accounts, and makes the money. Neither mining nor staking earns standing. Proof-of-work isn't wasted — it also runs a separate **energy money**: a proportional, Ergon-style coin priced by real energy, made to stay stable and be spent. PoM (scarce, unbuyable) carries most of the vote; the energy money (elastic) circulates. Each tool does only its job — using PoW is a strength, not a weakness.
 
-**Fair launch.** The builder's private head-start is burned to zero at launch, verifiable on-chain. Everyone starts even.
+**Fair launch.** The builder's early standing will be burned to zero at launch, and anyone can check it on the chain. Everyone's standing starts at zero. (Designed, not built yet.)
 
 **Honest status.** Built and tested in an open reference node: ownership, pricing, novelty, anti-spam/anti-ring defenses, dispute-and-slash, PoM-weighted finality. The one open problem — judging real-world contribution un-gameably at scale — we name as load-bearing and unsolved, with a judge grown from work that has already settled and frozen before each round, so the work it scores can't bend it, rather than a fixed formula that gets gamed on day one.
 

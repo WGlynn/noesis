@@ -424,8 +424,9 @@ the consensus finalization path. Release when matured.
 advantage is neutralized by a **genesis-burn**: the chain stays continuous from genesis,
 pre-launch blocks remain auditable, but their PoM-standing and state-value are
 programmatically burned to zero at the launch height — a *provable* fair launch
-(on-chain verifiable), chosen over a chain-reset (which only *asserts* it). See
-`COORDINATION-SCHELLING.md`.
+(on-chain verifiable), chosen over a chain-reset (which only *asserts* it). Status: designed,
+not built. It evens out standing; how stake is held at launch is still open. See
+`COORDINATION-SCHELLING.md` and `DESIGN-launch-burn.md`.
 
 **Lineage and theft-resistance.** The genesis of this chain is itself an act of attribution:
 it records the architectures it builds on (the cell-and-script state model of Nervos CKB, the

@@ -33,6 +33,11 @@
    `internal/DESIGN-joint-decay-damping-rate.md`. Code comments + patent line 233 relabeled to match.
 
 ## Adversarial-loop log (RSAW — newest first)
+- **2026-12-22 (the launch burn)**: DESIGNED, not built. The burn was ratified 2026-06-11 and confirmed
+  2026-12-22: standing earned before the launch height goes to zero, nobody is granted a first standing, and
+  the first contributors are only the first admitted. The whitepaper, FAQ and one-pager read as if it
+  existed; they now say designed. Open: pre-launch JUL (proposed: retire it), and who holds stake at launch.
+  Design: `docs/DESIGN-launch-burn.md`.
 - **2026-12-20 (the semantic floor misses sized noise and compressible junk)**: OPEN, pinned. Checking an
   outside contributor's sybil sim, which modelled the incompressibility floor as zeroing noise-farmed
   standing, on the shipped `NoveltyOracleV0` and `value_fixed::semantic_floor_q16` at the 0.95 default:

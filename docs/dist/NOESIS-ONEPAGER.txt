@@ -53,8 +53,9 @@ stay stable and be spent. PoM (scarce, unbuyable) decides; the energy
 money (elastic) circulates. Each tool does only its job — using PoW is a
 strength, not a weakness.
 
-Fair launch. The builder’s private head-start is burned to zero at
-launch, verifiable on-chain. Everyone starts even.
+Fair launch. The builder’s early standing will be burned to zero at
+launch, and anyone can check it on the chain. Everyone’s standing
+starts at zero. (Designed, not built yet.)
 
 Honest status. Built and tested in an open reference node: ownership,
 pricing, novelty, anti-spam/anti-ring defenses, dispute-and-slash,

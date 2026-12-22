@@ -957,7 +957,8 @@ auditable, but their standing and state-value are programmatically burned to zer
 This is a fair launch one can verify on-chain, chosen over a chain reset, which only asserts fairness.
 Post-launch work may still build on a pre-launch block; the credit it generates flows forward to
 post-launch contributors along the provenance edges, while the pre-launch owner's burned standing is
-not retroactively restored.
+not retroactively restored. The burn is \emph{designed, not built}, and it evens out standing only: how
+stake is held at launch is still open.
 
 The mechanism also yields an unusual theft-resistance. Because the system \emph{is} attribution, a
 derivative deployment has two options. It can strip the provenance, in which case the attribution layer

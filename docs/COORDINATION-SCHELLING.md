@@ -214,7 +214,7 @@ a head-start, provably) instead of asking the network to trust a deletion. It al
 preserves the pre-launch run as on-chain evidence the mechanism worked. This is the
 same honesty-is-focal property from Edge 2: the fair launch must be *provable*, not
 asserted, or it fails to be a Schelling point. **(RATIFIED — Will, 2026-06-11:
-genesis-burn is the launch mechanism.)**
+genesis-burn is the launch mechanism. Design: `DESIGN-launch-burn.md`; not built.)**
 
 ```mermaid
 flowchart TD
