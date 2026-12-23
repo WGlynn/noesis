@@ -33,6 +33,16 @@
    `internal/DESIGN-joint-decay-damping-rate.md`. Code comments + patent line 233 relabeled to match.
 
 ## Adversarial-loop log (RSAW — newest first)
+- **2026-12-23 (a word-salad ring earns its own standing and pays itself)**: OPEN, pinned. Every account starts
+  at zero, nobody is labelled an attacker, and standing is what `NoveltyOracleV0` credits for the ring's own
+  cells. 65-byte cells of made-up words, one per account, each built on the last: 3 accounts total 111.1 under
+  `value_v7` and 82.7 under `value_v8`, against 106.6 and 79.8 for three honest sentences; 100 accounts total
+  5885.9 and 2474.7, so each fake account earns about what an honest author does and the total grows with
+  accounts. The same 100 cells unlinked total 0. An entropy floor of 0.85 instead of 0.95 changes nothing.
+  Scope: v7 and v8 are not wired into consensus, v8 used synthetic labels, and no posting cost is modelled.
+  Pinned in `node/tests/self_earned_standing_ring.rs`, to be inverted by a signal of use that costs money to
+  fake, which is not designed. Found while checking contribution V8 (salad_vs_honest) of the pre-consensus
+  contribution graph.
 - **2026-12-22 (the launch burn)**: DESIGNED, not built. The burn was ratified 2026-06-11 and confirmed
   2026-12-22: standing earned before the launch height goes to zero, nobody is granted a first standing, and
   the first contributors are only the first admitted. The whitepaper, FAQ and one-pager read as if it
