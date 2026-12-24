@@ -141,7 +141,7 @@ to genuinely contribute.
   node only: no on-VM script reads a block header. A chain id separates networks only if their ids differ.
   Verify: `node/tests/pow_enforcement.rs` (`a_seal_must_claim_the_chains_own_bits`,
   `a_block_names_its_chain_and_the_header_binds_it`), `ARCHITECTURE.md` (every block names its chain).
-- **🔬 Equivocation accountability — predicate built, ON-FINALITY-PATH slashing NOT wired.** The
+- **🔬 Equivocation accountability — same-epoch guard built, lasting penalty NOT wired.** The
   double-vote *predicate* (`consensus::is_equivocation`) and the `slash` primitive exist and are tested,
   but the live finality gate (`runtime::finalizes_pos_pom`) is a **stateless weight predicate**: it takes
   `voters_for` at face value with no cross-checkpoint vote-history, so it cannot itself detect that a
@@ -152,6 +152,15 @@ to genuinely contribute.
   cannot precede them. The stated finality-safety thesis rests on the **anti-concentration floor** + the
   **un-gameability moat**, NOT on slashing (see `ARCHITECTURE.md:69-73`). Tracked open: `internal/CONTINUE.md`
   gap #6, `node/src/lib.rs:4110` (A4 GAP), `docs/CONSENSUS-REVIEW.md:92`.
+  **Correction, 2026-12-24.** A separate path, `Node::checkpoint_finalizes_guarded`, does detect a voter who
+  supports two checkpoints in the SAME epoch: it drops that weight before counting and reports the voter. Two things
+  are still open. (1) The guard sees one epoch at a time: the same voters can finalize A in one epoch and a rival B
+  in the next with nobody reported. Pinned: `node/tests/equivocation_cross_epoch_gap.rs`. (2) The penalty does not
+  last: `slash` zeroes a validator in memory, but standing weight is recomputed from the contribution record
+  (`Node::finality_pom_weight`). Direction chosen, designed and not built: signed votes that name their source,
+  two-step finality as in Casper FFG, and a loss of voting weight and stake that grows with the share of weight that
+  double-voted together. Authorship, credit and pay are never touched. This would deter double voting. It would not
+  protect against gamed standing.
 - **🟡 on-VM:** the finalization rule is recomputed in pure fixed-point and the on-VM type-script mirror
   is specified (`docs/ON-VM-FINALIZATION.md`); the live wrapper is wired and tested at the reference
   layer, the on-VM enforcement is the remaining build.
