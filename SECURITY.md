@@ -94,9 +94,16 @@ to genuinely contribute.
   of eligible identities is bounded by `capital / MIN_STAKE` (`audit_a3_sybil_splitting_is_bounded_by_min_stake`).
 - **Dispute/escalation spam: ✅ bounded.** A griefer spamming challenges pays doubling bonds (`2^k·B`)
   — see `docs/DISPUTE-SLASHING.md`.
+- **🔬 Open: memory grows with accepted content (found 2026-12-26).** The queue cap below bounds waiting items
+  only. The novelty index (`node/src/lib.rs`, `smt::NoveltyIndex`) stores every tree node on the path of every
+  distinct window, up to 64 each, and never removes one. Measured in-process: one 70 KB cell of noise leaves
+  206 MB, 300 KB of noise leaves 823 MB, and 61 KB of our own prose leaves 51 MB. So honest use fills a node
+  too, only more slowly. Fix idea, not built: most of those nodes sit above a single leaf and can be computed on
+  demand, which leaves the root unchanged and so needs no consensus change. Close this before a node takes
+  submissions from the public.
 - **🟡 Resource-DoS (the honest weak leg, now partially hardened):** flooding the node with *cheap,
   well-formed-but-worthless* submissions to exhaust mempool/compute is **unprofitable** (the economic gate
-  scores it 0) and now **resource-bounded at the memory/compute layer** by a bounded mempool admission cap
+  scores it 0) and now **bounded while it waits in the queue** by a mempool admission cap
   (`Constitution.max_mempool`; `Node::submit` rejects admission once the pool is at the cap — a
   deterministic, economics-independent ceiling, ✅ built & tested:
   `runtime.rs::resource_dos_flood_is_bounded_by_mempool_cap`). The **economic teeth** — a commit-deposit

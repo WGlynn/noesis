@@ -55,6 +55,10 @@ limit. What the code has:
   to the HTTP limit, and a cell far above 160 KiB can reach other nodes inside a block. Not yet reproduced
   end to end.
 
+- **Gap:** memory per byte is high, and accepted content is never dropped from the novelty index. One 70 KB
+  cell of noise leaves 206 MB in the node; 61 KB of our own prose leaves 51 MB. A repeated letter leaves almost
+  nothing, because it has one distinct window. Details in `SECURITY.md`.
+
 A size cap would bound how much one repeated-letter cell earns, but not remove the gap: any cell under the cap
 still earns full novelty per byte. Counting once removes it at every size.
 
