@@ -54,6 +54,11 @@ to genuinely contribute.
   (`attribution_circulation`); directed k-cycles = Helmholtz–Hodge harmonic energy
   (`attribution_cycle_energy`); both feed a bounded `collusion_slash` that burns ring standing
   while sparing honest builders (griefing-resistant — inbound-only edges can't frame a victim).
+- **🔬 Open: repeats inside one submission are paid (found 2026-12-26).** Novelty compares a cell with earlier
+  cells only, so one cell of a single repeated letter earns full standing per byte. Pinned in
+  `node/tests/semantic_floor_gaps.rs`; fix designed, not built, in `docs/DESIGN-count-once.md`. The fix does not
+  stop noise: random bytes keep nearly full credit with or without it. Related: we found no consensus bound on
+  the size of one cell. HTTP requests stop at 160 KiB, but a block travels in peer messages of up to 16 MiB.
 - **🔬 Open — now precisely bounded (the honest core), two nested items:**
   - *Learned `v(S)` predictive power — upside, not the moat.* On real DeepFunding labels a learned
     measure over graph-topology features is **null** (~0.54 vs a 0.50 floor); a rich-feature judge

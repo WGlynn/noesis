@@ -617,7 +617,9 @@ prompts and datasets, and written know-how an agent consumes under a frozen judg
 (`docs/research/sage-validity-layer-and-the-memory-counterfactual.md`). It widens as AI makes
 counterfactuals cheaper. Less measurable value earns under stricter terms (larger deposit, longer vesting,
 lower cap), never zero (Will, 2026-10-19). Designed, not built: `submission_deposit` and `vesting_w` are
-single global settings in `Constitution`.
+single global settings in `Constitution`. Direction being tested since 2026-12-26, not built: costs come out of
+unproven earnings, never out of pocket. A larger deposit asks for money up front, so under this direction longer
+vesting and a lower cap would do its work.
 
 **6. A learned judge on real labels (open).** A rich-feature judge on 1,965 usable Deep Funding jury pairs
 generalizes at about 0.60 on a repo-disjoint split, mostly from popularity; graph-topology features alone

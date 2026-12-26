@@ -71,3 +71,16 @@ fn compressible_word_salad_passes_the_floor_today_open_gap() {
     assert_eq!(kept, nov[2], "the floor leaves word salad untouched today");
     assert!(kept > nov[0].max(nov[1]), "salad out-earns each honest cell: {} vs {:?}", kept, &nov[..2]);
 }
+
+/// Repeats INSIDE one cell are paid every time, because the seen set grows only after the whole cell. One cell of
+/// a single letter earns full novelty; the same bytes cut into cells earn almost nothing. Designed fix, not
+/// built: `docs/DESIGN-count-once.md`. Invert this test when it lands.
+#[test]
+fn one_repeated_letter_earns_full_novelty_in_one_cell_today_open_gap() {
+    const N: usize = 100_000;
+    let whole = NoveltyOracleV0.cell_values(&[cell(1, b"farmer", vec![b'a'; N])], THETA_Q16);
+    assert_eq!(whole[0], N as u64 - 3, "every 4-byte window is paid, though all of them are the same");
+    let cut: Vec<Cell> = (0..200).map(|i| cell(i + 1, b"farmer", vec![b'a'; N / 200])).collect();
+    let total: u64 = NoveltyOracleV0.cell_values(&cut, THETA_Q16).iter().sum();
+    assert_eq!(total, (N / 200) as u64 - 3, "the same bytes in 200 cells are paid once");
+}
