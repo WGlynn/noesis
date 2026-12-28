@@ -230,7 +230,31 @@ distance to auditors is set by what it costs a ring to reach that far. Checked i
   first ten users as links. Counting every use as a link they are 1.8%, 32% and 51%. The cost to a ring is earning
   standing on each account, and that's the same at any distance.
 - **Still open:** who decides which outside records count, since taking only GitHub's would let one company choose who is there
-  on day one; what a bad first user loses; and who pays the panel.
+  on day one (next); what a bad first user loses; and who pays the panel.
+
+**Which outside records count (Boardy, same day).** His answer: admit properties, not platforms. A record qualifies if it's
+publicly readable, tied to a key the person holds, and paid for by someone with no stake in Noesis. Take several platforms
+from the start. Publish the clause, so a rejection names the property that failed and anyone can recompute it. And the gate
+doesn't have to be neutral, it has to be worth nothing. Checked in `platforms.py`.
+
+- **Properties and a published clause are better than a list.** A rejection anyone can recompute is worth having whatever the
+  properties turn out to be.
+- **His worry about one platform is real here.** He named GitHub and crates.io as two. All but 27 of 67,713 crates.io accounts
+  carry a GitHub account number, and 92.4% of the packages with an unrelated user keep their code on GitHub.
+- **"Tied to a key" shuts out most real work.** In 5,081 recent commits from 198 repositories, 12.3% were signed with the
+  person's own key and 31.1% by GitHub itself. 73% of the repositories had none signed by a person's own key. The key can
+  sit on the claim instead: the person signs the claim and shows control of the account.
+- **One property is missing: someone else used it, on a date the claimant can't set, before the clause was published.** A domain
+  with signed commits passes the other three with no user at all. Once the clause is public, people will make records to
+  fit it.
+- **A seat isn't worth nothing at the start.** First users open other people's standing, and the first seats fill the panels.
+  A ring with 5 of 10 seats gets junk past a panel of five 47% of the time before it runs out of seats. With 5 of 20
+  it's 5%. Keeping it under 1% takes 33 seats against a ring of 5, 109 against 10 and 306 against 20.
+- **That only holds if a miss costs the seat.** If it costs nothing, a ring with four seats keeps trying until it gets through.
+- **No number of seats is safe against someone who keeps buying accounts.** So what passes early could be provisional, and
+  judged again by a later and larger panel before it counts for finality or votes. Not tested.
+- **Still open:** how to show that seats are independent, what an honest first user who makes a mistake should lose, and who
+  pays the panel.
 
 There is also a rule to square it with: work that's hard to measure is held to a higher bar but can still earn
 something (Will, 2026-10-19). Zero until someone uses it fits that, as long as the claim never expires.
@@ -242,8 +266,8 @@ something (Will, 2026-10-19). Zero until someone uses it fits that, as long as t
 - `python experiments/changing-the-measure-2026-12-28/hearing_counts.py`
 - `python experiments/changing-the-measure-2026-12-28/vouching.py`, `random_draw.py` and `contested_vouch.py`
 - `python experiments/changing-the-measure-2026-12-28/use_rate.py <cache>`, `honest_vouchers.py <cache>`,
-  `jury_and_record.py <cache>`, `newcomers.py <cache>` and `boundary.py <cache>`, where the cache comes from
-  `c1_crates_calibration.py` in [WGlynn/ETM](https://github.com/WGlynn/ETM) and a crates.io database dump
+  `jury_and_record.py <cache>`, `newcomers.py <cache>`, `boundary.py <cache>` and
+  `platforms.py <cache> <dump>`, where the cache comes from `c1_crates_calibration.py` in [WGlynn/ETM](https://github.com/WGlynn/ETM) and a crates.io database dump
 
 **Limits.** The noise test uses one seed, one post size and two accounts. The crates figures count every package the
 same and use owners as of the dump, so two owners who work together look unrelated. Only published packages count as

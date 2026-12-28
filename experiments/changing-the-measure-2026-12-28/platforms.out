@@ -1,0 +1,17 @@
+1. Where the records live
+   crates.io accounts: 67,713, with a GitHub account number: 67,686 (100.0%)
+   packages with an unrelated user: 23,672; code hosted at: github.com 92.4%, none given 3.8%, gitlab.com 1.6%, codeberg.org 0.7%, git.sr.ht 0.2%
+
+2. Is the work tied to a key the person holds? The newest 30 commits of 200 repositories, one per owner
+   198 of 200 answered, 5,081 commits: signed with the person's own key 12.3%, signed by GitHub itself 31.1%, unsigned 56.6%
+   repositories with no commit signed by a person's own key: 73%
+
+3. What a bought seat is worth. A ring holds m of n seats. One vouches for junk, five auditors are drawn from the other seats,
+   three can pass it. A miss costs that seat. Chance the ring gets junk through before it runs out:
+    10 seats: ring of 3 0.0%, ring of 4 11.9%, ring of 5 47.2%
+    20 seats: ring of 3 0.0%, ring of 4 1.0%, ring of 5 4.9%, ring of 10 87.0%
+    50 seats: ring of 3 0.0%, ring of 4 0.1%, ring of 5 0.3%, ring of 10 10.1%, ring of 20 90.2%
+   100 seats: ring of 3 0.0%, ring of 4 0.0%, ring of 5 0.0%, ring of 10 1.3%, ring of 20 24.6%
+   300 seats: ring of 3 0.0%, ring of 4 0.0%, ring of 5 0.0%, ring of 10 0.0%, ring of 20 1.1%
+   seats needed to keep it under 1%: ring of 5: 33, ring of 10: 109, ring of 20: 306
+   If a miss costs nothing, the ring can keep trying, and with four seats or more it gets through in the end.
