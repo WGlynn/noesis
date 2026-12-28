@@ -1,0 +1,18 @@
+1. Chance a junk claim passes, by the share of draws that say 'not junk' whatever they see (bought, in the ring, or not looking)
+    1 draws: 10% -> 10.0%, 30% -> 30.0%, 50% -> 50.0%
+    5 draws: 10% -> 0.9%, 30% -> 16.3%, 50% -> 50.0%
+   15 draws: 10% -> 0.0%, 30% -> 5.0%, 50% -> 50.0%
+
+2. One strike for being wrong: chance an honest drawee still has an account, by how often they misjudge
+   wrong 1% of the time: after 20 answers 82%, after 100 answers 37%, after 200 answers 13%
+   wrong 5% of the time: after 20 answers 36%, after 100 answers 1%, after 200 answers 0%
+
+3. Keep vouching by use at 9 to 1, and use the random draw to audit some vouches. Share of vouches to audit so a junk ring shrinks (more than 10% caught)
+   10% of draws bad, honest drawees spot junk 90% of the time, 5 draws: an audit catches 95%, so audit more than 11%
+   30% of draws bad, honest drawees spot junk 90% of the time, 5 draws: an audit catches 73%, so audit more than 14%
+   10% of draws bad, honest drawees spot junk 60% of the time, 5 draws: an audit catches 57%, so audit more than 17%
+   30% of draws bad, honest drawees spot junk 60% of the time, 5 draws: an audit catches 35%, so audit more than 28%
+
+4. What an honest voucher loses on average per vouch at 9 to 1, if drawees are wrong about good work as often as about junk (no bad draws)
+   right 90% of the time, 12% audited: 0.009 standing lost, and nothing gained when the vouch is good
+   right 60% of the time, 17% audited: 0.486 standing lost, and nothing gained when the vouch is good

@@ -124,6 +124,28 @@ So it depends on the catch rate again, as vesting and clawback did (E4,
 `experiments/brute-force-2026-12-19/E4-clawback`). One new hole: standing can't be sold, but a vouch can. A trusted
 account that takes money to say "not junk" would let money buy standing, which Noesis rules out. Open.
 
+**Random draws and one strike (Boardy, same day).** He took the flat ratio. Against bribes, he would draw the voucher at
+random from standing holders, pay a protocol fee for the answer, give each claim a fixed number of draws, and close the
+account of anyone shown to have sold a vouch or vouched for junk. The sums are in `random_draw.py`.
+
+- **As the vouch itself, a draw loses the use signal.** A stranger's opinion replaces "someone needed this", so every
+  claim gets a judge. The load is heavy: 50,130 new crates.io packages in 2025 and 7,782 owners whose work an unrelated
+  owner had used. Five draws per package is about 32 reviews each.
+- **As an audit, it fixes the weak spot.** Keep use as the vouch at 9 to 1, then send a random share of vouches to a
+  drawn panel, chosen after the vouch is made. The ratio needs more than 10% of junk vouches caught. With five draws and
+  one in ten of them bad, that means auditing more than 11% if honest drawees spot junk 90% of the time, and more than
+  17% if they spot it 60% of the time. **The catch rate becomes something the protocol sets, as long as people can
+  recognize junk.** For a careful fake, that is unmeasured.
+- **A draw only stops deals made in advance.** A drawn person can look for the claimant and sell. So answers would have
+  to be secret, so a buyer can't check what they paid for. Secret ballots are already the chosen direction for governance
+  votes (`docs/DESIGN-sale-buys-nothing.md`, part 3) and are not designed yet.
+- **A flat fee pays people not to look.** Known junk mixed into the draws would catch some of that.
+- **One strike should be for a proven sale, not for being wrong.** If a mistake closes the account, someone who is wrong
+  1% of the time has a 37% chance of lasting 100 answers. Proof has to be something the seller signed. Otherwise anyone
+  could close an account by sending it money.
+- **A hole in our own ratio.** An honest user who vouches risks 9 and gains nothing by being right. Paying for vouches
+  gives a ring something to farm. Why an honest person would vouch is open.
+
 There is also a rule to square it with: work that's hard to measure is held to a higher bar but can still earn
 something (Will, 2026-10-19). Zero until someone uses it fits that, as long as the claim never expires.
 
@@ -132,7 +154,7 @@ something (Will, 2026-10-19). Zero until someone uses it fits that, as long as t
 - `cargo run --release --example use_gate_standing` (from `node/`)
 - `cargo test --release --test dispute_filing_gaps` (from `node/`)
 - `python experiments/changing-the-measure-2026-12-28/hearing_counts.py`
-- `python experiments/changing-the-measure-2026-12-28/vouching.py`
+- `python experiments/changing-the-measure-2026-12-28/vouching.py` and `random_draw.py`
 - `python experiments/changing-the-measure-2026-12-28/use_rate.py <cache>` and `honest_vouchers.py <cache>`, where the cache comes from
   `c1_crates_calibration.py` in [WGlynn/ETM](https://github.com/WGlynn/ETM) and a crates.io database dump
 
