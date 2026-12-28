@@ -30,6 +30,12 @@ soulbound identity) but not yet costly. This design makes it NEGATIVE-EV.
   machinery already in code (`consensus::finalizes_hybrid`: 2/3 supermajority + eclipse
   quorum-floor), open for D epochs after the challenge.
 
+> 🔬 **Open (Boardy, 2026-12-28): who can afford to file decides which cheats surface.** Asking for both standing and
+> a bond sized to the target means the people the measure already paid are the only ones who can object, and the biggest
+> cheats cost the most to report. The code checks neither today: `challenge_admissible` admits a filing with no
+> standing and a zero bond (`node/tests/dispute_filing_gaps.rs`). Options, none adopted:
+> `docs/research/changing-the-measure-2026-12-28.md` section 1.
+
 ### Parameters
 | param | meaning | first-cut |
 |---|---|---|

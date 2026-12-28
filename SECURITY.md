@@ -57,7 +57,9 @@ to genuinely contribute.
 - **🔬 Open: repeats inside one submission are paid (found 2026-12-26).** Novelty compares a cell with earlier
   cells only, so one cell of a single repeated letter earns full standing per byte. Pinned in
   `node/tests/semantic_floor_gaps.rs`; fix designed, not built, in `docs/DESIGN-count-once.md`. The fix does not
-  stop noise: random bytes keep nearly full credit with or without it. Related: we found no consensus bound on
+  stop noise: random bytes keep nearly full credit with or without it. Making standing wait for outside use would stop
+  a lone noise maker but not one with a second account that looks unrelated (99% gets through;
+  `docs/research/changing-the-measure-2026-12-28.md` section 3, not adopted). Related: we found no consensus bound on
   the size of one cell. HTTP requests stop at 160 KiB, but a block travels in peer messages of up to 16 MiB.
 - **🔬 Open — now precisely bounded (the honest core), two nested items:**
   - *Learned `v(S)` predictive power — upside, not the moat.* On real DeepFunding labels a learned

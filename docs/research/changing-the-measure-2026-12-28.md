@@ -1,0 +1,113 @@
+# Changing the measure: who can report a cheat, how a measure is replaced, and what earns standing
+
+> **Status: 🔬 open. Nothing here is adopted, and no rule in the code changed.** Will has not ruled on any proposal
+> below. Most of it comes from a review by Boardy, an AI agent, on 2026-12-28. Each point says whose it is. Two
+> AIs agreeing is weak evidence, so where a claim could be run, it was.
+
+Someone will find a way to cheat whatever rule Noesis uses to measure contribution. This note asks three
+things: who can report the cheat, how the rule gets replaced, and what a person must have shown before their work
+counts toward consensus.
+
+## 1. Who can report a cheat
+
+**The gap (Boardy).** Whoever can afford to file decides which cheats anyone hears about. A missed cheat costs nothing,
+and a failed case costs the person who brought it.
+
+**What we have.** `docs/DISPUTE-SLASHING.md` section 2 asks for earned standing *and* a bond sized to the target's
+unvested value. So the people the measure already paid are the only ones who can object, and the biggest cheats cost
+the most to report. The code checks neither: `challenge_admissible` admits a filing with no standing and no bond
+(pinned in `node/tests/dispute_filing_gaps.rs`).
+
+**Proposed, open:**
+- No standing needed to file.
+- Evidence a machine can replay needs no bond, only the price of storing it.
+- A case that needs judgment takes a bond sized to the cost of the hearing, not to the size of the cheat. Several
+  people can fund it.
+- Anyone can record a claim without a bond. It has no power, but it stays on the record.
+
+**Counting the claims nobody could fund.** A raw count can be spammed. Instead, draw some at random, hear them from a
+common pot, and multiply the share that holds up by the number of claims. Boardy's objection: a small sample is mostly
+noise. He's right. To land within half of the true share 95% of the time takes about 138 hearings if one claim in ten
+is real, and about 1,521 if one in a hundred is. So spam can't bias the estimate, but it can make it too expensive to
+get. Who fills the pot is open.
+
+## 2. How a measure is replaced
+
+**Proposed, open:**
+- **A term that expires (Boardy).** A measure lapses unless a published test renews it, so a broken one only has to go
+  unrenewed. Our addition: the test is computed, not voted, because the voters are the people the measure paid. That
+  would change the provisional rule that standing decides the measure
+  (`docs/DESIGN-governance-authority-tiering.md`, Tier 1).
+- **The test (joint).** Predict which work later gets independent users. The predictions are frozen first and graded
+  on one window published in advance, and the plain count of independent users is the score to beat.
+- **Earned standing never lapses.** With no contribution weight on the books, stake holds the whole finality vote.
+- **The bar rises with the number of entries.** If 100 useless proposals each have a 1% chance of passing by luck,
+  there's a 63% chance at least one does.
+
+**The backlog hole (Boardy).** If work done between two measures is "recorded now, scored later", whoever drafts the
+next measure can buy support by promising to score that backlog well. His fix is to snapshot scores at the lapse and
+let later measures lower them but never raise them. Ours is to score that backlog by the plain count, fixed in the
+spec beforehand, so the next measure prices only what comes after it. The reason for the difference: credit has no
+clock here, and a score that can never rise would shut out honest work whose use shows up late.
+
+**The cost.** It's slow. Among crates.io packages that ever got an unrelated user, the median wait was 561 days.
+
+## 3. What earns standing
+
+**The problem.** Standing reads originality only, and random noise is original. In the run below, 100 posts of random
+bytes earn 39,698 standing. An honest sentence earns 62.
+
+**Boardy's proposal.** Ask nothing about the work itself. Standing accrues only when something else is built on it, by
+someone who isn't the author, with at least one user outside the author's cluster.
+
+The code already has that rule as a function, `vesting::independent_use_gate`. It isn't wired to anything. We ran it
+on the shipped originality scores (`node/examples/use_gate_standing.rs`):
+
+| Case | Originality only (today) | With the outside-use rule |
+|---|---|---|
+| 100 noise posts, nobody builds on them | 39,698 | 0 |
+| 100 noise posts, two accounts in one cluster taking turns | 39,698 | 0 |
+| 100 noise posts, plus **one** account that looks unrelated, taking turns | 39,698 | **39,301** |
+| An honest sentence nobody has used yet | 62 | 0 |
+| The same sentence after one unrelated person builds on it | 109 for both posts | 62 |
+
+**What that shows:**
+- It stops noise from a lone account, or from accounts we know are linked. That is a real gain over today.
+- It doesn't stop someone with one extra account that looks unrelated. The two build on each other and 99% gets
+  through. The price is one good-looking account in total, not one per post.
+- This is the rule's best case. The function was handed the right clusters, and nothing in Noesis can work those out.
+
+**What it costs honest people.** Of 58,653 crates.io packages created by mid 2021, 7.9% had a user with no owner in
+common within a year, 14.7% within three years, and 20.4% by the time of the July 2026 data. We can't say how many of
+the rest deserved one. But a ring can use its own work on day one. If every package counts the same, a ring that
+passes the rule needs about 7% of all the work to hold half of what counts after a year, where without the rule it
+would need half. The rule shrinks the honest side and leaves the careful fake alone.
+
+**Is use separate from the worth measure, or an early version of it? (Boardy's question.)** Our answer, open: it's the
+same evidence doing two jobs. *Did anyone outside need this?* is a yes or no, and it could decide standing. *How much
+did it matter?* is an amount, and it sets pay. They should stay separate, because the pay measure is meant to be
+replaceable. If standing read it, replacing the measure would rewrite standing.
+
+**Where this leaves it.** The rule moves the problem onto telling who is independent, which is the problem Noesis
+already has (`WASH-PROBLEM-INDEX.md`). Two things could sit on top, and neither closes it:
+- **The user must have something to lose:** standing of their own, cut if what they built on turns out to be junk. The
+  worth measure already takes a user's standing into account (`value_v6`), and the dispute design has the penalty.
+  Both are for pay, not standing. It brings a judge back for disputed cases, and one earned account could still vouch
+  for a lot of junk before anyone files
+  (`vested_certifier_endorsing_garbage_open_gap`).
+- **The genesis ramp:** contribution weighs little in finality until it is spread over unrelated lineages
+  (`docs/DESIGN-genesis-ramp.md`, also Boardy's idea). That limits what an early ring can do with its share.
+
+There is also a rule to square it with. Less measurable work is meant to earn on stricter terms, never zero. "Zero
+until someone uses it" may or may not break that, and that's Will's call.
+
+## Reproduce
+
+- `cargo run --release --example use_gate_standing` (from `node/`)
+- `cargo test --release --test dispute_filing_gaps` (from `node/`)
+- `python experiments/changing-the-measure-2026-12-28/hearing_counts.py`
+- `python experiments/changing-the-measure-2026-12-28/use_rate.py <cache>`, where the cache comes from
+  `c1_crates_calibration.py` in [WGlynn/ETM](https://github.com/WGlynn/ETM) and a crates.io database dump
+
+**Limits.** The noise test uses one seed, one post size and two accounts. The crates figures count every package the
+same and use owners as of the dump, so two owners who work together look unrelated.
