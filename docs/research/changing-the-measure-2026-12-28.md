@@ -98,6 +98,32 @@ already has (`WASH-PROBLEM-INDEX.md`). Two things could sit on top, and neither 
 - **The genesis ramp:** contribution weighs little in finality until it is spread over unrelated lineages
   (`docs/DESIGN-genesis-ramp.md`, also Boardy's idea). That limits what an early ring can do with its share.
 
+**Putting standing behind each vouch (Boardy, same day).** Treat building on someone's work as a vouch that it isn't
+junk. The voucher's own standing is at risk, they can't risk more than they hold, and each further vouch in the same
+window costs more. Asking only "is it junk?", and only when someone disputes it, is a much smaller question than "is it
+good?". We simulated the rule (`experiments/changing-the-measure-2026-12-28/vouching.py`, a toy model):
+
+| Ring growing from 16 to 16,000, nobody caught, every account passes as unrelated | Windows | Most vouches by one account |
+|---|---|---|
+| Two accounts vouching for each other | 128 | 125 |
+| A fresh account for every post, one vouch per account | 10 | 1 |
+
+- **The rising price slows the loud ring and misses the quiet one.** Any price that rises per account rewards using
+  more accounts. Square-root voting has the same weakness.
+- **It lands on honest people.** On crates.io in 2025, owners who started using 10 or more packages by unrelated owners
+  made 77% of all such first uses.
+- **A flat ratio can't be dodged by splitting.** Risk `X` for every 1 vouched for. A ring then shrinks only if more than
+  `1/(1+X)` of its vouches are caught: half at `X = 1`, a tenth at `X = 9`. The cost is speed. All new standing, honest
+  work included, can grow by at most `1/X` per window, which is about 11% at `X = 9`.
+- **A vouch is only spent if it's caught.** Otherwise the standing comes free and is used again. If it were truly spent
+  once, at one for one, total standing would never grow.
+- **The visible fan is a real signal, for the loud case.** No owner in the 2025 data started using more than 339
+  packages by unrelated owners, so 800 in a year would stand out. The quiet ring never makes a fan.
+
+So it depends on the catch rate again, as vesting and clawback did (E4,
+`experiments/brute-force-2026-12-19/E4-clawback`). One new hole: standing can't be sold, but a vouch can. A trusted
+account that takes money to say "not junk" would let money buy standing, which Noesis rules out. Open.
+
 There is also a rule to square it with: work that's hard to measure is held to a higher bar but can still earn
 something (Will, 2026-10-19). Zero until someone uses it fits that, as long as the claim never expires.
 
@@ -106,7 +132,8 @@ something (Will, 2026-10-19). Zero until someone uses it fits that, as long as t
 - `cargo run --release --example use_gate_standing` (from `node/`)
 - `cargo test --release --test dispute_filing_gaps` (from `node/`)
 - `python experiments/changing-the-measure-2026-12-28/hearing_counts.py`
-- `python experiments/changing-the-measure-2026-12-28/use_rate.py <cache>`, where the cache comes from
+- `python experiments/changing-the-measure-2026-12-28/vouching.py`
+- `python experiments/changing-the-measure-2026-12-28/use_rate.py <cache>` and `honest_vouchers.py <cache>`, where the cache comes from
   `c1_crates_calibration.py` in [WGlynn/ETM](https://github.com/WGlynn/ETM) and a crates.io database dump
 
 **Limits.** The noise test uses one seed, one post size and two accounts. The crates figures count every package the

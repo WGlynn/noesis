@@ -1,0 +1,16 @@
+Nobody gets caught. Windows for a ring to grow from 16 to 16,000, and the most vouches by one account in a window
+  rising price, two accounts vouching for each other (loud)    (128, 125)
+  rising price, a fresh account per post (quiet)               (10, 1)
+
+Growth per window if everyone vouches to the limit and a share q is caught: 1 + (1-q)/X - q
+  X = standing risked per 1 vouched for. Break-even q = 1/(1+X)
+  X= 1: a ring shrinks only if more than 50% is caught; all new standing is capped at 100% of what exists, per window
+  X= 4: a ring shrinks only if more than 20% is caught; all new standing is capped at 25% of what exists, per window
+  X= 9: a ring shrinks only if more than 10% is caught; all new standing is capped at 11% of what exists, per window
+  X=19: a ring shrinks only if more than 5% is caught; all new standing is capped at 5% of what exists, per window
+
+Simulated check of the break-even at X=1 (first vouch, quiet ring, 40 windows max, 200 runs)
+  30% caught: ring reached 2,000 in 200 of 200 runs
+  45% caught: ring reached 2,000 in 9 of 200 runs
+  55% caught: ring reached 2,000 in 0 of 200 runs
+  70% caught: ring reached 2,000 in 0 of 200 runs
