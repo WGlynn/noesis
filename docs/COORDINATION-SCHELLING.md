@@ -172,8 +172,8 @@ They are why convergence is the obvious move, not why it has happened:
 - **Claimable attribution (the adoption engine).** The entire existing contribution graph is
   attributed BY IDENTIFIER before anyone holds a wallet; onboarding = claiming what is
   provably yours; credit precedes adoption. Consent guardrail (load-bearing): provenance is a
-  fact, but standing is INERT until claimed — opt-in only, right-to-disclaim, no unconsented
-  payout. See `internal/thesis/DESIGN-claimable-attribution.md`.
+  fact, claiming is opt-in and brings NO standing in (it starts when someone on Noesis uses the
+  work, decided 2026-12-28), right-to-disclaim, no unconsented payout. See `internal/thesis/DESIGN-claimable-attribution.md`.
 - **Reflexive provenance.** Ingested external data is itself attributed; the DeepFunding
   ingestion (the same data behind the null test above) is the first instance. See
   `internal/thesis/DESIGN-reflexive-provenance.md`.

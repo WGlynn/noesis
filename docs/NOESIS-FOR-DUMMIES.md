@@ -73,7 +73,7 @@ Most crypto projects compete to be "the one chain everybody uses." Noesis is bui
 
 ## You're already credited — before you even sign up
 
-Here's the part that flips how joining works. To be *credited* on Noesis, you don't need an account or a wallet — credit is just a record that says "this useful work came from you," tied to something you already have (a code repo, a dataset, an email). So Noesis can give credit to the whole existing world of contributors *before any of them join.* When you do show up, you're not starting from zero — you're **claiming what's already provably yours.** And it's opt-in by design: the credit just sits there with your name on it until you decide to claim it, you can wave it off if you'd rather not be listed, and nothing is ever paid out for you without your say-so.
+Here's the part that flips how joining works. To be *credited* on Noesis, you don't need an account or a wallet — credit is just a record that says "this useful work came from you," tied to something you already have (a code repo, a dataset, an email). So Noesis can give credit to the whole existing world of contributors *before any of them join.* When you do show up, you're **claiming what's already provably yours.** What you claim is the record, not a vote or a payout. Those start when someone on Noesis uses your work, because old accounts can be bought and standing shouldn't be. (Claiming is designed, not built yet.) And it's opt-in by design: the record just sits there with your name on it until you decide to claim it, you can wave it off if you'd rather not be listed, and nothing is ever paid out for you without your say-so.
 
 ## Proof of work has a real home here
 

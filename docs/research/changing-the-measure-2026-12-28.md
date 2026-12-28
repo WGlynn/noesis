@@ -212,8 +212,8 @@ distance to auditors is set by what it costs a ring to reach that far. Checked i
 - **Controlling an account isn't having done the work.** Accounts are sold. One seller asks $35 to $90 for GitHub accounts
   five to ten years old (its own advert, December 2026, not verified). If a claim brought standing in, money would buy
   standing, which Noesis rules out.
-- **So a claim could open the door and carry no weight.** The person's "I used this" counts, and nothing else comes with it:
-  no vote, no pay, no standing until something of theirs is used inside. A bought account then buys one seat as a first
+- **So a claim opens the door and carries no weight. Decided (Will, 2026-12-28), not built.** The person's "I used this"
+  counts, and nothing else comes with it: no vote, no pay, no standing until something of theirs is used inside. A bought account then buys one seat as a first
   user, and opening uses are few enough to check all of them. The run treats standing as yes or no, so it shows that
   the start doesn't need many claims. It doesn't test what weight would do.
 - **"More than one" is too few, and it's a count.** Seven people are needed before one claim can be judged: the claimant, the

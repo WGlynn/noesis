@@ -47,8 +47,9 @@ measurement improves (`docs/REVIEW-2026-10-19-ledger-explainer.md`).
   header binding).
 - **Designed, not yet built**: the cross-chain *reconciliation adapter* that actually lets another chain
   reverse-fork in. The non-zero-sum claim is a design thesis resting on a built conservation core and an
-  unbuilt adapter. Claimable attribution is likewise designed, with consent guardrails (provenance is a
-  fact, standing is inert until claimed, an explicit right to disclaim, and no unconsented payout).
+  unbuilt adapter. Claimable attribution is likewise designed: provenance is a fact, a claim brings
+  no standing in (that starts when someone on Noesis uses the work), there is an explicit right to disclaim, and no
+  unconsented payout.
 - **Open, sharpening**: where value is scored by a *learned* function, the story has moved. On
   DeepFunding jury labels, a learned measure over graph-topology features came back **null** (both the
   quick proxy and the faithful set-level provenance-DAG port, ~0.54 vs a 0.50 floor). But a

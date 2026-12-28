@@ -68,8 +68,8 @@ the identifier→wallet claim are the *same import interface seen from the two e
 chain granularity and claimable attribution at the contributor granularity are two radii of one fold.
 
 Consent guardrail (carries with the claim, both granularities): provenance is a fact recorded without
-anyone's permission; standing is *inert until claimed* (opt-in), with a right to disclaim an identifier and
-no unconsented payout. The conservation core is built+tested at the reference layer; the cross-chain
+anyone's permission; claiming is opt-in and brings *no standing in* (standing starts when someone on Noesis uses
+the work, decided 2026-12-28), with a right to disclaim an identifier and no unconsented payout. The conservation core is built+tested at the reference layer; the cross-chain
 adapter is unbuilt (see Status).
 
 ## What the abstraction requires (the unbuilt part, named honestly)
