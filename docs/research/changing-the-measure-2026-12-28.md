@@ -169,6 +169,35 @@ voucher's reward. Sums in `contested_vouch.py`, crates.io counts in `jury_and_re
 - **Still open: the newcomer.** Someone with no standing has nothing to set aside, so somebody else has to back their first
   claim, and that must not become something money can buy.
 
+**The newcomer (Boardy, same day).** His answer: nobody backs a first claim. It stays unscored until an outside user
+depends on it and puts their own standing at risk. Auditors come only from people with no path to the claimant in the
+vouch graph, and they're paid openly from a capped budget. Checked on crates.io in `newcomers.py`, where a use means a
+published package that builds on someone else's.
+
+- **Unscored until used is the right rule, and it isn't what the code does.** `docs/DESIGN-genesis-root.md` says every root is
+  unscored. The code does that only for the chain's first post (`genesis_unscored`). Scoring never reads `parent`, so a
+  rule for every root would be dodged by naming any parent, which is free. The gate has to be on use, not on being a root.
+- **The panel doesn't break, it gets cheaper.** With no use there's nothing to audit. In 2025 a package's opening use was
+  3,684 of 180,854 first uses (2.0%), so all of them could be checked: with five auditors each, 18,420 reviews, or 2.3 per
+  owner with standing. The stake can then shrink. Junk loses money at a stake of (1-q)/q when a share q is caught: 0.67 at
+  60% caught, instead of 9 at 10%.
+- **The first user usually has nothing to put up.** Of 7,552 owners' first packages from 2022, 455 (6.0%) had an unrelated
+  user within three years. In 91 of those 455 (20%) that first user had standing. Counting any later user with standing,
+  158 (2.1%) got in, after a median of 462 days.
+- **From an empty start it never begins.** If standing comes only from a use by someone who has it, a chain that starts with
+  nobody stays at nobody. Started from the 83 owners who had standing by 2015, or from 10 of them, the rule reaches 39% of
+  the owners that counting any unrelated use would, and 90 of the 455 first packages. The first user is the first voucher
+  again.
+- **Keeping early uses helps.** Record a use by someone without standing, and count it from the day that user earns some. That
+  lifts 39% to 54% and 90 to 130.
+- **"No path" leaves nobody to draw.** 99.7% of 6,956 owners with standing were in one connected group, and the median claim
+  had 19 people left. Under his own rule that's by design, since all standing traces back to the same start. Leaving out
+  everyone within two steps, and counting only each package's first ten users as links, keeps 98% of them. Three steps
+  keeps 70%. Links to very popular packages say little, and a ring's links are to new work, so they stay visible.
+- **Cap the uses that count, not the checks.** If the budget caps audits while uses keep counting, a ring can flood it until
+  most go unchecked. Uses over the cap should wait.
+- **Still open:** who counts on day one, when nobody has standing, and who pays the panel.
+
 There is also a rule to square it with: work that's hard to measure is held to a higher bar but can still earn
 something (Will, 2026-10-19). Zero until someone uses it fits that, as long as the claim never expires.
 
@@ -178,9 +207,10 @@ something (Will, 2026-10-19). Zero until someone uses it fits that, as long as t
 - `cargo test --release --test dispute_filing_gaps` (from `node/`)
 - `python experiments/changing-the-measure-2026-12-28/hearing_counts.py`
 - `python experiments/changing-the-measure-2026-12-28/vouching.py`, `random_draw.py` and `contested_vouch.py`
-- `python experiments/changing-the-measure-2026-12-28/use_rate.py <cache>`, `honest_vouchers.py <cache>` and
-  `jury_and_record.py <cache>`, where the cache comes from
+- `python experiments/changing-the-measure-2026-12-28/use_rate.py <cache>`, `honest_vouchers.py <cache>`,
+  `jury_and_record.py <cache>` and `newcomers.py <cache>`, where the cache comes from
   `c1_crates_calibration.py` in [WGlynn/ETM](https://github.com/WGlynn/ETM) and a crates.io database dump
 
 **Limits.** The noise test uses one seed, one post size and two accounts. The crates figures count every package the
-same and use owners as of the dump, so two owners who work together look unrelated.
+same and use owners as of the dump, so two owners who work together look unrelated. Only published packages count as
+users, so apps that depend on a package are not seen and real use is higher.

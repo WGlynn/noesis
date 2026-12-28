@@ -6,6 +6,11 @@
 > The drifted version's *durable* insights (roots are unscored; earned-not-premined) survive here,
 > re-applied per-lineage instead of to one privileged root.
 
+> **Status, 2026-12-28: the unscored-root rule in section 2 is designed, not built.** The code leaves only the chain's first
+> post unscored (`Constitution::genesis_unscored`). Every other root scores on originality like any post. A rule for every
+> root would be easy to dodge, because scoring never reads `parent` and naming one is free. A test of "unscored until
+> someone uses it" is in `docs/research/changing-the-measure-2026-12-28.md`, section 3.
+
 ## 0. The drift, named
 
 The prior version equated the genesis root with **the constitution** (general — the *rules* that make

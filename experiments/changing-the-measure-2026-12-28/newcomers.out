@@ -1,0 +1,44 @@
+1. First packages: every owner's first, made in 2022, watched for three years
+   7,552 first packages. Ever used by an unrelated owner: 455 (6.0%)
+   first such user already had standing: 91 (20% of those used)
+   any user with standing within three years: 158 (2.1%); median wait 462 days
+
+2. Same question by calendar year of the first package, one year of watching: does it depend on how many already have standing?
+   2015:    842 first packages, used 11.8%, used by someone with standing  4.2%; owners with standing on Jan 1: 83
+   2016:  1,064 first packages, used  7.0%, used by someone with standing  2.8%; owners with standing on Jan 1: 357
+   2017:  1,588 first packages, used  5.3%, used by someone with standing  2.3%; owners with standing on Jan 1: 696
+   2018:  2,175 first packages, used  4.6%, used by someone with standing  1.2%; owners with standing on Jan 1: 1,116
+   2019:  3,483 first packages, used  3.6%, used by someone with standing  1.1%; owners with standing on Jan 1: 1,621
+   2020:  4,896 first packages, used  3.3%, used by someone with standing  1.0%; owners with standing on Jan 1: 2,316
+   2021:  5,529 first packages, used  3.3%, used by someone with standing  1.0%; owners with standing on Jan 1: 3,220
+   2022:  7,552 first packages, used  3.1%, used by someone with standing  0.8%; owners with standing on Jan 1: 4,233
+   2023:  9,742 first packages, used  2.7%, used by someone with standing  0.8%; owners with standing on Jan 1: 5,354
+   2024: 10,120 first packages, used  2.3%, used by someone with standing  0.5%; owners with standing on Jan 1: 6,761
+
+3. Who is left to audit? Uses up to the end of 2024 as the vouch graph; claimants = authors of packages first used in 2025
+   all uses: 6,956 owners with standing; 99.7% are in one connected group, 19 are not
+      nobody within 1 step: median 99.7% of them left
+      nobody within 2 steps: median 15.4% of them left
+      nobody within 3 steps: median 0.6% of them left
+      no path at all: median 19 people left; the rule finds nobody new to exclude for 8% of claims
+   only each package's first 10 users: 6,956 owners with standing; 93.8% are in one connected group, 429 are not
+      nobody within 1 step: median 99.9% of them left
+      nobody within 2 steps: median 98.2% of them left
+      nobody within 3 steps: median 70.0% of them left
+      no path at all: median 429 people left; the rule finds nobody new to exclude for 18% of claims
+
+4. The rule run forward: standing comes only from a use by someone who already has it, starting from a seed group
+   any unrelated use counts: 9,508 owners have standing by the end of 2025; 2022 first packages opened within three years: 455
+   seed = all 83 owners who had standing by 2015; user must have standing at the time: 3,747 owners (39%), first packages 90 (1.2%)
+   seed = all 83 owners who had standing by 2015; earlier uses kept: 5,121 owners (54%), first packages 130 (1.7%)
+   seed = 10 of those, drawn at random; user must have standing at the time: 3,742 owners (39%), first packages 90 (1.2%)
+   seed = 10 of those, drawn at random; earlier uses kept: 5,121 owners (54%), first packages 130 (1.7%)
+   seed = nobody; user must have standing at the time: 0 owners (0%), first packages 0 (0.0%)
+   seed = nobody; earlier uses kept: 0 owners (0%), first packages 0 (0.0%)
+   seed = control, everyone; user must have standing at the time: 68,235 owners (718%), first packages 455 (6.0%)
+   seed = control, everyone; earlier uses kept: 68,235 owners (718%), first packages 455 (6.0%)
+
+5. How much is there to check if only the use that opens a claim is audited?
+   2025: 3,684 opening uses of 180,854 (2.0%). Five auditors on every one: 18,420 reviews, 2.3 per owner with standing that year
+   stake that makes junk a losing bet when a share q is caught, (1-q)/q: q=10%: 9.00, q=60%: 0.67, q=75%: 0.33, q=90%: 0.11
+   last use in the data: 2026-07-15
