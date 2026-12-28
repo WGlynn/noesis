@@ -146,6 +146,29 @@ account of anyone shown to have sold a vouch or vouched for junk. The sums are i
 - **A hole in our own ratio.** An honest user who vouches risks 9 and gains nothing by being right. Paying for vouches
   gives a ring something to farm. Why an honest person would vouch is open.
 
+**Free evidence, stake only on a contest (Boardy, same day).** His answer to that hole: a vouch is a signed "I used this",
+evidence and not a bet, and the 9 is posted only if someone contests it. Auditors are paid from the loser's stake and
+drawn from people who already vouched for the same claimant. A record of vouches that survived audits is the honest
+voucher's reward. Sums in `contested_vouch.py`, crates.io counts in `jury_and_record.py`.
+
+- **Evidence should be free. This part closes the hole.** Someone who used the work can say so and risk nothing.
+- **The stake can't wait for the contest.** An account holding 9 that vouches for 100 junk posts, with half of them caught,
+  loses its 9 and still ends 41 ahead. The 9 has to be set aside before the vouch counts.
+- **It can be the author's 9 instead of the user's.** The author is the one who gains. Users sign for free, the author
+  chooses which signatures to stand behind, and a ring still shrinks once more than 10% are caught. The limit of about
+  11% growth per window stays too.
+- **Past vouchers are the wrong panel.** They're the people the claimant already picked, and a ring's past vouchers are the
+  ring. It also leaves gaps: of 3,714 crates.io packages that got their first unrelated user in 2025, 39.5% had an author
+  whose other work already had five unrelated users. Keeping those people off the panel fits better.
+- **Paying auditors from the loser's stake moves standing.** Standing is soulbound here, and this would let someone lose on
+  purpose to hand it to a friend on the panel. If only a losing vouch pays, it also rewards always saying junk. Burning
+  the stake and paying for planted cases judged correctly, good and bad mixed, avoids both. Who funds that is open.
+- **A clean record is cheap to fake with true vouches.** 79.5% of the 180,854 first uses in 2025 were of packages that
+  already had 100 or more unrelated users. Vouching for those is true, safe and says little. A record would have to count
+  early vouches only. No vouch record exists in Noesis today.
+- **Still open: the newcomer.** Someone with no standing has nothing to set aside, so somebody else has to back their first
+  claim, and that must not become something money can buy.
+
 There is also a rule to square it with: work that's hard to measure is held to a higher bar but can still earn
 something (Will, 2026-10-19). Zero until someone uses it fits that, as long as the claim never expires.
 
@@ -154,8 +177,9 @@ something (Will, 2026-10-19). Zero until someone uses it fits that, as long as t
 - `cargo run --release --example use_gate_standing` (from `node/`)
 - `cargo test --release --test dispute_filing_gaps` (from `node/`)
 - `python experiments/changing-the-measure-2026-12-28/hearing_counts.py`
-- `python experiments/changing-the-measure-2026-12-28/vouching.py` and `random_draw.py`
-- `python experiments/changing-the-measure-2026-12-28/use_rate.py <cache>` and `honest_vouchers.py <cache>`, where the cache comes from
+- `python experiments/changing-the-measure-2026-12-28/vouching.py`, `random_draw.py` and `contested_vouch.py`
+- `python experiments/changing-the-measure-2026-12-28/use_rate.py <cache>`, `honest_vouchers.py <cache>` and
+  `jury_and_record.py <cache>`, where the cache comes from
   `c1_crates_calibration.py` in [WGlynn/ETM](https://github.com/WGlynn/ETM) and a crates.io database dump
 
 **Limits.** The noise test uses one seed, one post size and two accounts. The crates figures count every package the

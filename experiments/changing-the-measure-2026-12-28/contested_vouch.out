@@ -1,0 +1,17 @@
+1. One ring account holding 9 vouches for K junk posts in a window, and a share q is contested and ruled junk
+   net standing after the window: gain (1-q)K, loss 9 per caught vouch but never more than the 9 it holds
+   17% caught   K=1: -0.7   K=10: -0.7   K=100: +74.0
+   50% caught   K=1: -4.0   K=10: -4.0   K=100: +41.0
+   90% caught   K=1: -8.0   K=10: -8.0   K=100: +1.0
+   If 9 is set aside per vouch, K is 1 for this account: 5% caught +0.50, 10% caught +0.00, 17% caught -0.70, 50% caught -4.00
+
+2. Same ratio, but the claimant sets the 9 aside instead of the voucher (users sign for free). Growth per window 1 + (1-q)/9 - q
+   0% caught: x1.111
+   5% caught: x1.056
+   10% caught: x1.000
+   17% caught: x0.922
+
+3. Drawn auditors split the loser's 9 five ways. What one auditor makes per audit, by share of audited vouches that are junk
+   30% junk: paid only when the vouch loses: honest panel 0.540, panel that always says junk 1.800
+   10% junk: paid only when the vouch loses: honest panel 0.180, panel that always says junk 1.800
+   1% junk: paid only when the vouch loses: honest panel 0.018, panel that always says junk 1.800
