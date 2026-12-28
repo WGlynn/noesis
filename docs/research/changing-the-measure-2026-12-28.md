@@ -196,7 +196,41 @@ published package that builds on someone else's.
   keeps 70%. Links to very popular packages say little, and a ring's links are to new work, so they stay visible.
 - **Cap the uses that count, not the checks.** If the budget caps audits while uses keep counting, a ring can flood it until
   most go unchecked. Uses over the cap should wait.
-- **Still open:** who counts on day one, when nobody has standing, and who pays the panel.
+- **Still open:** who counts on day one, when nobody has standing (next), and who pays the panel.
+
+**Day one (Boardy, same day).** His answer: nobody inside is first. The first standing comes in from outside, claimed by
+whoever controls an account with an older record, which is our own June design (`internal/thesis/DESIGN-claimable-attribution.md`,
+designed, not built). Nobody is paid to be first. Governance stays off until more than one independent claim is in. The
+distance to auditors is set by what it costs a ring to reach that far. Checked in `boundary.py`: a launch is placed at
+1 January 2020 on crates.io, and only uses after that day count.
+
+- **Bringing the first people in from outside works, and it doesn't take many.** Starting from 10 people who already had an
+  unrelated user, all 40 random draws grew, and the median had 156 people with standing after 90 days. After five years it's
+  about 4,000 people whether it started from 5 claims or 30.
+- **The record has to show use, not activity.** Of 10,177 owners who had published something by launch day, 22.8% had ever
+  had an unrelated user. Commits cost nothing, and git lets the author set their dates.
+- **Controlling an account isn't having done the work.** Accounts are sold. One seller asks $35 to $90 for GitHub accounts
+  five to ten years old (its own advert, December 2026, not verified). If a claim brought standing in, money would buy
+  standing, which Noesis rules out.
+- **So a claim could open the door and carry no weight.** The person's "I used this" counts, and nothing else comes with it:
+  no vote, no pay, no standing until something of theirs is used inside. A bought account then buys one seat as a first
+  user, and opening uses are few enough to check all of them. The run treats standing as yes or no, so it shows that
+  the start doesn't need many claims. It doesn't test what weight would do.
+- **"More than one" is too few, and it's a count.** Seven people are needed before one claim can be judged: the claimant, the
+  first user and five auditors. At the start the people let in have to fill those seats, so a bought account could land on
+  a panel too. Starting from two claims with a real outside user behind each, 45% of the draws didn't have seven within a
+  year, and 20% never grew. Two accounts are also cheap to buy. In October Boardy argued against counts for this reason and
+  proposed spread across independent lineages. `docs/DESIGN-genesis-ramp.md` is built on that (proposed, not built), and
+  it fits here better.
+- **The switch has to cover finality too.** In the code today the first contribution weight takes the full two thirds of the
+  finality vote at once (`ARCHITECTURE.md`, finality mix), so switching governance off doesn't protect the first days.
+- **Distance costs a ring nothing.** An account that has never touched the claimant in public is already far away. 98% of the
+  people with standing are more than two steps from a claimant. Going further out removes honest people and leaves the
+  ring: 20 hidden accounts are 0.3% of the pool at two steps, 0.4% at three and 4.5% with no path, counting each package's
+  first ten users as links. Counting every use as a link they are 1.8%, 32% and 51%. The cost to a ring is earning
+  standing on each account, and that's the same at any distance.
+- **Still open:** who decides which outside records count, since taking only GitHub's would let one company choose who is there
+  on day one; what a bad first user loses; and who pays the panel.
 
 There is also a rule to square it with: work that's hard to measure is held to a higher bar but can still earn
 something (Will, 2026-10-19). Zero until someone uses it fits that, as long as the claim never expires.
@@ -208,7 +242,7 @@ something (Will, 2026-10-19). Zero until someone uses it fits that, as long as t
 - `python experiments/changing-the-measure-2026-12-28/hearing_counts.py`
 - `python experiments/changing-the-measure-2026-12-28/vouching.py`, `random_draw.py` and `contested_vouch.py`
 - `python experiments/changing-the-measure-2026-12-28/use_rate.py <cache>`, `honest_vouchers.py <cache>`,
-  `jury_and_record.py <cache>` and `newcomers.py <cache>`, where the cache comes from
+  `jury_and_record.py <cache>`, `newcomers.py <cache>` and `boundary.py <cache>`, where the cache comes from
   `c1_crates_calibration.py` in [WGlynn/ETM](https://github.com/WGlynn/ETM) and a crates.io database dump
 
 **Limits.** The noise test uses one seed, one post size and two accounts. The crates figures count every package the

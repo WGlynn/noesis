@@ -4,6 +4,11 @@
 > falls out of separating two things Noesis conflates at its peril. Continuation of the standing
 > reflexive-provenance rule (`DESIGN-reflexive-provenance.md`).
 
+> **Status, 2026-12-28: designed, not built, and one line below is too strong.** "Squatting resistance is already handled"
+> holds against someone who doesn't control the account. It doesn't hold against someone who bought it. Whether a claim
+> should bring standing in, or only let its holder count as a first user, is open: see
+> `docs/research/changing-the-measure-2026-12-28.md`, section 3.
+
 ## The key distinction: provenance ≠ payout
 - **Provenance needs NO wallet.** It is a recorded FACT — "this contribution came from X" — keyed to an
   identifier X already has: a GitHub repo URL, a juror ID, a dataset content-hash, an ENS, an email.

@@ -1,0 +1,33 @@
+1. What an outside record shows on launch day
+   10,177 owners had published something; 2,316 (22.8%) had ever had an unrelated user; 989 (9.7%) had five
+
+2. From k claims at launch: people with standing after 90 days, 1, 2 and 5 years (median of 40 random draws), and how often
+   there are 7 people within a year (a claimant, a first user and five auditors). Uses by people without standing are kept.
+   The claimants count among the 7, so from 7 claims up that share is 100% by definition; read the growth instead.
+   any published record, k= 1: 1, 1, 1, 1; seven within a year 22%; never grew 60%
+   any published record, k= 2: 2, 468, 1,791, 4,007; seven within a year 50%; never grew 30%
+   any published record, k= 5: 5, 938, 1,794, 4,010; seven within a year 82%; never grew 2%
+   any published record, k=10: 155, 943, 1,799, 4,014; seven within a year 100%; never grew 2%
+   any published record, k=30: 184, 966, 1,820, 4,032; seven within a year 100%; never grew 0%
+   a record with an unrelated user, k= 1: 1, 1, 1, 4,006; seven within a year 38%; never grew 42%
+   a record with an unrelated user, k= 2: 2, 933, 1,790, 4,006; seven within a year 55%; never grew 20%
+   a record with an unrelated user, k= 5: 14, 937, 1,793, 4,008; seven within a year 95%; never grew 0%
+   a record with an unrelated user, k=10: 156, 941, 1,796, 4,009; seven within a year 100%; never grew 0%
+   a record with an unrelated user, k=30: 196, 962, 1,808, 4,014; seven within a year 100%; never grew 0%
+   a record with five unrelated users, k= 1: 1, 933, 1,790, 4,006; seven within a year 57%; never grew 28%
+   a record with five unrelated users, k= 2: 2, 933, 1,790, 4,006; seven within a year 72%; never grew 15%
+   a record with five unrelated users, k= 5: 148, 935, 1,791, 4,006; seven within a year 98%; never grew 0%
+   a record with five unrelated users, k=10: 156, 937, 1,791, 4,006; seven within a year 100%; never grew 0%
+   a record with five unrelated users, k=30: 192, 946, 1,795, 4,007; seven within a year 100%; never grew 0%
+   control, nobody: 0, 0, 0, 0
+   control, everyone with a published record: 10,181, 10,296, 10,550, 11,942
+   control, by hand: 11,553 is the least the last number can be
+
+3. Distance to the auditors. A ring has 20 accounts with standing that never touched the claimant in public. Pools are the
+   medians from newcomers.py section 3 (6,956 owners with standing). Panel of five; the ring needs three.
+   two steps, first ten users: 6,831 honest people left, the ring is 0.3% of the pool and wins a panel 2.5e-07 of the time
+   three steps, first ten users: 4,869 honest people left, the ring is 0.4% of the pool and wins a panel 6.8e-07 of the time
+   no path, first ten users: 429 honest people left, the ring is 4.5% of the pool and wins a panel 0.00083 of the time
+   two steps, all uses: 1,071 honest people left, the ring is 1.8% of the pool and wins a panel 6e-05 of the time
+   three steps, all uses: 42 honest people left, the ring is 32.4% of the pool and wins a panel 0.2 of the time
+   no path, all uses: 19 honest people left, the ring is 51.3% of the pool and wins a panel 0.52 of the time
