@@ -1,177 +1,20 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="generator" content="pandoc" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>NOESIS-LITEPAPER</title>
-  <style>
-
-html {
-color: #1a1a1a;
-background-color: #fdfdfd;
-}
-body {
-margin: 0 auto;
-max-width: 36em;
-padding-left: 50px;
-padding-right: 50px;
-padding-top: 50px;
-padding-bottom: 50px;
-hyphens: auto;
-overflow-wrap: break-word;
-text-rendering: optimizeLegibility;
-font-kerning: normal;
-}
-@media (max-width: 600px) {
-body {
-font-size: 0.9em;
-padding: 12px;
-}
-h1 {
-font-size: 1.8em;
-}
-}
-@media print {
-html {
-background-color: white;
-}
-body {
-background-color: transparent;
-color: black;
-font-size: 12pt;
-}
-p, h2, h3 {
-orphans: 3;
-widows: 3;
-}
-h2, h3, h4 {
-page-break-after: avoid;
-}
-}
-p {
-margin: 1em 0;
-}
-a {
-color: #1a1a1a;
-}
-a:visited {
-color: #1a1a1a;
-}
-img {
-max-width: 100%;
-}
-svg {
-height: auto;
-max-width: 100%;
-}
-h1, h2, h3, h4, h5, h6 {
-margin-top: 1.4em;
-}
-h5, h6 {
-font-size: 1em;
-font-style: italic;
-}
-h6 {
-font-weight: normal;
-}
-ol, ul {
-padding-left: 1.7em;
-margin-top: 1em;
-}
-li > ol, li > ul {
-margin-top: 0;
-}
-blockquote {
-margin: 1em 0 1em 1.7em;
-padding-left: 1em;
-border-left: 2px solid #e6e6e6;
-color: #606060;
-}
-code {
-font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
-font-size: 85%;
-margin: 0;
-hyphens: manual;
-}
-pre {
-margin: 1em 0;
-overflow: auto;
-}
-pre code {
-padding: 0;
-overflow: visible;
-overflow-wrap: normal;
-}
-.sourceCode {
-background-color: transparent;
-overflow: visible;
-}
-hr {
-border: none;
-border-top: 1px solid #1a1a1a;
-height: 1px;
-margin: 1em 0;
-}
-table {
-margin: 1em 0;
-border-collapse: collapse;
-width: 100%;
-overflow-x: auto;
-display: block;
-font-variant-numeric: lining-nums tabular-nums;
-}
-table caption {
-margin-bottom: 0.75em;
-}
-tbody {
-margin-top: 0.5em;
-border-top: 1px solid #1a1a1a;
-border-bottom: 1px solid #1a1a1a;
-}
-th {
-border-top: 1px solid #1a1a1a;
-padding: 0.25em 0.5em 0.25em 0.5em;
-}
-td {
-padding: 0.125em 0.5em 0.25em 0.5em;
-}
-header {
-margin-bottom: 4em;
-text-align: center;
-}
-#TOC li {
-list-style: none;
-}
-#TOC ul {
-padding-left: 1.3em;
-}
-#TOC > ul {
-padding-left: 0;
-}
-#TOC a:not(:hover) {
-text-decoration: none;
-}
-code{white-space: pre-wrap;}
-span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
-div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
-
-ul.task-list[class]{list-style: none;}
-ul.task-list li input[type="checkbox"] {
-font-size: inherit;
-width: 0.8em;
-margin: 0 0.8em 0.2em -1.6em;
-vertical-align: middle;
-}
-.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noesis Litepaper</title>
+<style>
+@page { size: letter; margin: 0.7in 0.8in; }
+body { font: 10.5pt/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: #1a1a1a; max-width: 6.9in; margin: 0 auto; padding: 0; }
+@media screen { body { padding: 2em 1.2em; } }
+h1 { font-size: 17pt; margin: 0 0 .6em; } h2 { font-size: 12pt; margin: 1.3em 0 .4em; } h3 { font-size: 11pt; margin: 1em 0 .3em; }
+p { margin: 0 0 .6em; } ul, ol { margin: .3em 0 .7em; padding-left: 1.3em; } li { margin-bottom: .25em; }
+blockquote { margin: .6em 0; padding-left: .9em; border-left: 3px solid #ccc; }
+hr { border: 0; border-top: 1px solid #ccc; margin: 1.2em 0; } a { color: #0b57d0; }
 </style>
 </head>
 <body>
-<header id="title-block-header">
-<h1 class="title">NOESIS-LITEPAPER</h1>
-</header>
 <h1 id="noesis-litepaper">Noesis Litepaper</h1>
 <h3 id="proof-of-mind-a-value-chain-for-verified-contribution">Proof of
 Mind: a value chain for verified contribution</h3>
@@ -189,8 +32,8 @@ secure the network — instead of wasted energy.</p>
 <p>Everyone believes Bitcoin rewards valuable work. Really it rewards
 <em>spending</em> electricity — and that cost is doing a real job: it
 keeps spam and fake identities out of a network with no one in charge.
-What it doesn’t do is ask whether anyone created anything <em>worth</em>
-having; the work’s value is set elsewhere, by an outside market. That
+What it doesn't do is ask whether anyone created anything <em>worth</em>
+having; the work's value is set elsewhere, by an outside market. That
 was the right design for what Bitcoin is: a chain about <em>who owns
 what</em>.</p>
 <p>But it leaves the most important quantity unmeasured: <strong>how
@@ -200,25 +43,25 @@ to — the market prices its coin for it. A value chain has to do the
 measuring itself, and that is genuinely hard.</p>
 <h2 id="the-core-move">The core move</h2>
 <p><strong>The chain becomes the market it was missing.</strong> Instead
-of asking a committee or a fixed formula “what is this contribution
-worth,” Noesis lets the market reveal it the way every market reveals
+of asking a committee or a fixed formula "what is this contribution
+worth," Noesis lets the market reveal it the way every market reveals
 value — through <strong>what later work actually builds on.</strong>
-Your contribution’s price is the real, downstream work that flows back
+Your contribution's price is the real, downstream work that flows back
 along the trail of who-built-on-whom. Useful work gets built on and
-earns; dead-end work doesn’t.</p>
+earns; dead-end work doesn't.</p>
 <p>That one quantity — <strong>novel realized downstream contribution
 along provenance</strong> — is the whole engine. Everything else follows
 from it.</p>
-<h2 id="why-earlier-useful-chains-didnt-crack-this">Why earlier “useful”
-chains didn’t crack this</h2>
+<h2 id="why-earlier-useful-chains-didnt-crack-this">Why earlier "useful"
+chains didn't crack this</h2>
 <p>Projects that tried to put proof-of-work to real use — finding
 primes, folding proteins, storing files — made the <em>work</em> useful,
 but useful to someone <em>outside</em> the chain. The chain itself still
-couldn’t read that work to price or secure itself, so it fell back on a
+couldn't read that work to price or secure itself, so it fell back on a
 hard puzzle or an outside market for its value. Their usefulness was
-<strong>exogenous</strong> — it lived outside the system. Noesis’s
-usefulness is <strong>endogenous</strong>: the contribution’s value
-<em>is</em> the chain’s own currency, the thing it runs on. Useful
+<strong>exogenous</strong> — it lived outside the system. Noesis's
+usefulness is <strong>endogenous</strong>: the contribution's value
+<em>is</em> the chain's own currency, the thing it runs on. Useful
 proof-of-work made the work matter to the world; Proof of Mind makes it
 matter to the system.</p>
 <h2 id="how-it-works-plainly">How it works (plainly)</h2>
@@ -226,9 +69,11 @@ matter to the system.</p>
 <li><strong>You contribute a block</strong> — an idea, a fix, a piece of
 work — with its inputs recorded, so <em>how</em> you got there is
 provable.</li>
-<li><strong>You lock it before revealing it</strong> (commit-reveal), so
-nobody can steal or front-run your authorship.</li>
-<li><strong>It’s priced</strong> by the realized downstream flow it
+<li><strong>It gets its place in line before anyone reads it</strong>
+(commit-reveal ordering). The hiding phase, where you lock the content
+first so nobody can front-run your authorship, is designed, not built
+yet.</li>
+<li><strong>It's priced</strong> by the realized downstream flow it
 generates, split fairly among everyone who genuinely contributed (a
 cooperative-game rule called the Myerson value — fair credit along the
 lines of who built on whom).</li>
@@ -240,21 +85,27 @@ state-capacity</strong> (storage you can trade like a commodity).</li>
 <blockquote>
 <p><strong>You can buy storage; you cannot buy consensus.</strong></p>
 </blockquote>
-<h2 id="why-you-cant-game-it">Why you can’t game it</h2>
-<p>It’s all one rule — <em>pay only for novel realized downstream
+<h2 id="why-its-hard-to-game">Why it's hard to game</h2>
+<p>It's all one rule — <em>pay only for novel realized downstream
 contribution</em> — wearing four faces:</p>
 <ul>
-<li><strong>Novelty</strong> — you can’t be paid twice for the same
+<li><strong>Novelty</strong> — you can't be paid twice for the same
 coverage. Copies and re-posts earn zero.</li>
 <li><strong>Saturation</strong> — a finite outcome can only be built on
 so much, so flooding the system with variations hits a hard ceiling.
-Volume can’t pump your score.</li>
+Volume can't pump your score.</li>
 <li><strong>No fake rings</strong> — a collusion ring is just value
 moving in a circle; it produces no <em>external</em> downstream flow,
 and the same math that prices the work detects the circulation.</li>
 <li><strong>A bounded judge</strong> — the learned model that helps
 estimate value can only ever <em>lower</em> a score, never invent one.
 At worst it under-credits honest work; it can never forge value.</li>
+<li><strong>The open case</strong> — a group of real, separate accounts
+building on each other's worthless work without a circle: the record
+alone can't tell that apart from real collaboration. Closing it needs
+signals from outside the graph (independence that costs something to
+fake, and a usefulness test the contributor can't move); that work is
+designed and partly measured, not built.</li>
 </ul>
 <h2 id="the-two-big-claims">The two big claims</h2>
 <p><strong>1. It makes cooperation the rational move — by
@@ -263,50 +114,76 @@ cooperation in a norm, a regulator, or a vote — all of which can be
 broken — and every one leaked value through a new hole. Noesis puts
 cooperation into consensus itself: the layer where everyone is alike
 (the unsellable franchise) is shared; the layer where they differ
-(tradable storage) is a market. Cheating isn’t punished — it just
-doesn’t pay.</p>
-<p><strong>2. It absorbs the ecosystem instead of competing with
-it.</strong> Because value is measured on-chain and conserved along
-provenance, useful work from <em>any</em> other chain can be imported,
-re-priced by the same rule, and credited on one shared graph without
-loss. A possession chain can’t do this — it has no on-chain measure of
-value to carry across. So rival chains don’t have to be beaten; they
-converge in. <strong>To every other chain, the offer stops being
-<em>come compete</em> and becomes <em>come join us</em>.</strong></p>
+(tradable storage) is a market. Cheating isn't punished — it just
+doesn't pay.</p>
+<p><strong>2. It joins the ecosystem instead of competing with it: a
+non-zero-sum chain, one node among many.</strong> This is the headline.
+Every other chain is in a zero-sum war: one wins the standard, the rest
+lose, and a fork <em>splits</em> value in two. Noesis is designed so
+that its relationship to other chains is <em>non-zero-sum.</em> Because
+value is measured on-chain and conserved along provenance, useful work
+from <em>any</em> other chain can be imported, re-priced by the same
+rule, and credited on one shared graph without loss — a "reverse fork,"
+where merging in is accretion, not a contest. A possession chain can't
+do this — it has no on-chain measure of value to carry across. Rival
+chains don't have to be beaten; they reconcile and keep everything they
+built. The adoption war isn't won, it's dissolved. <strong>To every
+other chain, the offer stops being <em>come compete</em> and becomes
+<em>come join us</em>.</strong> (Honest scope: the conservation engine
+is built and tested in the reference node; the cross-chain adapter that
+imports a foreign chain is designed, not yet built.)</p>
+<p><strong>And the adoption engine falls out of it: claimable
+attribution.</strong> Because provenance is a <em>fact</em> — keyed to
+an identifier you already have, not to a wallet — Noesis can attribute
+the entire pre-existing contribution graph (open-source repos, datasets,
+prior projects) <em>before</em> anyone joins. Onboarding becomes
+<em>claiming what's already provably yours</em>; credit precedes
+adoption and pulls it. It stays consent-first: attribution is inert
+until you claim it, you may disclaim an identifier, and nothing pays out
+without your key. The same idea reaches inward too — external data
+Noesis ingests is itself attributed back to its providers (the first
+instance being the public dataset used in our own testing).</p>
 <p>And it propagates upward: anything built on a base layer that pays
 for honesty inherits it. Honest DeFi stops being a promise an app makes
 and becomes the path of least resistance the chain already rewards.</p>
 <h2 id="consensus-briefly">Consensus, briefly</h2>
-<p>Validators are weighted by <strong>Proof of Mind</strong> — earned
-contribution, not money or hardware. Mining and staking still exist as a
-<strong>liveness floor</strong>: they keep blocks flowing when nobody’s
-contributing, and they earn no standing and can’t touch value-history.
-Cognition leads.</p>
-<p>And proof-of-work isn’t wasted here — far from it. It runs a separate
+<p>Finality takes two keys: contribution carries two thirds of the vote
+and stake one third, each counted as a share of its own side, and each
+side must bring at least half of its own weight. So money can't finalize
+without contributors, and contributors can't finalize without stake. At
+genesis, before any contribution has vested, stake finalizes alone.
+Mining is kept off the finality path: it keeps blocks flowing, prices
+fake accounts, and makes the money. Neither mining nor staking earns
+standing or touches value-history. Contribution carries the larger
+share; neither side decides alone.</p>
+<p>And proof-of-work isn't wasted here — far from it. It runs a separate
 <strong>energy money</strong>: a <em>proportional</em>, Ergon-style coin
 priced by real energy, designed to stay roughly stable and be
-<em>spent</em>, not hoarded. That’s the one thing proof-of-work does
+<em>spent</em>, not hoarded. That's the one thing proof-of-work does
 best — act as an energy oracle, turning electricity into sound money. So
 the three layers are economic opposites that fit: <strong>PoM</strong>
-is scarce, inelastic, unbuyable standing that decides consensus; the
-<strong>energy money</strong> is elastic and made to circulate;
-<strong>stake</strong> is the stakeholders’ voice. Each does only its
-own job. Using proof-of-work isn’t a weakness — it’s part of why the
-whole thing holds together.</p>
+is scarce, inelastic, unbuyable standing that carries most of the
+finality vote; the <strong>energy money</strong> is elastic and made to
+circulate; <strong>stake</strong> is the stakeholders' voice. Each does
+only its own job. Using proof-of-work isn't a weakness — it's part of
+why the whole thing holds together.</p>
 <h2 id="honest-status">Honest status</h2>
-<p>We mark what’s built versus what’s designed. <strong>Built and
-tested</strong> in an open reference node: ownership, commit-reveal, the
-synergy pricing, novelty, the anti-flood and anti-ring defenses, the
-bounded judge, dispute-and-slash, and Proof-of-Mind-weighted finality.
-<strong>The one hard, unsolved piece:</strong> teaching the
-value-measure to judge real-world contribution un-gameably at scale. We
-treat it as the load-bearing open problem, not a solved one. The plan
-isn’t a fixed formula — those get gamed the day they’re published — but
-a measure that keeps learning and adapting faster than anyone can game
-it.</p>
+<p>We mark what's built versus what's designed. <strong>Built and
+tested</strong> in an open reference node: ownership, commit-reveal
+ordering (the hiding phase that makes authorship un-front-runnable is
+designed, not built yet), the synergy pricing, novelty, the anti-flood
+and anti-ring defenses, the bounded judge, dispute-and-slash, and
+Proof-of-Mind-weighted finality. <strong>The one hard, unsolved
+piece:</strong> teaching the value-measure to judge real-world
+contribution un-gameably at scale. We treat it as the load-bearing open
+problem, not a solved one. The plan isn't a fixed formula — those get
+gamed the day they're published — but a judge grown from work that has
+already settled and frozen before each round, so the work it scores
+can't bend it.</p>
 <hr />
-<p><em>Easier: <a href="NOESIS-FOR-DUMMIES.html">Noesis for normal
-people</a>. Deeper: the full whitepaper (with the math and the measured
-results).</em></p>
+<p><em>Easier: <a
+href="https://github.com/WGlynn/noesis/blob/master/docs/NOESIS-FOR-DUMMIES.md">Noesis
+for normal people</a>. Deeper: the full whitepaper (with the math and
+the measured results).</em></p>
 </body>
 </html>

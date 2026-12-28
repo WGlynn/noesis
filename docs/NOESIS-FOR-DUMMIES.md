@@ -81,14 +81,14 @@ None of this means proof-of-work is useless — just the opposite. Bitcoiners ar
 
 ## When it launches, Will gives up his head start
 
-Will is building this first, which would normally let him rack up a big early lead before anyone else joins. He's choosing **not to keep it.** At launch, all the points earned during the private building phase get **wiped to zero**, on the public record, so everyone can verify it — and everyone starts even. A fair start you can *check*, not just trust.
+Will is building this first, which would normally let him rack up a big early lead before anyone else joins. He's choosing **not to keep it.** At launch, all the points earned during the building phase will be **wiped to zero**, on the public record, so everyone can verify it — and everyone starts even. A fair start you can *check*, not just trust. (Designed, not built yet.)
 
 ## The honest part (what's done, what isn't)
 
 - **Done and tested:** the ownership and fingerprinting, the pricing that rewards genuinely new contributions, the anti-cheating (spam, fake accounts, and citation rings all score zero in our tests).
 - **Still being figured out:** the hardest piece — teaching the system to judge *"how good was this contribution, really?"* reliably and un-fakeably. That's the make-or-break problem, and we're honest that it's not finished, just well-started. The plan for it isn't a fixed formula (those always get gamed) — it's a judge that keeps learning between rounds but is frozen during each one, so the work it scores can't bend it.
 
-That's the whole idea: **a record where good thinking earns provable, fair credit — and copying, spamming, ganging up, and buying your way in all earn nothing.**
+That's the whole idea: **a record where good thinking earns provable, fair credit — and copies, spam and circular rings earn nothing in our tests.** Catching a careful fake is the part still being solved.
 
 ---
 

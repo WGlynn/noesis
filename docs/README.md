@@ -4,7 +4,7 @@ Start at the top and read down by how deep you want to go. Every mechanism doc m
 **built vs designed vs open** honestly; the single source of truth for status is
 [`../ROADMAP.md`](../ROADMAP.md) and [`../STUDY-GUIDE.md`](../STUDY-GUIDE.md).
 
-> New here? Read **[NOESIS-FOR-DUMMIES](NOESIS-FOR-DUMMIES.md)** → **[NOESIS-ONEPAGER](NOESIS-ONEPAGER.md)** → **[NOESIS-FAQ](NOESIS-FAQ.md)**, in that order.
+> New here? Read **[WHAT-IS-NOESIS](WHAT-IS-NOESIS.md)** → **[NOESIS-FOR-DUMMIES](NOESIS-FOR-DUMMIES.md)** → **[NOESIS-ONEPAGER](NOESIS-ONEPAGER.md)** → **[NOESIS-FAQ](NOESIS-FAQ.md)**, in that order.
 > Here to attack it? Jump to **[Security & adversarial](#security--adversarial)**.
 
 ---
@@ -12,6 +12,7 @@ Start at the top and read down by how deep you want to go. Every mechanism doc m
 ## Start here (plain-language, shortest first)
 | Doc | What it is |
 |---|---|
+| [WHAT-IS-NOESIS](WHAT-IS-NOESIS.md) | One plain page: the problem, how it works, where it stands. |
 | [NOESIS-FOR-DUMMIES](NOESIS-FOR-DUMMIES.md) | The whole idea with no jargon. The Bitcoin analogy. |
 | [NOESIS-ONEPAGER](NOESIS-ONEPAGER.md) | One page: what it is, why it's different. |
 | [NOESIS-FAQ](NOESIS-FAQ.md) | The common objections, answered (incl. "can't people farm points?"). |

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is Noesis?</title>
+<style>
+@page { size: letter; margin: 0.7in 0.8in; }
+body { font: 10.5pt/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: #1a1a1a; max-width: 6.9in; margin: 0 auto; padding: 0; }
+@media screen { body { padding: 2em 1.2em; } }
+h1 { font-size: 17pt; margin: 0 0 .6em; } h2 { font-size: 12pt; margin: 1.3em 0 .4em; } h3 { font-size: 11pt; margin: 1em 0 .3em; }
+p { margin: 0 0 .6em; } ul, ol { margin: .3em 0 .7em; padding-left: 1.3em; } li { margin-bottom: .25em; }
+blockquote { margin: .6em 0; padding-left: .9em; border-left: 3px solid #ccc; }
+hr { border: 0; border-top: 1px solid #ccc; margin: 1.2em 0; } a { color: #0b57d0; }
+</style>
+</head>
+<body>
+<h1 id="what-is-noesis">What is Noesis?</h1>
+<p>Noesis is an open source blockchain where most of the vote is earned
+by contributing, instead of bought with stake or energy. Code and docs:
+<a
+href="https://github.com/WGlynn/noesis">https://github.com/WGlynn/noesis</a></p>
+<h2 id="the-problem">The problem</h2>
+<p>Normal consensus only has to agree on the order of transactions.
+Noesis also has to agree on what a contribution is and what it's worth,
+with nobody in charge of deciding. We call this contribution
+consensus.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>You record a piece of work on the chain: code, research, a dataset.
+Every node runs the same public rule over the same history and gets the
+same score for it with no committee involved. The standing you earn
+can't be sold or transferred.</p>
+<p>Today that rule only checks whether the work is original. The plan is
+to judge what it's worth by whether independent people end up using it,
+with disputes for the cases that need judgment.</p>
+<h2 id="why-it-matters">Why it matters</h2>
+<p>The goal is that money alone can't take it over, so even an attacker
+would have to do useful work first. Credit should also flow back to the
+people whose work everything else is built on.</p>
+<h2 id="where-it-stands">Where it stands</h2>
+<p>It's built in Rust on the Cell model from Nervos CKB, with the
+on-chain rules as RISC-V scripts in CKB-VM.</p>
+<ul>
+<li><strong>Works today:</strong> a single-node devnet that records,
+scores and finalizes signed contributions, plus tested reference code
+for the vote and for disputes.</li>
+<li><strong>Not built yet:</strong> a public testnet, and judging worth
+on the live chain.</li>
+<li><strong>Still unsolved:</strong> telling real work from a careful
+fake. In our own simulation, the record alone couldn't separate the two.
+It likely takes outside evidence, like use by people with no tie to the
+author.</li>
+</ul>
+</body>
+</html>

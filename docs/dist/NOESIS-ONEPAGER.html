@@ -1,229 +1,106 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="generator" content="pandoc" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>NOESIS-ONEPAGER</title>
-  <style>
-
-html {
-color: #1a1a1a;
-background-color: #fdfdfd;
-}
-body {
-margin: 0 auto;
-max-width: 36em;
-padding-left: 50px;
-padding-right: 50px;
-padding-top: 50px;
-padding-bottom: 50px;
-hyphens: auto;
-overflow-wrap: break-word;
-text-rendering: optimizeLegibility;
-font-kerning: normal;
-}
-@media (max-width: 600px) {
-body {
-font-size: 0.9em;
-padding: 12px;
-}
-h1 {
-font-size: 1.8em;
-}
-}
-@media print {
-html {
-background-color: white;
-}
-body {
-background-color: transparent;
-color: black;
-font-size: 12pt;
-}
-p, h2, h3 {
-orphans: 3;
-widows: 3;
-}
-h2, h3, h4 {
-page-break-after: avoid;
-}
-}
-p {
-margin: 1em 0;
-}
-a {
-color: #1a1a1a;
-}
-a:visited {
-color: #1a1a1a;
-}
-img {
-max-width: 100%;
-}
-svg {
-height: auto;
-max-width: 100%;
-}
-h1, h2, h3, h4, h5, h6 {
-margin-top: 1.4em;
-}
-h5, h6 {
-font-size: 1em;
-font-style: italic;
-}
-h6 {
-font-weight: normal;
-}
-ol, ul {
-padding-left: 1.7em;
-margin-top: 1em;
-}
-li > ol, li > ul {
-margin-top: 0;
-}
-blockquote {
-margin: 1em 0 1em 1.7em;
-padding-left: 1em;
-border-left: 2px solid #e6e6e6;
-color: #606060;
-}
-code {
-font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
-font-size: 85%;
-margin: 0;
-hyphens: manual;
-}
-pre {
-margin: 1em 0;
-overflow: auto;
-}
-pre code {
-padding: 0;
-overflow: visible;
-overflow-wrap: normal;
-}
-.sourceCode {
-background-color: transparent;
-overflow: visible;
-}
-hr {
-border: none;
-border-top: 1px solid #1a1a1a;
-height: 1px;
-margin: 1em 0;
-}
-table {
-margin: 1em 0;
-border-collapse: collapse;
-width: 100%;
-overflow-x: auto;
-display: block;
-font-variant-numeric: lining-nums tabular-nums;
-}
-table caption {
-margin-bottom: 0.75em;
-}
-tbody {
-margin-top: 0.5em;
-border-top: 1px solid #1a1a1a;
-border-bottom: 1px solid #1a1a1a;
-}
-th {
-border-top: 1px solid #1a1a1a;
-padding: 0.25em 0.5em 0.25em 0.5em;
-}
-td {
-padding: 0.125em 0.5em 0.25em 0.5em;
-}
-header {
-margin-bottom: 4em;
-text-align: center;
-}
-#TOC li {
-list-style: none;
-}
-#TOC ul {
-padding-left: 1.3em;
-}
-#TOC > ul {
-padding-left: 0;
-}
-#TOC a:not(:hover) {
-text-decoration: none;
-}
-code{white-space: pre-wrap;}
-span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
-div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
-
-ul.task-list[class]{list-style: none;}
-ul.task-list li input[type="checkbox"] {
-font-size: inherit;
-width: 0.8em;
-margin: 0 0.8em 0.2em -1.6em;
-vertical-align: middle;
-}
-.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noesis — one page</title>
+<style>
+@page { size: letter; margin: 0.7in 0.8in; }
+body { font: 10.5pt/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: #1a1a1a; max-width: 6.9in; margin: 0 auto; padding: 0; }
+@media screen { body { padding: 2em 1.2em; } }
+h1 { font-size: 17pt; margin: 0 0 .6em; } h2 { font-size: 12pt; margin: 1.3em 0 .4em; } h3 { font-size: 11pt; margin: 1em 0 .3em; }
+p { margin: 0 0 .6em; } ul, ol { margin: .3em 0 .7em; padding-left: 1.3em; } li { margin-bottom: .25em; }
+blockquote { margin: .6em 0; padding-left: .9em; border-left: 3px solid #ccc; }
+hr { border: 0; border-top: 1px solid #ccc; margin: 1.2em 0; } a { color: #0b57d0; }
 </style>
 </head>
 <body>
-<header id="title-block-header">
-<h1 class="title">NOESIS-ONEPAGER</h1>
-</header>
-<h1 id="noesis-one-page">Noesis — one page</h1>
+<h1 id="noesis--one-page">Noesis — one page</h1>
 <p><strong>Proof of Mind: a value chain for verified
 contribution.</strong></p>
 <hr />
 <p><strong>The line.</strong> Bitcoin makes you spend electricity to
 take part — that cost keeps spam and fakes out. Noesis gets the same
 protection from genuine contribution instead, and pays you for it —
-provably, so it can’t be faked, copied, or bought.</p>
-<p><strong>Why it’s new.</strong> Bitcoin built the missing piece that
+provably: copies earn nothing, and money alone can't finalize. Telling
+real contribution from a well-made fake is the open problem, named
+below.</p>
+<p><strong>Why it's new.</strong> Bitcoin built the missing piece that
 let a market for <em>trustless ownership</em> exist. Noesis builds the
 missing piece that lets a market for <em>contribution</em> exist. Same
 kind of leap, one market over.</p>
 <p><strong>The core move.</strong> The chain becomes its own market. It
-doesn’t ask a committee or a formula what your work is worth — it lets
+doesn't ask a committee or a formula what your work is worth — it lets
 the market reveal it the way every market does: by <strong>what later
 work actually builds on.</strong> Useful work gets built on and earns;
-dead ends don’t.</p>
+dead ends don't.</p>
 <p><strong>What you earn.</strong> Each contribution is fingerprinted,
-priced by its real downstream impact, and split into two things: - a
-<strong>soulbound standing</strong> (Proof of Mind — reputation + voting
-weight you earn and can’t sell), and - a <strong>transferable storage
-credit</strong> you can trade. &gt; You can buy storage; you cannot buy
-consensus.</p>
-<p><strong>Why it can’t be gamed.</strong> One rule — <em>pay only for
-novel work others build on</em> — defeats every attack: copies earn
-zero, spam saturates at a ceiling, collusion rings are just value moving
-in a circle (and the chain sees it), and the learned judge can only
-lower a score, never invent one.</p>
-<p><strong>Two big claims.</strong> 1. <strong>Cooperation by
-construction</strong> — cheating isn’t punished, it just doesn’t pay.
-The honest move is the highest-paying one, at every layer. 2.
-<strong>Convergence, not competition</strong> — useful work from any
-other chain can be imported and re-priced on one shared graph. To every
-other chain: <em>not “come compete” — “come join us.”</em></p>
-<p><strong>Consensus.</strong> Weighted by earned contribution, not
-money or hardware. Mining/staking are a liveness floor (keep blocks
-flowing); they earn no standing. Proof-of-work isn’t wasted — it also
-runs a separate <strong>energy money</strong>: a proportional,
-Ergon-style coin priced by real energy, made to stay stable and be
-spent. PoM (scarce, unbuyable) decides; the energy money (elastic)
+priced by its real downstream impact, and split into two things:</p>
+<ul>
+<li>a <strong>soulbound standing</strong> (Proof of Mind — reputation +
+voting weight you earn and can't sell), and</li>
+<li>a <strong>transferable storage credit</strong> you can trade.</li>
+</ul>
+<blockquote>
+<p>You can buy storage; you cannot buy consensus.</p>
+</blockquote>
+<p><strong>Why it's hard to game.</strong> One rule — <em>pay only for
+novel work others build on</em> — handles the attacks in our tests:
+copies earn zero, spam saturates at a ceiling, collusion rings are just
+value moving in a circle (and the chain sees it), and the learned judge
+can only lower a score, never invent one. The hard case is a group of
+real, separate accounts building on each other's worthless work without
+a circle: the record alone can't tell that apart from real
+collaboration. Closing it needs signals from outside the graph
+(independence that costs something to fake, and a usefulness test the
+contributor can't move); that work is designed and partly measured, not
+built.</p>
+<p><strong>Two big claims.</strong></p>
+<ol type="1">
+<li><strong>Cooperation by construction</strong> — cheating isn't
+punished, it just doesn't pay. The honest move is the highest-paying
+one, at every layer.</li>
+<li><strong>A non-zero-sum chain, one node among many</strong> — useful
+work from any chain is <em>conserved</em> onto one shared graph (a
+reverse fork = accretion), so a chain that reconciles keeps everything
+it built. The adoption war isn't won, it's dissolved. To every other
+chain: <em>not "come compete" — "come join us."</em> (Conservation core
+built and tested; cross-chain adapter designed, not yet built.)</li>
+</ol>
+<p><strong>Claimable attribution</strong> (the adoption engine).
+Provenance is a fact keyed to an identifier you already have, not a
+wallet — so the whole existing contribution graph is attributed
+<em>before</em> anyone joins. You don't earn from zero; you <em>claim
+what's already provably yours</em>. Consent-first: inert until claimed,
+right to disclaim, no payout without your key.</p>
+<p><strong>Consensus.</strong> Finality takes two keys: contribution
+carries two thirds of the vote and stake one third, each counted as a
+share of its own side, and each side must bring at least half of its own
+weight. So money can't finalize without contributors, and contributors
+can't finalize without stake. At genesis, before any contribution has
+vested, stake finalizes alone. Mining stays off the finality path: it
+orders blocks, prices fake accounts, and makes the money. Neither mining
+nor staking earns standing. Proof-of-work isn't wasted — it also runs a
+separate <strong>energy money</strong>: a proportional, Ergon-style coin
+priced by real energy, made to stay stable and be spent. PoM (scarce,
+unbuyable) carries most of the vote; the energy money (elastic)
 circulates. Each tool does only its job — using PoW is a strength, not a
 weakness.</p>
-<p><strong>Fair launch.</strong> The builder’s early standing will be burned to zero at launch, and anyone can check it on the chain. Everyone’s standing starts at zero. (Designed, not built yet.)</p>
+<p><strong>Fair launch.</strong> The builder's early standing will be
+burned to zero at launch, and anyone can check it on the chain.
+Everyone's standing starts at zero. (Designed, not built yet.)</p>
 <p><strong>Honest status.</strong> Built and tested in an open reference
 node: ownership, pricing, novelty, anti-spam/anti-ring defenses,
 dispute-and-slash, PoM-weighted finality. The one open problem — judging
 real-world contribution un-gameably at scale — we name as load-bearing
-and unsolved, with a measure that adapts faster than it can be gamed
-rather than a fixed formula that gets gamed on day one.</p>
+and unsolved, with a judge grown from work that has already settled and
+frozen before each round, so the work it scores can't bend it, rather
+than a fixed formula that gets gamed on day one.</p>
 <hr />
-<p><em>Read more: <a href="NOESIS-FOR-DUMMIES.html">for normal
-people</a> · <a href="NOESIS-LITEPAPER.html">litepaper</a> · full
-whitepaper (with the math).</em></p>
+<p><em>Read more: <a
+href="https://github.com/WGlynn/noesis/blob/master/docs/NOESIS-FOR-DUMMIES.md">for
+normal people</a> · <a
+href="https://github.com/WGlynn/noesis/blob/master/docs/NOESIS-LITEPAPER.md">litepaper</a>
+· full whitepaper (with the math).</em></p>
 </body>
 </html>
