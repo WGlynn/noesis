@@ -43,7 +43,8 @@ agreeing is weak evidence, so the disagreements are the valuable part.)
    most contributions are code (not yet measured); if so, the narrow claim is the main event, not a
    compromise. It is a starting scope, not a ceiling: it
    widens as AI makes counterfactuals cheaper and as consensus methods for contested value improve. Less
-   measurable value is held to a stricter bar (larger deposit, longer vesting, lower cap), never zero. 🟡
+   measurable value is held to a stricter bar (larger deposit, longer vesting, lower cap)
+   but can still earn something. 🟡
    direction; the deposit (`submission_deposit`) and vesting window (`vesting_w`) exist as single global
    dials in `Constitution`.
 8. **The honest claim is monotone progress on an open problem.** Not a solution. The narrow claim leads;

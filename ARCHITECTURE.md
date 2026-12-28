@@ -615,8 +615,8 @@ September-October 2026 research:
 **5. Scope.** The measured scope starts where the counterfactual can be run: code first, then models,
 prompts and datasets, and written know-how an agent consumes under a frozen judge
 (`docs/research/sage-validity-layer-and-the-memory-counterfactual.md`). It widens as AI makes
-counterfactuals cheaper. Less measurable value earns under stricter terms (larger deposit, longer vesting,
-lower cap), never zero (Will, 2026-10-19). Designed, not built: `submission_deposit` and `vesting_w` are
+counterfactuals cheaper. Less measurable value is held to stricter terms (larger deposit, longer vesting,
+lower cap) but can still earn something (Will, 2026-10-19). Designed, not built: `submission_deposit` and `vesting_w` are
 single global settings in `Constitution`. Direction being tested since 2026-12-26, not built: costs come out of
 unproven earnings, never out of pocket. A larger deposit asks for money up front, so under this direction longer
 vesting and a lower cap would do its work.

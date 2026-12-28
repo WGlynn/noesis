@@ -98,8 +98,8 @@ already has (`WASH-PROBLEM-INDEX.md`). Two things could sit on top, and neither 
 - **The genesis ramp:** contribution weighs little in finality until it is spread over unrelated lineages
   (`docs/DESIGN-genesis-ramp.md`, also Boardy's idea). That limits what an early ring can do with its share.
 
-There is also a rule to square it with. Less measurable work is meant to earn on stricter terms, never zero. "Zero
-until someone uses it" may or may not break that, and that's Will's call.
+There is also a rule to square it with: work that's hard to measure is held to a higher bar but can still earn
+something (Will, 2026-10-19). Zero until someone uses it fits that, as long as the claim never expires.
 
 ## Reproduce
 

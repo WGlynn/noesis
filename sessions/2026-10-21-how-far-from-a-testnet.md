@@ -39,7 +39,7 @@ outside witnesses (docs/DESIGN-attestation-exogeneity.md), which the layered-anc
 
 The real limit is scope, and it already has a rule: the transfer measure prices only what a brain can
 learn from on a judged task. Everything else falls to the structural floor and the other anchors, and
-the rule is that it earns under stricter terms, never zero (Will, 2026-10-19). Those graded terms are designed, not built:
+the rule is that it is held to stricter terms but can still earn something (Will, 2026-10-19). Those graded terms are designed, not built:
 the deposit and vesting window are still single global settings.
 
 A correction on the record: the first answer given to Will today got this wrong. It treated the brains as
