@@ -252,9 +252,36 @@ doesn't have to be neutral, it has to be worth nothing. Checked in `platforms.py
   it's 5%. Keeping it under 1% takes 33 seats against a ring of 5, 109 against 10 and 306 against 20.
 - **That only holds if a miss costs the seat.** If it costs nothing, a ring with four seats keeps trying until it gets through.
 - **No number of seats is safe against someone who keeps buying accounts.** So what passes early could be provisional, and
-  judged again by a later and larger panel before it counts for finality or votes. Not tested.
+  judged again by a later and larger panel before it counts for finality or votes. Tested next.
 - **Still open:** how to show that seats are independent, what an honest first user who makes a mistake should lose, and who
   pays the panel.
+
+**A ring that waits (Boardy, same day).** We asked what stops a ring that passes nothing until the panels are big and its
+accounts look old. His answer: assume it waits. If every claim is judged by the panel that exists when it finally counts,
+waiting only puts the ring where an honest late joiner is, and a bigger pool shrinks its share. A provisional claim that is
+never judged again should expire instead of turning real. Checked in `waiting.py`, a simulation that takes its growth from
+`boundary.py`.
+
+- **Waiting buys nothing, as he says.** A ring with 5 of the first 10 seats that earns nothing more holds 0.3% of the seats
+  after two years. To still hold half it would need standing on about 1,800 more accounts.
+- **The ring that doesn't wait is the problem.** Judging again only helps if the later panel isn't the ring's. Suppose an
+  account that passes early gets a seat at once, and the same ring files one junk claim per seat a day. It holds most of the
+  seats after two years in 18% of 1,000 runs, and the later panel then passes its junk again.
+- **Giving early accounts no seat doesn't fix it.** The later panel is then the same ten people, and junk that got through
+  passes again more than a quarter of the time.
+- **A limit on filing does.** At one claim per seat a week the ring ends with most of the seats in 1.5% of runs, and at one a
+  month in none, even with 6 of the first 10. Honest growth in the first 90 days was about one new account per seat every 33
+  days, so a monthly limit is close to slowing real people down.
+- **An account can still be sold.** He counts standing as a cost that can't be bought. It can't move between accounts, but a
+  holder can sell the whole account with its key (`docs/DESIGN-sale-buys-nothing.md`, under revision).
+- **What should expire is the provisional status, not the claim.** Time passing should never turn a claim real. But if the
+  claim itself dies, an honest author loses the work because nobody got to it. It should go back to unjudged and stay open.
+- **Voting alike doesn't show a ring by itself.** Good judges agree with each other too. What sets a ring apart is agreeing on
+  something a later panel overturns. So keep every vote, and take the seat from those who passed an overturned claim. Not
+  tested.
+- **Limits.** Honest judges always spot junk here, the ring can't block honest claims, and honest growth doesn't slow down
+  when the ring gains seats. All three make the ring look weaker than it might be.
+- **Still open:** telling a ring from a good panel before anything has been overturned, and who sets the filing limit.
 
 There is also a rule to square it with: work that's hard to measure is held to a higher bar but can still earn
 something (Will, 2026-10-19). Zero until someone uses it fits that, as long as the claim never expires.
@@ -263,7 +290,7 @@ something (Will, 2026-10-19). Zero until someone uses it fits that, as long as t
 
 - `cargo run --release --example use_gate_standing` (from `node/`)
 - `cargo test --release --test dispute_filing_gaps` (from `node/`)
-- `python experiments/changing-the-measure-2026-12-28/hearing_counts.py`
+- `python experiments/changing-the-measure-2026-12-28/hearing_counts.py` and `waiting.py`
 - `python experiments/changing-the-measure-2026-12-28/vouching.py`, `random_draw.py` and `contested_vouch.py`
 - `python experiments/changing-the-measure-2026-12-28/use_rate.py <cache>`, `honest_vouchers.py <cache>`,
   `jury_and_record.py <cache>`, `newcomers.py <cache>`, `boundary.py <cache>` and
