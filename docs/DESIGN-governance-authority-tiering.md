@@ -21,6 +21,12 @@
 > wrong as bounded today. None of this is reachable now: nothing activates an amendment and votes are not counted.
 > It has to be closed before a vote layer exists. Prompted by Vovka's review of the governance layers.
 
+> **Decided by Will, 2026-12-30: governance starts empty.** At launch no setting can be changed by a vote. A setting is
+> added after someone has looked for the worst vote on it and the limits hold. So VIBE has nothing to vote on at first,
+> and the tier table below describes who would decide a setting once it is added. The cost: until then, rules change
+> when people choose to run new software, so power sits with whoever writes it. A second independent node is the
+> answer to that, and it does not exist yet. What no vote may ever change is still being decided.
+
 ## The invariant this exists to protect
 
 > Money can buy the tokens (JUL, VIBE) and can rent storage (state-bytes) — but it can never buy
