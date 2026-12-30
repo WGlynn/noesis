@@ -24,7 +24,9 @@ use crate::runtime::{header_digest, Block, Constitution, Node, TokenTx};
 use crate::{Cell, Script};
 
 /// The genesis definition every honest node agrees on. Two nodes that boot the same `ChainSpec`
-/// produce comparable state digests; disagreeing on any field forks block zero.
+/// produce comparable state digests; a node that differs on any field is refused at the first block
+/// ([`crate::fingerprint`]), except [`Self::reward_to_faucet`] (whom a producer pays, which no check reads) and
+/// `Constitution::max_mempool` (how much one machine holds in memory).
 #[derive(Clone, Debug)]
 pub struct ChainSpec {
     /// The block-zero constitution: consensus mix, thresholds, the ratified money economics, and (since
@@ -237,9 +239,9 @@ impl ChainSpec {
     pub fn genesis_node(&self) -> (Node, Vec<Vec<u8>>) {
         let validators: Vec<Validator> = self.validators.iter().map(|(_, v)| v.clone()).collect();
         let keys: Vec<Vec<u8>> = self.validators.iter().map(|(k, _)| k.clone()).collect();
-        // From the set this node really uses, so a spec whose validators were edited cannot carry an old hash.
-        let validators_hash = crate::fingerprint::validators_hash(&self.validators);
-        let mut node = Node::new(0, validators, Constitution { validators_hash, ..self.constitution.clone() });
+        // From what this node really uses, so a spec that was edited cannot carry an old hash.
+        let genesis_hash = crate::fingerprint::genesis_hash(&self.validators, &self.genesis_token_cells);
+        let mut node = Node::new(0, validators, Constitution { genesis_hash, ..self.constitution.clone() });
         node.ledger.token_cells.extend(self.genesis_token_cells.iter().cloned());
         (node, keys)
     }

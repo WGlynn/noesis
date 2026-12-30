@@ -7,7 +7,7 @@
 //! then the finality gate), appends it to its own durable store, and serves its own page and API. It
 //! produces nothing: submit, faucet and token-tx answer 409 with the producer's URL.
 //!
-//! What a follower checks on every page, before it applies anything:
+//! What a follower checks on every page, before it applies anything unless the line says otherwise:
 //! * the page's chain id is its own (another network is refused). This is the producer's word, a quick
 //!   early stop with a plain message; the binding check is in the rulebook: every block names its chain
 //!   (`Block::chain_id`, bound into the header digest since 2026-11-18), so a block of another network
@@ -17,10 +17,12 @@
 //!   a cumulative hash over every header digest from genesis, so a rewrite of ANY block the follower
 //!   holds shows up, even one that leaves the later blocks byte-identical (blocks do not name their
 //!   parent's hash today, `Block::parent_hash` is `None`, so a single header digest would miss that);
-//! * every block passes `accept_block`, which since 2026-12-30 includes the rules it was made under and the
-//!   results it builds on (`crate::fingerprint`). A refused block stops following; the follower keeps its chain;
-//! * the producer's rules and, once level, its results at the tip match this node's. Blocks bind both; the page
-//!   repeats them so a difference shows before the next block is made.
+//! * the producer's rules are this node's (`crate::fingerprint`, 2026-12-30). The producer's word again; every
+//!   block binds them too;
+//! * every block, as it is applied, passes `accept_block`, which includes the rules it was made under and the
+//!   results it builds on. A refused block stops following; the follower keeps its chain;
+//! * after the page is applied, once level: the producer's results at the tip are this node's. No block names
+//!   them until the next one is made, so this is the producer's word, and the blocks stay applied.
 //!
 //! On a rewrite, a refused block or another network the follower STOPS, says why on stderr and in
 //! `GET /state` (`replica.stopped`), and keeps serving the chain it validated. It never adopts the
@@ -60,6 +62,8 @@ pub const POLL: Duration = Duration::from_secs(2);
 const MAX_BACKOFF: Duration = Duration::from_secs(30);
 /// The largest response a follower reads (a page plus one oversized block).
 const MAX_RESPONSE: usize = 32 << 20;
+/// The longest reason for stopping or retrying, in characters. This node's own run to about 600.
+const MAX_REASON: usize = 1000;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const IO_TIMEOUT: Duration = Duration::from_secs(60);
 
@@ -83,6 +87,18 @@ pub enum FollowError {
     /// Following must stop: the producer's chain is not a continuation of this node's, or it served a
     /// block this node's rulebook refuses. This node keeps the chain it has.
     Stop(String),
+}
+
+impl FollowError {
+    /// The same reason, short and printable. Part of it can be the producer's own text, and it goes to this
+    /// node's terminal and to everyone who asks `GET /state`.
+    fn brief(self) -> FollowError {
+        let cut = |s: String| s.chars().map(|c| if c.is_control() { ' ' } else { c }).take(MAX_REASON).collect();
+        match self {
+            FollowError::Retry(s) => FollowError::Retry(cut(s)),
+            FollowError::Stop(s) => FollowError::Stop(cut(s)),
+        }
+    }
 }
 
 /// The request a follower at `height` sends next: everything after the blocks it already holds.
@@ -250,7 +266,10 @@ pub fn run(state: Arc<Mutex<ServerState>>, producer: String) {
             200 => Ok(body),
             s => Err(format!("the producer answered HTTP {s}: {}", String::from_utf8_lossy(&body).chars().take(200).collect::<String>())),
         });
-        let outcome = fetched.map_err(FollowError::Retry).and_then(|body| apply_page(&mut lock(), &body));
+        let outcome = fetched
+            .map_err(FollowError::Retry)
+            .and_then(|body| apply_page(&mut lock(), &body))
+            .map_err(FollowError::brief);
         match outcome {
             Ok((applied, more)) => {
                 let mut st = lock();
@@ -321,6 +340,37 @@ mod tests {
         let short = canned_server(b"HTTP/1.1 200 OK\r\nContent-Length: 99\r\n\r\n{}", 1);
         assert!(http_get(&format!("http://{short}/")).unwrap_err().contains("cut short"));
         assert!(http_get("ftp://example").is_err());
+    }
+
+    /// A producer's own text reaches this node's reason for stopping: it is served short and printable, whether
+    /// it came as a fingerprint or inside a block that does not decode.
+    #[test]
+    fn a_huge_answer_from_the_producer_is_not_served_back() {
+        let big = format!("\u{1b}[2J{}", "A".repeat(3 << 20));
+        let page = |k: &str, v: Value, tip: u64, blocks: Value| {
+            let mut p = serde_json::json!({"chain_id": 0xde0, "since": 0, "tip": tip, "anchor": "0".repeat(64), "blocks": blocks, "more": false});
+            p[k] = v;
+            p.to_string()
+        };
+        let pages = [
+            page("rules", big.clone().into(), 0, serde_json::json!([])),
+            page("tip_state", big.clone().into(), 0, serde_json::json!([])),
+            page("rules", Value::Null, 1, serde_json::json!([{ "height": big }])),
+        ];
+        for (i, body) in pages.into_iter().enumerate() {
+            let answer = format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n{body}", body.len());
+            let url = format!("http://{}", canned_server(Box::leak(answer.into_bytes().into_boxed_slice()), 1));
+            let path = std::env::temp_dir().join(format!("noesis-follow-huge-{}-{i}.log", std::process::id()));
+            let _ = std::fs::remove_file(&path);
+            let (st, _) = ServerState::with_store(&path, crate::chainspec::ChainSpec::dev()).unwrap();
+            let st = Arc::new(Mutex::new(st.as_replica(url.clone())));
+            run(st.clone(), url); // returns because following stopped
+            let state = crate::rpc::handle_request(&mut st.lock().unwrap(), "GET", "/state", b"").2;
+            let v: Value = serde_json::from_slice(&state).unwrap();
+            let why = v["replica"]["stopped"].as_str().expect("stopped");
+            assert!(why.chars().count() <= MAX_REASON && !why.chars().any(char::is_control), "page {i}: {} chars", why.len());
+            let _ = std::fs::remove_file(&path);
+        }
     }
 
     #[test]

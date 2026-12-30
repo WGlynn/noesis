@@ -6,7 +6,8 @@
 
 use noesis::chainspec::{mine, ChainSpec};
 use noesis::commit_order::Committed;
-use noesis::fingerprint::{rules_hash, state_hash, validators_hash};
+use noesis::fingerprint::{finality_answers, genesis_hash, rules_hash, state_hash};
+use noesis::identity_key::{self, key_cell, Pending, Record};
 use noesis::runtime::{header_digest, validate_block, Block, Constitution, Node, Violation};
 use noesis::wire::{decode_block, encode_block};
 use noesis::{Cell, Script};
@@ -60,7 +61,8 @@ fn reseal(mut b: Block, spec: &ChainSpec) -> Block {
 
 type Change = (&'static str, fn(&mut Constitution));
 
-/// Every setting, each moved to another value. `chain_id` and `max_mempool` have their own tests.
+/// Every setting, each moved to another value. `chain_id`, `max_mempool` and `submission_deposit` have their own
+/// tests; `fingerprints` off means a block carries none, which has one too.
 fn changes() -> Vec<Change> {
     vec![
         ("mix", |c| c.mix.pom = 0.7),
@@ -72,6 +74,7 @@ fn changes() -> Vec<Change> {
         ("vesting_w", |c| c.vesting_w += 1),
         ("jul.reward_num", |c| c.jul.reward_num += 1),
         ("jul.reward_den", |c| c.jul.reward_den += 1),
+        ("pow_enforced", |c| c.pow_enforced = false),
         ("pow_bits", |c| c.pow_bits = 0x1f00_fffe),
         ("coinbase_split", |c| c.coinbase_split.push((Script { code_hash: [0; 32], args: b"x".to_vec() }, 1))),
         ("work_clock_ceiling", |c| c.work_clock_ceiling += 1),
@@ -103,23 +106,35 @@ fn a_node_that_changes_one_setting_refuses_the_first_block() {
     }
 }
 
-/// These two are refused at genesis by `Node::new` on both specs, so no node can run them; the hash still
-/// has to move, or it would say two different rulebooks are the same.
+/// `Node::new` refuses a deposit on both specs, so no node can run it; the hash still has to move, or it would
+/// say two different rulebooks are the same.
 #[test]
-fn settings_a_node_cannot_boot_with_still_move_the_hash() {
-    let base = Constitution::default();
-    for change in [(|c| c.submission_deposit = 1) as fn(&mut Constitution), |c| c.pow_enforced = true] {
-        let mut c = base.clone();
-        change(&mut c);
-        assert_ne!(rules_hash(&c), rules_hash(&base));
+fn a_setting_a_node_cannot_boot_with_still_moves_the_hash() {
+    let base = ChainSpec::dev().constitution;
+    let changed = Constitution { submission_deposit: 1, ..base.clone() };
+    assert_ne!(rules_hash(&changed), rules_hash(&base));
+}
+
+/// The finality decision is in no block and no result, so its answers on a fixed example are in the rules hash.
+/// By hand, with `a` the voters' share of stake (500, 300, 150, 50) and `b` of standing (7, 90, 2, 1): final needs
+/// a >= 1/2, b >= 1/2 and a + 2b >= 2. Without validator 2, b is at most 0.1. With it, a is short unless
+/// validator 1 joins, or both 3 and 4 do (exactly half).
+#[test]
+fn the_rules_hash_holds_the_finality_answers_worked_out_by_hand() {
+    let final_sets = [0b0011, 0b0111, 0b1011, 0b1111, 0b1110];
+    let by_hand = final_sets.iter().fold(0u16, |bits, m| bits | 1 << m);
+    for spec in [ChainSpec::dev(), ChainSpec::testnet()] {
+        assert_eq!(finality_answers(&spec.constitution), by_hand);
     }
 }
 
 #[test]
-fn another_validator_set_is_another_rulebook() {
+fn another_start_is_another_rulebook() {
     let spec = ChainSpec::dev();
     let (_, blocks) = chain(&spec);
-    let edits: [fn(&mut ChainSpec); 4] = [
+    let edits: [fn(&mut ChainSpec); 6] = [
+        |s| s.genesis_token_cells.clear(),
+        |s| s.genesis_token_cells[0].lock.args[0] ^= 1,
         |s| s.validators[0].1.pos = 9_000.0,
         |s| s.validators[0].0 = b"mallory".to_vec(),
         |s| s.validators.swap(0, 1),
@@ -128,7 +143,8 @@ fn another_validator_set_is_another_rulebook() {
     for edit in edits {
         let mut other = spec.clone();
         edit(&mut other);
-        assert_ne!(validators_hash(&other.validators), validators_hash(&spec.validators));
+        let start = |s: &ChainSpec| genesis_hash(&s.validators, &s.genesis_token_cells);
+        assert_ne!(start(&other), start(&spec));
         let (mut n, _) = other.genesis_node();
         assert!(other.accept_block(&mut n, &blocks[0]).unwrap_err().contains("made under other rules"));
     }
@@ -270,6 +286,41 @@ fn a_block_without_fingerprints_is_refused_where_they_are_required_and_the_other
     assert!(!plain.validate(&b));
 }
 
+/// A digit changed after mining is damage, and is named as damage, not as somebody on other rules. At the real
+/// testnet target, so a changed block never meets it by luck.
+#[test]
+fn a_damaged_fingerprint_is_not_called_other_rules() {
+    let spec = ChainSpec::testnet();
+    let (mut n, _) = spec.genesis_node();
+    let (fresh, _) = spec.genesis_node();
+    n.submit(cell(1, POSTS[0].0, POSTS[0].1), Committed { height: 1, secret: [1; 32] });
+    let good = spec.produce_block(&mut n).expect("produced");
+    assert_eq!(validate_block(&fresh.ledger, &good, &fresh.constitution), Ok(()));
+    let mut rules = good.clone();
+    rules.rules_hash.as_mut().unwrap()[5] ^= 1;
+    let mut results = good.clone();
+    results.prev_state_hash.as_mut().unwrap()[5] ^= 1;
+    for b in [rules, results] {
+        assert_eq!(validate_block(&fresh.ledger, &b, &fresh.constitution), Err(Violation::PowUnmet));
+    }
+    // the same block, whole, shown to a node on other rules is a difference of rules
+    let mut other = spec.clone();
+    other.constitution.theta_sim_q16 = 0;
+    let (o, _) = other.genesis_node();
+    assert!(matches!(validate_block(&o.ledger, &good, &o.constitution), Err(Violation::RulesDiffer { .. })));
+}
+
+/// The results check rescores the whole chain, so a block without work is refused before it.
+#[test]
+fn a_block_with_no_work_does_not_buy_a_rescoring() {
+    let spec = ChainSpec::dev();
+    let (n, _) = spec.genesis_node();
+    let mut b = chain(&spec).1[0].clone();
+    b.pow = None;
+    b.prev_state_hash = Some([7; 32]);
+    assert_eq!(validate_block(&n.ledger, &b, &n.constitution), Err(Violation::PowMissing));
+}
+
 #[test]
 fn the_mined_seal_covers_both_fingerprints() {
     let (_, blocks) = chain(&ChainSpec::dev());
@@ -310,11 +361,29 @@ fn a_block_without_fingerprints_keeps_the_hash_it_had_before() {
     assert_eq!((back.rules_hash, back.prev_state_hash), (None, None));
 }
 
+/// One fixed history and its results, written down. It holds two identities whose key change comes due in the
+/// next block, one of them frozen, so a program that answers "which key speaks for them now" differently gets
+/// another hash even before anyone uses the key. If this fails, scoring, finality weight, the key rule or the
+/// hash itself changed, and every node on the old program will refuse the new one's blocks.
+#[test]
+fn the_results_of_a_fixed_history_have_not_changed() {
+    let (mut n, _) = chain(&ChainSpec::dev());
+    let base = hex(state_hash(&n.ledger, &n.constitution));
+    for (who, frozen) in [([1u8; 32], false), ([2; 32], true)] {
+        let pending = Some(Pending { change: identity_key::Change::Rotation, new_root: [9; 32], effective_at: 7 });
+        let stored = Record { frozen, pending, ..Record::birth([3; 32], [4; 32]) };
+        assert_eq!((stored.at(6).generation, stored.at(7).generation), (0, if frozen { 0 } else { 1 }));
+        n.ledger.token_cells.push(key_cell(&who, &stored));
+    }
+    assert_eq!(n.ledger.height, 6);
+    assert_eq!((base.as_str(), hex(state_hash(&n.ledger, &n.constitution)).as_str()), ("b7b5bfb82ff66d0fe85c8a673c8dd31788c1e6659b0646fe4e0869d744a35715", "26ef04c4b49c119bb657d063a3154f5e7f70e6d066b97bec5b3eeec6f49dc0c7"));
+}
+
 /// The rules each public chain spec runs, written down. If this fails, a rule changed: that may be right, but
 /// it needs a line in the diff that says so, and every node on the old rules will refuse the new ones.
 #[test]
 fn the_published_rules_have_not_changed() {
     let of = |s: ChainSpec| hex(rules_hash(&s.genesis_node().0.constitution));
-    assert_eq!(of(ChainSpec::dev()), "cf21994ae766aaac0c2b0fa4c56063b78e550c9793eabd15ccb2422131b1b629");
-    assert_eq!(of(ChainSpec::testnet()), "ba7149ad03fb0824a13a0a8eac29edefa52c0a3c39d2308e205c36084c90ae0d");
+    assert_eq!(of(ChainSpec::dev()), "20d9872c5d129366b3f261f407c0726c36a6dfe25de8e5a1835332f36097788c");
+    assert_eq!(of(ChainSpec::testnet()), "8aed81a60d17cce03d50c659e087103ed53bca8ee24c2ce89ac58d4206eebe73");
 }

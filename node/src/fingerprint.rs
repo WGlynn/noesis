@@ -25,16 +25,18 @@ use std::collections::{HashMap, HashSet};
 use noesis_core::pow::{hash, put};
 
 use crate::consensus::{Mix, Validator};
+use crate::identity_key::{is_key_cell, Record};
 use crate::jul::JulParams;
-use crate::runtime::{commit_cell_identity, finality, finality_weight, Constitution, Ledger};
+use crate::runtime::{commit_cell_identity, finality, finality_weight, finalizes, Constitution, Ledger};
 use crate::Cell;
 
 /// The settings a chain runs under, as one hash.
 ///
 /// The similarity floor, the money rate, the finality bars and the rest are covered by value. So are the
-/// two finality numbers that are code constants, not settings (`FINALITY_MIX`, `MIN_DIM_BPS`): nothing in
-/// a block or in the state shows them. Code that has no number (how novelty is computed) cannot be covered
-/// here; [`state_hash`] catches that by its results.
+/// two finality numbers that are code constants, not settings (`FINALITY_MIX`, `MIN_DIM_BPS`). The finality
+/// DECISION leaves no trace in a block or in the state, so changed finality code would show nowhere; its
+/// answers on a fixed example go in here ([`finality_answers`]). Changed scoring code shows in
+/// [`state_hash`], by its results. Changed validity code shows only when a block uses the difference.
 pub fn rules_hash(c: &Constitution) -> [u8; 32] {
     let Constitution {
         mix,
@@ -62,7 +64,7 @@ pub fn rules_hash(c: &Constitution) -> [u8; 32] {
         key_rotation,
         key_change_delay_blocks,
         fingerprints,
-        validators_hash,
+        genesis_hash,
     } = c;
     let mut b: Vec<u8> = b"noesis-rules-v1".to_vec();
     put_mix(&mut b, mix);
@@ -83,16 +85,40 @@ pub fn rules_hash(c: &Constitution) -> [u8; 32] {
     for on in [decay_pos, pow_enforced, clock_enforced, genesis_unscored, control_binding, key_rotation, fingerprints] {
         b.push(*on as u8);
     }
-    b.extend_from_slice(validators_hash);
+    b.extend_from_slice(genesis_hash);
     put_mix(&mut b, &finality::FINALITY_MIX);
     b.extend_from_slice(&finality::MIN_DIM_BPS.to_le_bytes());
+    b.extend_from_slice(&finality_answers(c).to_le_bytes());
     hash(&b)
 }
 
-/// The bonded validators a chain starts with, and the contributor key each one's standing is read from
-/// ([`Constitution::validators_hash`]). They decide what is final and appear in no block.
-pub fn validators_hash(set: &[(Vec<u8>, Validator)]) -> [u8; 32] {
-    let mut b: Vec<u8> = b"noesis-validators-v1".to_vec();
+/// What [`finalizes`] says for each of the 16 possible sets of voters out of four fixed validators, one bit
+/// each (bit `m` = the validators whose bits are set in `m` finalize together). The last three hold exactly
+/// half the stake, which is on the per-side bar and in whole numbers, so it is exact on every CPU; under the
+/// public specs no other answer is near a bar. This is a sample of the finality code, not a proof about all
+/// of it.
+pub fn finality_answers(c: &Constitution) -> u16 {
+    let all: Vec<Validator> = [(500.0, 7.0), (300.0, 90.0), (150.0, 2.0), (50.0, 1.0)]
+        .into_iter()
+        .zip(1u64..)
+        .map(|((pos, pom), id)| Validator { id, pow: 0.0, pos, pom, last_heartbeat: 0, staked_balance: pos })
+        .collect();
+    let mut answers = 0;
+    for m in 0..16u16 {
+        let voters: Vec<Validator> = (0..4).filter(|i| m >> i & 1 == 1).map(|i| all[i].clone()).collect();
+        if finalizes(c, &voters, &all, 0) {
+            answers |= 1 << m;
+        }
+    }
+    answers
+}
+
+/// What a chain starts with besides its settings ([`Constitution::genesis_hash`]): the bonded validators, the
+/// contributor key each one's standing is read from, and the cells present at block zero (the identity
+/// issuer's). The validators decide what is final and appear in no block.
+pub fn genesis_hash(set: &[(Vec<u8>, Validator)], token_cells: &[Cell]) -> [u8; 32] {
+    let mut b: Vec<u8> = b"noesis-genesis-v1".to_vec();
+    put_sorted(&mut b, token_cells.iter().map(cell_hash).collect());
     b.extend_from_slice(&(set.len() as u64).to_le_bytes());
     for (key, Validator { id, pow, pos, pom, last_heartbeat, staked_balance }) in set {
         put(&mut b, key);
@@ -106,8 +132,16 @@ pub fn validators_hash(set: &[(Vec<u8>, Validator)]) -> [u8; 32] {
 /// The results a chain has reached, as one hash: the same for every honest node that applied the same
 /// blocks under the same rules.
 ///
-/// Maps and sets are sorted first, because their iteration order differs from run to run. Finality weight
-/// is included as computed, not left to be derived: it is what decides a vote.
+/// Maps and sets are sorted first, because their iteration order differs from run to run. Two results that
+/// change with height and are stored nowhere are included as computed: finality weight, which decides a vote,
+/// and the key that speaks for each identity in the next block, since a pending key change takes effect
+/// without a transaction ([`Record::at`]).
+///
+/// Left out besides disputes (below): the missed-vote record (`Node::vote_leak`). It is one node's own memory
+/// of rounds, is in no block, and is off in both public specs. It belongs here when votes enter blocks.
+///
+/// COST: computing finality weight rescores the whole chain, so each call costs about as much as applying a
+/// block.
 pub fn state_hash(ledger: &Ledger, c: &Constitution) -> [u8; 32] {
     let Ledger {
         cells,
@@ -146,6 +180,7 @@ pub fn state_hash(ledger: &Ledger, c: &Constitution) -> [u8; 32] {
     put_scores(&mut b, pom);
     put_scores(&mut b, &finality_weight(ledger, c, &HashSet::new()));
     put_sorted(&mut b, token_cells.iter().map(cell_hash).collect());
+    put_sorted(&mut b, token_cells.iter().filter(|c| is_key_cell(c)).map(|c| key_hash(c, height + 1)).collect());
     put_sorted(&mut b, spent_token_cells.iter().copied().collect());
     hash(&b)
 }
@@ -153,6 +188,15 @@ pub fn state_hash(ledger: &Ledger, c: &Constitution) -> [u8; 32] {
 fn cell_hash(cell: &Cell) -> [u8; 32] {
     let mut b: Vec<u8> = b"noesis-cell-v1".to_vec();
     commit_cell_identity(&mut b, cell);
+    hash(&b)
+}
+
+/// Which key speaks for an identity at `height`. A record that does not parse is hashed as empty; its cell is
+/// hashed whole either way.
+fn key_hash(cell: &Cell, height: u64) -> [u8; 32] {
+    let mut b: Vec<u8> = b"noesis-key-v1".to_vec();
+    put(&mut b, &cell.type_script.args);
+    put(&mut b, &Record::decode(&cell.data).map_or(Vec::new(), |r| r.at(height).encode()));
     hash(&b)
 }
 

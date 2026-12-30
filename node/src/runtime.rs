@@ -229,11 +229,11 @@ pub struct Constitution {
     /// settings shared every block and held different scores with no error. Default `false`: a block must
     /// carry neither, and its header digest is unchanged. On in `ChainSpec::dev()` and `ChainSpec::testnet()`.
     pub fingerprints: bool,
-    /// The starting validators ([`crate::fingerprint::validators_hash`]), so the rules fingerprint covers
-    /// who decides what is final. Set by `ChainSpec::genesis_node` from the set the node really uses, never
+    /// What the chain starts with ([`crate::fingerprint::genesis_hash`]): the validators, who decide what is
+    /// final, and the cells at block zero. Set by `ChainSpec::genesis_node` from what the node really uses, never
     /// by hand; zeros in a bare spec. So check blocks against a node's rulebook (`node.constitution`), not
     /// `spec.constitution`, which would refuse every block of its own chain.
-    pub validators_hash: [u8; 32],
+    pub genesis_hash: [u8; 32],
 }
 
 impl Default for Constitution {
@@ -262,7 +262,7 @@ impl Default for Constitution {
             key_rotation: false,     // inert: identity-key txs refused ⇒ byte-identical
             key_change_delay_blocks: 0, // read only when key_rotation is on
             fingerprints: false,     // inert: blocks carry no fingerprints ⇒ byte-identical
-            validators_hash: [0; 32], // set by ChainSpec::genesis_node
+            genesis_hash: [0; 32],   // set by ChainSpec::genesis_node
         }
     }
 }
@@ -806,8 +806,9 @@ pub struct Block {
     /// [`Constitution::fingerprints`] is on, refused when it is off, bound into [`header_digest`].
     pub rules_hash: Option<[u8; 32]>,
     /// The results of the chain BEFORE this block ([`crate::fingerprint::state_hash`]): the scores, balances
-    /// and supply its maker had reached. Before, not after, so checking it needs no second run of the block;
-    /// a wrong result in block N is therefore caught at block N + 1. Same rule as `rules_hash`.
+    /// and supply its maker had reached. Before, not after, because the rulebook is a pure check of a state and
+    /// a block: a wrong result in block N is therefore caught at block N + 1. Each check rescores the chain
+    /// once. Same rule as `rules_hash`.
     pub prev_state_hash: Option<[u8; 32]>,
 }
 
@@ -1098,12 +1099,16 @@ fn pow_check(b: &Block, c: &Constitution) -> Result<(), Violation> {
     if seal.bits != c.pow_bits {
         return Err(Violation::PowBitsWrong { expected: c.pow_bits, got: seal.bits });
     }
-    let target = noesis_core::pow::compact_to_target(seal.bits).ok_or(Violation::PowUnmet)?;
-    if header_digest(b) <= target {
+    if seal_covers(b, seal.bits) {
         Ok(())
     } else {
         Err(Violation::PowUnmet)
     }
+}
+
+/// Does the block's own header meet the target `bits` names?
+fn seal_covers(b: &Block, bits: u32) -> bool {
+    noesis_core::pow::compact_to_target(bits).is_some_and(|target| header_digest(b) <= target)
 }
 
 /// Clock validity under enforcement (inc-CLK-2, `docs/DESIGN-committee-attested-clock.md`). INERT at
@@ -1534,7 +1539,8 @@ impl Violation {
             )),
             Violation::ResultsDiffer { expected, got } => Some(format!(
                 "it builds on other results (its fingerprint of the scores and balances before it is {}, this node \
-                 computed {}): the two programs score or count the same blocks differently",
+                 computed {}): either the blocks before it are not the ones this node holds, or the two programs \
+                 score or count them differently",
                 short(got),
                 short(expected)
             )),
@@ -1553,11 +1559,18 @@ pub fn validate_block(ledger: &Ledger, b: &Block, c: &Constitution) -> Result<()
     // either should hear that, not the bad signature or missing cell it leads to.
     let expected = c.fingerprints.then(|| crate::fingerprint::rules_hash(c));
     if b.rules_hash != expected {
+        // A seal that does not meet the target it names was not mined over these bytes: a damaged or forged
+        // block, not somebody on other rules. Saying "other rules" would send the operator the wrong way.
+        if c.pow_enforced && b.pow.as_ref().is_some_and(|seal| !seal_covers(b, seal.bits)) {
+            return Err(Violation::PowUnmet);
+        }
         return Err(Violation::RulesDiffer { expected, got: b.rules_hash });
     }
     if b.height != ledger.height + 1 {
         return Err(Violation::HeightMismatch { expected: ledger.height + 1, got: b.height });
     }
+    // Before the results, which cost a rescoring of the chain: a block with no work must not buy one.
+    pow_check(b, c)?;
     let expected = c.fingerprints.then(|| crate::fingerprint::state_hash(ledger, c));
     if b.prev_state_hash != expected {
         return Err(Violation::ResultsDiffer { expected, got: b.prev_state_hash });
@@ -1598,7 +1611,6 @@ pub fn validate_block(ledger: &Ledger, b: &Block, c: &Constitution) -> Result<()
     // (13) identity keys (A1/A7): every key operation, and the key label of each contribution by an
     // identity with a key record. In the rulebook, so producer, follower, store replay, sync and reorg agree.
     crate::identity_key::check_block(ledger, b, c).map_err(|reason| Violation::IdentityKey { reason })?;
-    pow_check(b, c)?;
     clock_check(ledger, b, c)?; // (11)+(12) inc-CLK-2 monotone timestamp; inert when clock_enforced == false
     check_bonds(ledger, b, c)?; // (9)+(10) Bound-B commit-deposits (L5); inert when submission_deposit == 0
     Ok(())

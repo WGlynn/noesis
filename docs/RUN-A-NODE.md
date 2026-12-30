@@ -76,9 +76,16 @@ node refuses to start, names both chain ids (dev is `0xde0`, testnet `0x7e57`) a
 is. A chain log written before 2026-11-18 (blocks without a chain id) no longer loads.
 
 It also belongs to one set of rules: every block names the rules it was made under and the results it builds on
-(since 2026-12-30). If you change a setting, or run a version that scores differently, the node refuses to start
-on the old log, says which of the two differs, and leaves the file as it is. A log from before that date is
-refused the same way.
+(since 2026-12-30). If you change a setting that decides blocks or scores, or run a version that scores
+differently, the node refuses to start on the old log, says which of the two differs, and leaves the file as it is.
+One exception: if only the newest block is scored differently, nothing after it says so yet, and the node starts.
+A log from before that date is refused the same way.
+
+If the SAME version that wrote the log refuses it with "it builds on other results", the computer had a wrong value
+in memory when it made that block (a hardware fault; we know of nothing in the program that does it). Followers have
+refused that block too. To recover: stop the node, keep a copy of the log, cut the log at the byte the message gives
+(`truncate -s <byte> <log>`), and start again. The blocks before it stay, and followers restarted on their own logs
+carry on. The posts in the block you cut have to be sent again.
 
 ## 3. Join another node (one-time sync)
 
@@ -135,8 +142,9 @@ target\release\noesisd.exe --follow https://<producer-url> 127.0.0.1:9956 %USERP
 - Restart it with the same chain log and it carries on from its own height. If the producer's tunnel URL
   changed, give the new URL.
 - If it prints `FOLLOWING STOPPED`, it has refused something: a block that breaks the rules, a producer whose
-  chain is shorter than its own or whose history differs, or another network. It keeps serving the chain it
-  has and does not try again by itself. If the chain was reset on purpose (`docs/TESTNET.md`, reset policy),
+  chain is shorter than its own or whose history differs, another network, or a producer that runs other rules or
+  reached other results. It keeps serving the chain it has and does not try again by itself. For other rules or
+  results, find out which side changed, fix or update that side, and restart the follower on the same log. If the chain was reset on purpose (`docs/TESTNET.md`, reset policy),
   start the follower on a new chain log; keep the old one if you want the old chain.
 - `GET /state` on a follower says `"role": "replica"` and, under `replica`, the producer, whether it is still
   following, and why it stopped.

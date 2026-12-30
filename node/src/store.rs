@@ -240,17 +240,20 @@ fn replay(path: &Path, spec: &ChainSpec) -> io::Result<Replay> {
                     ),
                 ));
             }
-            // The log is whole and this program disagrees with the one that wrote it. Not damage: cutting or
-            // replaying past it would hide the change this check exists to show.
+            // The block is whole (its seal covers it) and this program disagrees with it. Not damage on disk:
+            // cutting or replaying past it would hide the change this check exists to show.
             Err(v) if v.disagreement().is_some() => {
                 return Err(io::Error::new(
                     io::ErrorKind::InvalidData,
                     format!(
-                        "this node refuses block {} of its own block log {}: {}. The file is unchanged. Run the \
-                         version that wrote it, or start this version on a new log.",
+                        "this node refuses block {} of its own block log {}: {}. The file is unchanged. The {} \
+                         block(s) before it are good and end at byte {at}. If another version wrote the log, run that \
+                         version, or start this one on a new log. If this same version wrote it, a computer had a \
+                         wrong value in memory: docs/RUN-A-NODE.md says how to recover.",
                         block.height,
                         path.display(),
-                        v.disagreement().expect("just checked")
+                        v.disagreement().expect("just checked"),
+                        blocks.len()
                     ),
                 ));
             }
@@ -510,6 +513,28 @@ mod tests {
         build_and_persist(&path, &without, 1);
         let msg = load_blocks(&path, &ChainSpec::dev()).err().expect("refused").to_string();
         assert!(msg.contains("its rules fingerprint is none"), "{msg}");
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// A wrong value in the producer's memory (no path in the code does this; a flipped bit could) ends in a block
+    /// that this same program refuses after a restart. The refusal says where the good blocks end, and cutting the
+    /// log there brings the node back with every block its followers hold (docs/RUN-A-NODE.md).
+    #[test]
+    fn a_log_with_a_block_made_on_a_wrong_value_can_be_cut_where_the_refusal_says() {
+        let path = tmp("memory-fault");
+        let spec = ChainSpec::dev();
+        build_and_persist(&path, &spec, 2);
+        let good = std::fs::metadata(&path).unwrap().len();
+        let (mut node, _) = load_chain(&path, &spec).unwrap();
+        *node.ledger.pom.values_mut().next().unwrap() ^= 1 << 7;
+        node.submit(crate::Cell { id: 77, ..node.ledger.cells[0].clone() }, crate::commit_order::Committed { height: 3, secret: [3; 32] });
+        append_block(&path, &spec.produce_block(&mut node).expect("its own check compares it with the same wrong value")).unwrap();
+
+        let msg = load_for_append(&path, &spec).err().expect("refused").to_string();
+        assert!(msg.contains("block 3") && msg.contains("builds on other results"), "{msg}");
+        assert!(msg.contains(&format!("The 2 block(s) before it are good and end at byte {good}.")), "{msg}");
+        std::fs::OpenOptions::new().write(true).open(&path).unwrap().set_len(good).unwrap();
+        assert_eq!(load_chain(&path, &spec).expect("cut where it says, it loads").1, 2);
         let _ = std::fs::remove_file(&path);
     }
 

@@ -2381,6 +2381,16 @@ mod tests {
         let _ = (std::fs::remove_file(&pp), std::fs::remove_file(&fp));
     }
 
+    /// `page` with block `i` mined again, as a producer that tampers with its own block would: the proof of work is
+    /// checked before the signatures, so without this a tampered page only shows that the old seal is gone.
+    fn remined(mut page: Value, i: usize, spec: &ChainSpec) -> Value {
+        let mut b = crate::wire::decode_block(&serde_json::to_vec(&page["blocks"][i]).unwrap()).unwrap();
+        b.pow = None;
+        let b = crate::chainspec::mine(b, spec.genesis_bits());
+        page["blocks"][i] = serde_json::from_slice(&crate::wire::encode_block(&b)).unwrap();
+        page
+    }
+
     /// On the testnet constitution an unsigned or forged spend is invalid, for the follower as for the
     /// producer: tampering with the faucet payout's signature is refused (control binding).
     #[test]
@@ -2392,7 +2402,7 @@ mod tests {
         let ask = json!({ "address": hex_encode(&[0x7Au8; 32]) }).to_string();
         assert_eq!(handle_request(&mut p, "POST", "/faucet", ask.as_bytes()).0, 200);
         submit(&mut p, 1);
-        let (mut f, fp) = follower_on(spec, "bind-f");
+        let (mut f, fp) = follower_on(spec.clone(), "bind-f");
         apply_page(&mut f, &handle_request(&mut p, "GET", "/blocks?since=0&limit=1", b"").2).unwrap();
         let genuine = page(&mut p, 1);
         assert_eq!(genuine["blocks"][0]["token_txs"].as_array().unwrap().len(), 1, "block 2 carries the payout");
@@ -2402,7 +2412,7 @@ mod tests {
         let mut unsigned = genuine.clone();
         unsigned["blocks"][0]["token_txs"][0]["auths"][0] = json!([]);
         for tampered in [forged, unsigned] {
-            let e = stopped(apply_page(&mut f, tampered.to_string().as_bytes()));
+            let e = stopped(apply_page(&mut f, remined(tampered, 0, &spec).to_string().as_bytes()));
             assert!(e.contains("TokenTxInvalidOrDoubleSpend"), "{e}");
             assert_eq!(f.height(), 1);
         }
@@ -3170,7 +3180,7 @@ mod tests {
         data[9] ^= 1;
         forged_out["blocks"][0]["token_txs"][0]["outputs"][0]["data"] = json!(data);
         for tampered in [forged_sig, forged_out] {
-            let e = stopped(apply_page(&mut f, tampered.to_string().as_bytes()));
+            let e = stopped(apply_page(&mut f, remined(tampered, 0, &spec).to_string().as_bytes()));
             assert!(e.contains("IdentityKey"), "{e}");
             assert_eq!(f.height(), 1);
         }
@@ -3182,7 +3192,7 @@ mod tests {
         assert_eq!(data[89], 1, "the frozen flag");
         data[89] = 0;
         thawed["blocks"][1]["token_txs"][0]["outputs"][0]["data"] = json!(data);
-        let e = stopped(apply_page(&mut f, thawed.to_string().as_bytes()));
+        let e = stopped(apply_page(&mut f, remined(thawed, 1, &spec).to_string().as_bytes()));
         assert!(e.contains("IdentityKey"), "{e}");
         assert_eq!(f.height(), 2);
         assert_eq!(apply_page(&mut f, page(&mut p, 2).to_string().as_bytes()), Ok((1, false)));
