@@ -1,0 +1,14 @@
+edges 1940630 unrelated edges 1641831 first 2014-11-11 last 2026-07-15
+any unrelated user (the draft's rows)                          1y: u=7.860% ring10->58.6% half at 7.3% | 3y: u=14.693% ring10->43.1% half at 12.8% | ever: u=20.430% ring10->35.2% half at 17.0%
+user must be a holder, 83 starters                             1y: u=3.280% ring10->77.2% half at 3.2% | 3y: u=7.809% ring10->58.7% half at 7.2% | ever: u=13.389% ring10->45.4% half at 11.8%
+   holders 5902
+user must be a holder, 10 starters                             1y: u=3.255% ring10->77.3% half at 3.2% | 3y: u=7.809% ring10->58.7% half at 7.2% | ever: u=13.389% ring10->45.4% half at 11.8%
+   holders 5902
+one post per package, names one random unrelated dependency (any user) 1y: u=2.522% ring10->81.5% half at 2.5% | 3y: u=6.092% ring10->64.6% half at 5.7% | ever: u=10.288% ring10->51.9% half at 9.3%
+   same, user must be holder                                   1y: u=0.694% ring10->94.1% half at 0.7% | 3y: u=1.843% ring10->85.8% half at 1.8% | ever: u=4.240% ring10->72.4% half at 4.1%
+   holders 2107
+one post per package per day it adds dependencies (any user)   1y: u=4.170% ring10->72.7% half at 4.0% | 3y: u=8.675% ring10->56.2% half at 8.0% | ever: u=13.198% ring10->45.7% half at 11.7%
+   same, user must be holder                                   1y: u=1.655% ring10->87.0% half at 1.6% | 3y: u=4.017% ring10->73.4% half at 3.9% | ever: u=7.353% ring10->60.2% half at 6.8%
+   holders 3523
+ALL packages in the dump, not only pre-2021-07: 299775 with any unrelated user so far: 0.07896589108498041
+   and opened by a holder: 0.041444416645817696

@@ -1,0 +1,103 @@
+# DESIGN: unscored until used
+
+> **Status: the rule is DECIDED (Will, 2026-12-29). This design is draft 2, reviewed once by a devil's advocate, who broke draft 1. Not built,
+> and not ready to build.** The running node still pays standing for anything new. Code pointers checked 2026-12-29 at `e37e8a34`.
+
+**In one line: a post earns nothing until someone else who has standing builds on it.**
+
+## Read this first: two problems with the rule on its own
+
+**1. It makes a patient ring stronger.** Random noise earns standing today, and this rule ends that for anyone without a trusted account.
+But a ring needs only **one** account with standing to open as much of its own junk as it likes. Most honest work is never built
+on, so the honest side shrinks and the ring doesn't. Take a ring that holds 10% of today's score and has one such account, with nobody checking:
+
+| Honest packages opened under this rule (crates.io) | Ring's share today | With this rule alone | Share of today's score that gets a ring half |
+|---|---|---|---|
+| 3.3%, within a year | 10% | **77%** | 3.2% |
+| 7.8%, within three years | 10% | **59%** | 7.2% |
+| 13.4%, by July 2026 | 10% | **45%** | 11.8% |
+
+These are 58,653 packages created by mid 2021, ten starters, early uses kept, every package weighing the same
+(`../experiments/unscored-until-used-2026-12-29/use_rate_holders.py`). Draft 1 counted any unrelated user and so understated the harm. A Noesis
+post can name only one parent. Modelled that way, the one-year ring gets 87% to 94%. One thing pulls the other way: crates.io doesn't see private users.
+
+**2. Being used is only a claim, and giving it costs the giver.** On crates.io a dependency is compiled in. In Noesis it is an optional
+pointer (`Cell.parent`, `node/src/lib.rs:168`), and nothing checks that the work was used. Votes are shares (`side_shares`,
+`runtime.rs:1963`), so a holder who opens a stranger's post makes their own share smaller and gains nothing. A ring opening its own posts loses
+nothing. People do cite others for no reward, but the protocol gives them no reason to. So the crates.io rates may be the best
+case. We have no clean repair, because paying people to open posts pays rings too.
+
+## The rule
+
+- A post is **open** when a post by a different account builds on it, that account is a **holder**, and neither post has been refuted.
+- A **holder** is a starter, or an account with at least one open post that scores above zero.
+- **Standing** is today's score, added up over an account's open posts. A closed post adds nothing. It stays on the chain, can still be used,
+  and never expires.
+- A **starter** is an account named when the chain begins. That gives it no standing. Its use of others' work counts, and its own work
+  has to be used like anyone's.
+- **Always recomputed from the starters:** open what they used, add those authors, repeat until nothing changes. This matters. Ten people who use
+  each other's work, with one link to a starter, would otherwise stay in after that link is refuted.
+
+Early uses count later: if someone without standing builds on your work, it counts from the day they become a holder. The order of steps doesn't
+change the result (800 random histories, 12 orders each, in a Python model).
+
+Draft 1 also required the newer post to be new. That is dropped. A corrected version of a long post scores zero, so honest fixes would not have
+counted, while one random byte would have.
+
+## What has to exist in the code first
+
+1. **Refutations inside blocks.** Today they reach a node from outside, and the code says so (`runtime.rs:315`). Standing is part of the digest that
+   nodes compare (`state_digest`, `runtime.rs:389`), so two nodes with different refutations would disagree about who has standing.
+2. **A switch and a separate list.** Draft 1 made the list itself the switch. That was wrong. Standing is recomputed over the whole history
+   (`runtime.rs:1799`), so editing the list rewrites the past. Emptying it would bring every noise post back at once.
+3. **The list fixed at the start and tied to the chain.** Blocks carry only a chain id (`runtime.rs:1461`), so two nodes with different lists would
+   accept the same blocks and count different votes.
+4. **At least ten starters.** Two dead accounts would leave standing at zero forever. Two live ones are too fragile (next section).
+
+Three places read standing: `apply_transition` (`runtime.rs:1799`), `finality_pom_weight` (`runtime.rs:1354`) and the sub-block gate
+(`subblock.rs:134`). The on-chain script checks originality when a post is made and can't see later uses, so it needs its own design.
+
+## What else goes wrong
+
+1. **Stolen work.** A ring can take someone's unopened post, change it enough to look new, and open the copy. A real document put in capitals
+   scored 3,506 of 3,997. The thief earns and the author stays at zero. A panel asked "is this junk?" would say no.
+2. **Newcomers mostly never get in.** Of 7,552 owners' first packages from 2022, 130 (1.7%) opened within three years.
+3. **Refuting one post closes everything that came through it.** On crates.io, the worst single post cost over a third of the new holders in 29% to
+   35% of the runs that grew from 2 starters. With 10 it never cost more than about 11% (`one_refuted_post.py`). The same thing
+   removes a ring whose way in is refuted, so we keep it.
+4. **Closed posts can't be challenged.** A challenge needs unvested value (`lib.rs:4762`), and a closed post has none. A ring can pile up junk
+   and open it all in one window.
+5. **The first holder gets a huge vote.** The first standing takes two thirds of the finality vote at once (`FINALITY_MIX`, `runtime.rs:1930`). That
+   is true today, and slow growth makes it worse. If everything closes, stake decides alone.
+6. **Vouchers can be paid, and accounts can be sold.** Nothing here stops either.
+7. **The deposit doesn't follow.** `submission_deposit` still returns the deposit on new junk. Holding it until use would take money from the
+   94% to 98% of newcomers who aren't used within three years, so this design leaves it alone.
+
+## Should it decide the finality vote?
+
+A test from 2026-10-05 (`standing_and_finality_are_structural_novelty_only_no_value_layer_leak`, `runtime.rs:3522`) keeps the vote on originality alone,
+so that whoever games pay doesn't also game the vote. Pay is meant to follow use. **For this signal, the rule removes that fence. It doesn't replace it.**
+
+- **For:** random bytes earn the contribution vote today.
+- **Against:** votes would exist only by descent from named accounts, and could vanish because someone else's post was refuted.
+- **Middle way:** use the rule for standing people see, and for the genesis ramp, which decides how much contribution weighs in finality. Bring it
+  to the vote itself later.
+
+This is Will's call. The middle way looks safer to us, but it has a cost: noise would still count inside the contribution side.
+
+## Before anyone switches it on
+
+1. **Starters are named**, at least ten, with work that others already use. From such starters all 40 runs grew.
+2. **The genesis ramp is built** (`DESIGN-genesis-ramp.md`, proposed).
+3. **Opening junk costs more than it earns.** The candidate is 9 of your own standing set aside for each 1 you open, plus random checks. Starters
+   have nothing to set aside, so each would need a few free openings, all of them checked.
+4. **A panel can catch what a careful ring submits.** Junk is being measured in `../experiments/screened-fakes-2026-12-29/`, pass mark set
+   beforehand. Stolen, reworded work is not in that test and needs its own.
+
+If condition 4 fails, this rule should stay off until something else can do that job.
+
+## Credit
+
+Boardy proposed scoring a post only once someone with standing depends on it (2026-12-28). `value_v6`, already in the code for pay, is a sliding version
+of the idea. Will made it the rule. A devil's advocate agent found the free pointer, the stolen work, the node disagreement and the list
+problem in draft 1.
