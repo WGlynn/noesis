@@ -221,8 +221,8 @@ pub fn temporal_novelty(cells_in_commit_order: &[Cell]) -> Vec<u64> {
 /// residual novelty from the change-spanning shingles. This treats a cell whose coverage overlap
 /// with the union of earlier-committed coverage exceeds a threshold `theta` as a near-duplicate
 /// and assigns it 0. Overlap = |cov ∩ earlier_union| / |cov| (the fraction of the cell already
-/// on-chain). `theta` near 1.0 zeroes only near-identical cells; honest novel work (low overlap)
-/// is untouched. Compose with the learned quality model so honest-but-similar work is not
+/// on-chain). `theta` near 1.0 is meant to cut only near-identical cells; on real prose 0.95 also zeroes most honest
+/// late work (`experiments/late-arrivals-2026-12-30/`). Compose with the learned quality model so honest-but-similar work is not
 /// over-cut at lower `theta`.
 pub fn temporal_novelty_with_similarity_floor(cells_in_commit_order: &[Cell], theta: f64) -> Vec<u64> {
     let mut seen: HashSet<CovId> = HashSet::new();

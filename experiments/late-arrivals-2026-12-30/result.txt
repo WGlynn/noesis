@@ -1,0 +1,47 @@
+{'posts': 11645, 'people': 4086, 'no_author': 243, 'chars': 13517556, 'first': '2015-06-23T17:33:09.110', 'last': '2024-03-31T11:57:32.843', 'distinct_pieces': 175378, 'seconds': 19}
+date_order
+   {'tenth': 1, 'first': '2015-06-23', 'zero_pct': 61.7, 'median': 0.0, 'per_1000_chars': 35.35, 'share_of_all_pct': 43.83, 'median_len': 750.0, 'mean_site_votes': 10.11}
+   {'tenth': 2, 'first': '2015-08-06', 'zero_pct': 88.1, 'median': 0, 'per_1000_chars': 8.51, 'share_of_all_pct': 11.0, 'median_len': 860, 'mean_site_votes': 7.79}
+   {'tenth': 3, 'first': '2016-05-09', 'zero_pct': 91.4, 'median': 0.0, 'per_1000_chars': 6.05, 'share_of_all_pct': 8.44, 'median_len': 885.0, 'mean_site_votes': 5.25}
+   {'tenth': 4, 'first': '2017-02-26', 'zero_pct': 93.4, 'median': 0, 'per_1000_chars': 6.6, 'share_of_all_pct': 8.71, 'median_len': 851, 'mean_site_votes': 4.98}
+   {'tenth': 5, 'first': '2018-02-21', 'zero_pct': 96.3, 'median': 0.0, 'per_1000_chars': 3.52, 'share_of_all_pct': 4.9, 'median_len': 914.5, 'mean_site_votes': 4.25}
+   {'tenth': 6, 'first': '2019-02-06', 'zero_pct': 95.0, 'median': 0, 'per_1000_chars': 3.12, 'share_of_all_pct': 4.03, 'median_len': 879, 'mean_site_votes': 4.53}
+   {'tenth': 7, 'first': '2020-01-22', 'zero_pct': 95.6, 'median': 0.0, 'per_1000_chars': 5.21, 'share_of_all_pct': 7.17, 'median_len': 921.5, 'mean_site_votes': 5.44}
+   {'tenth': 8, 'first': '2020-10-20', 'zero_pct': 97.3, 'median': 0, 'per_1000_chars': 1.7, 'share_of_all_pct': 2.23, 'median_len': 843, 'mean_site_votes': 4.53}
+   {'tenth': 9, 'first': '2021-07-19', 'zero_pct': 95.3, 'median': 0.0, 'per_1000_chars': 4.11, 'share_of_all_pct': 5.64, 'median_len': 929.5, 'mean_site_votes': 4.14}
+   {'tenth': 10, 'first': '2022-10-13', 'zero_pct': 96.6, 'median': 0, 'per_1000_chars': 2.86, 'share_of_all_pct': 4.06, 'median_len': 943, 'mean_site_votes': 4.93}
+shuffled
+   {'tenth': 1, 'first': '2021-03-24', 'zero_pct': 56.6, 'median': 0.0, 'per_1000_chars': 42.07, 'share_of_all_pct': 54.17, 'median_len': 918.5, 'mean_site_votes': 6.01}
+   {'tenth': 2, 'first': '2018-01-03', 'zero_pct': 88.5, 'median': 0, 'per_1000_chars': 8.87, 'share_of_all_pct': 11.07, 'median_len': 867, 'mean_site_votes': 5.59}
+   {'tenth': 3, 'first': '2020-01-03', 'zero_pct': 93.4, 'median': 0.0, 'per_1000_chars': 5.91, 'share_of_all_pct': 7.34, 'median_len': 876.0, 'mean_site_votes': 5.49}
+   {'tenth': 4, 'first': '2015-12-10', 'zero_pct': 94.3, 'median': 0, 'per_1000_chars': 5.59, 'share_of_all_pct': 6.69, 'median_len': 844, 'mean_site_votes': 4.87}
+   {'tenth': 5, 'first': '2020-06-25', 'zero_pct': 96.0, 'median': 0.0, 'per_1000_chars': 2.8, 'share_of_all_pct': 3.6, 'median_len': 896.5, 'mean_site_votes': 5.83}
+   {'tenth': 6, 'first': '2020-10-06', 'zero_pct': 95.8, 'median': 0, 'per_1000_chars': 3.55, 'share_of_all_pct': 4.53, 'median_len': 908, 'mean_site_votes': 5.33}
+   {'tenth': 7, 'first': '2015-07-02', 'zero_pct': 96.6, 'median': 0.0, 'per_1000_chars': 2.77, 'share_of_all_pct': 3.57, 'median_len': 881.5, 'mean_site_votes': 6.0}
+   {'tenth': 8, 'first': '2016-02-19', 'zero_pct': 96.8, 'median': 0, 'per_1000_chars': 3.79, 'share_of_all_pct': 4.7, 'median_len': 865, 'mean_site_votes': 5.62}
+   {'tenth': 9, 'first': '2017-11-13', 'zero_pct': 97.9, 'median': 0.0, 'per_1000_chars': 1.75, 'share_of_all_pct': 2.12, 'median_len': 868.5, 'mean_site_votes': 5.64}
+   {'tenth': 10, 'first': '2018-01-31', 'zero_pct': 98.3, 'median': 0, 'per_1000_chars': 1.8, 'share_of_all_pct': 2.2, 'median_len': 860, 'mean_site_votes': 5.56}
+people by first post
+   1 {'people': 200, 'posts': 3967, 'standing_pct': 49.45, 'per_post': 12.22, 'zero_people_pct': 41.0}
+   2 {'people': 395, 'posts': 1495, 'standing_pct': 10.45, 'per_post': 6.85, 'zero_people_pct': 75.2}
+   3 {'people': 390, 'posts': 1142, 'standing_pct': 8.12, 'per_post': 6.97, 'zero_people_pct': 82.1}
+   4 {'people': 430, 'posts': 734, 'standing_pct': 8.05, 'per_post': 10.75, 'zero_people_pct': 85.6}
+   5 {'people': 434, 'posts': 662, 'standing_pct': 3.64, 'per_post': 5.38, 'zero_people_pct': 91.9}
+   6 {'people': 459, 'posts': 836, 'standing_pct': 3.43, 'per_post': 4.02, 'zero_people_pct': 89.3}
+   7 {'people': 452, 'posts': 648, 'standing_pct': 6.44, 'per_post': 9.74, 'zero_people_pct': 90.0}
+   8 {'people': 452, 'posts': 627, 'standing_pct': 2.21, 'per_post': 3.45, 'zero_people_pct': 94.7}
+   9 {'people': 421, 'posts': 775, 'standing_pct': 4.48, 'per_post': 5.66, 'zero_people_pct': 90.5}
+   10 {'people': 453, 'posts': 516, 'standing_pct': 3.74, 'per_post': 7.1, 'zero_people_pct': 92.9}
+{'piece': '4 bytes (today)', 'medians': {1: 90.5, 10: 0.0, 50: 0.0, 100: 0.0}, 'zero_pct': {1: 3.0, 10: 78.7, 50: 96.3, 100: 97.7}, 'totals': {1: 38050, 10: 4966, 50: 657, 100: 333}, 'posts_scoring_at_10pct': 64, 'median_kept': 0.0, 'mean_kept': 0.0516, 'total_kept': 0.0671, 'over_a_third': 7, 'over_80pct': 0}
+EXPLORATORY
+   {'tenth': 1, 'first': '2015-06-23', 'zero_pct': 0.0, 'median': 124.0, 'per_1000_chars': 162.81, 'share_of_all_pct': 9.94, 'median_len': 750.0, 'mean_site_votes': 10.11}
+   {'tenth': 2, 'first': '2015-08-06', 'zero_pct': 0.0, 'median': 137, 'per_1000_chars': 161.17, 'share_of_all_pct': 10.26, 'median_len': 860, 'mean_site_votes': 7.79}
+   {'tenth': 3, 'first': '2016-05-09', 'zero_pct': 0.1, 'median': 136.0, 'per_1000_chars': 150.28, 'share_of_all_pct': 10.32, 'median_len': 885.0, 'mean_site_votes': 5.25}
+   {'tenth': 4, 'first': '2017-02-26', 'zero_pct': 0.0, 'median': 132, 'per_1000_chars': 151.97, 'share_of_all_pct': 9.87, 'median_len': 851, 'mean_site_votes': 4.98}
+   {'tenth': 5, 'first': '2018-02-21', 'zero_pct': 0.1, 'median': 140.0, 'per_1000_chars': 150.99, 'share_of_all_pct': 10.34, 'median_len': 914.5, 'mean_site_votes': 4.25}
+   {'tenth': 6, 'first': '2019-02-06', 'zero_pct': 0.1, 'median': 133, 'per_1000_chars': 148.38, 'share_of_all_pct': 9.44, 'median_len': 879, 'mean_site_votes': 4.53}
+   {'tenth': 7, 'first': '2020-01-22', 'zero_pct': 0.0, 'median': 140.0, 'per_1000_chars': 151.02, 'share_of_all_pct': 10.23, 'median_len': 921.5, 'mean_site_votes': 5.44}
+   {'tenth': 8, 'first': '2020-10-20', 'zero_pct': 0.2, 'median': 127, 'per_1000_chars': 149.45, 'share_of_all_pct': 9.66, 'median_len': 843, 'mean_site_votes': 4.53}
+   {'tenth': 9, 'first': '2021-07-19', 'zero_pct': 0.1, 'median': 132.0, 'per_1000_chars': 146.23, 'share_of_all_pct': 9.88, 'median_len': 929.5, 'mean_site_votes': 4.14}
+   {'tenth': 10, 'first': '2022-10-13', 'zero_pct': 0.2, 'median': 138, 'per_1000_chars': 144.15, 'share_of_all_pct': 10.06, 'median_len': 943, 'mean_site_votes': 4.93}
+{'piece': '5 words', 'medians': {1: 153.5, 10: 148.5, 50: 137.0, 100: 127.5}, 'zero_pct': {1: 0.0, 10: 0.3, 50: 0.3, 100: 0.3}, 'totals': {1: 58988, 10: 56283, 50: 51760, 100: 49377}, 'posts_scoring_at_10pct': 299, 'median_kept': 0.9293, 'mean_kept': 0.8791, 'total_kept': 0.8773, 'over_a_third': 295, 'over_80pct': 251}

@@ -61,6 +61,13 @@ to genuinely contribute.
   a lone noise maker but not one with a second account that looks unrelated (99% gets through;
   `docs/research/changing-the-measure-2026-12-28.md` section 3, not adopted). Related: we found no consensus bound on
   the size of one cell. HTTP requests stop at 160 KiB, but a block travels in peer messages of up to 16 MiB.
+- **🔬 Open: the score is not fair to people who arrive late (measured 2026-12-30).** On 11,645 posts by 4,086 people
+  on one English site, 96.6% of the last tenth score zero, and the node's submit filter (`node/src/screen.rs`, 80% already
+  seen) refuses 99% of them as near copies. It is the arrival that does it: the same posts mostly score when they
+  come first. The 95% similarity floor cuts honest late writing, not only near copies, and taking it away is not
+  enough. It does not stop cheats, since about 30 random characters lift the typical zero post above zero. No fix
+  yet: larger pieces are fair to late posts and pay light copies and random words as much as honest work.
+  `experiments/late-arrivals-2026-12-30/`.
 - **🔬 Open — now precisely bounded (the honest core), two nested items:**
   - *Learned `v(S)` predictive power — upside, not the moat.* On real DeepFunding labels a learned
     measure over graph-topology features is **null** (~0.54 vs a 0.50 floor); a rich-feature judge

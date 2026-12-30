@@ -244,7 +244,7 @@ impl Default for Constitution {
             quorum_floor_bps: 0,
             horizon: 0,
             decay_pos: false,
-            theta_sim_q16: 62259, // floor(0.95 · 2^16) — only near-identical cells are cut
+            theta_sim_q16: 62259, // floor(0.95 · 2^16); cuts near copies, and most honest late writing too (SECURITY.md §1)
             vesting_w: 0,         // inert: every finalized cell already cleared ⇒ full attribution
             max_mempool: 10_000,  // resource-DoS bound A: per-replica mempool admission cap
             jul: crate::jul::JulParams::default(), // 1 JUL per unit of work (v0 unit-definition)

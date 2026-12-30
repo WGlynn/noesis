@@ -1,0 +1,4 @@
+posts 11645; let in 242; refused as too short 0, too repetitive 342, already seen 11061
+refused % per tenth, only accepted posts on the chain: 90.6 97.9 97.4 99.0 99.0 98.5 98.9 99.3 99.2 99.4
+refused % per tenth, every post on the chain:          95.9 99.7 99.7 99.9 99.7 100.0 99.8 100.0 99.7 99.9
+refused among the first 100: 46

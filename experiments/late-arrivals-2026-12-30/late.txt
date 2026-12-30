@@ -1,0 +1,13 @@
+tenth 1: zero 61.7%  total 44192
+tenth 2: zero 88.1%  total 11086
+tenth 3: zero 91.4%  total 8505
+tenth 4: zero 93.4%  total 8777
+tenth 5: zero 96.3%  total 4940
+tenth 6: zero 95.0%  total 4063
+tenth 7: zero 95.6%  total 7227
+tenth 8: zero 97.3%  total 2248
+tenth 9: zero 95.3%  total 5685
+tenth 10: zero 96.6%  total 4094
+late post 11644 (938 bytes): own score 0, users' scores [196, 197, 197]..
+same post after only 1200 others: own score 0, value_v7 with 50 users 0; a user's 0.0
+an early post with the same 50 users: own score 264, value_v7 215.0

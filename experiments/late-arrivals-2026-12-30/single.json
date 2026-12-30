@@ -1,0 +1,33 @@
+{
+ "T": 0.8275896970543068,
+ "honest_refused_newer_half_pct": 1.17,
+ "late_total_kept": 0.865,
+ "late_median_kept": 0.916,
+ "late_zero_pct": 1.7,
+ "fakes_vs_honest": {
+  "copy, 1 word in 10 swapped": {
+   "pay": 0.03,
+   "median_closest": 0.861
+  },
+  "copy, 1 word in 5 swapped": {
+   "pay": 1.16,
+   "median_closest": 0.737
+  },
+  "two posts stitched": {
+   "pay": 0.02,
+   "median_closest": 0.737
+  },
+  "three stitched, 1 word in 5 swapped": {
+   "pay": 1.16,
+   "median_closest": 0.64
+  },
+  "random words": {
+   "pay": 1.2,
+   "median_closest": 0.6
+  },
+  "random letters": {
+   "pay": 0.98,
+   "median_closest": 0.017
+  }
+ }
+}
