@@ -21,6 +21,11 @@ These are 58,653 packages created by mid 2021, ten starters, early uses kept, ev
 (`../experiments/unscored-until-used-2026-12-29/use_rate_holders.py`). Draft 1 counted any unrelated user and so understated the harm. A Noesis
 post can name only one parent. Modelled that way, the one-year ring gets 87% to 94%. One thing pulls the other way: crates.io doesn't see private users.
 
+A separate test agrees (Vovka, 2026-12-30). Fakes post random text and use each other's posts, next to one honest account. If anyone's use counts,
+10 fakes score about 10 times the honest account. With the holder rule added to the same test (by us), they score 0 until a holder opens one of
+them. After that single opening they are back to 10 times. Vovka's proposed repair is two checks together: the work has to pass a substitution
+test, and its users have to be independent. For code, the first looks buildable. The second is the open problem.
+
 **2. Being used is only a claim, and giving it costs the giver.** On crates.io a dependency is compiled in. In Noesis it is an optional
 pointer (`Cell.parent`, `node/src/lib.rs:168`), and nothing checks that the work was used. Votes are shares (`side_shares`,
 `runtime.rs:1963`), so a holder who opens a stranger's post makes their own share smaller and gains nothing. A ring opening its own posts loses
