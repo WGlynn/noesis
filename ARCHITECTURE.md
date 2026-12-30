@@ -374,6 +374,47 @@ so the format change cost nothing).
   is still a placeholder (cheap blocks, low Sybil cost, expected for a testnet); the measured mainnet value
   and a retarget are open.
 
+## Every block names its rules and the results it builds on (built 2026-12-30, reference node; not yet run on a public chain)
+
+The two checks above cover two settings. Nothing compared the others, or the scores. A node with the
+similarity floor set to 0 accepted the same six blocks as everyone else, with no error, and gave two of three
+authors nothing. Leaving over a rule change only works if you can see that the rule changed. Found while
+answering Vovka's review of what a majority could do.
+
+- **Two hashes in every block** (`node/src/fingerprint.rs`), required when `Constitution::fingerprints` is on
+  (dev and testnet specs), refused when it is off, bound by `header_digest`, checked in `validate_block`, so
+  the producer, a follower, a joiner, a boot from the log and a reorg all check them.
+  - `Block::rules_hash`: every setting in the `Constitution`, the starting validators with the key each one's
+    standing is read from, and the two finality constants no block shows (`FINALITY_MIX`, `MIN_DIM_BPS`). Refusal:
+    `Violation::RulesDiffer`, at the first block. One setting is left out, `max_mempool`: how many waiting
+    proposals one machine holds decides no block and no score.
+  - `Block::prev_state_hash`: contributions in order with the time each became final, scores, finality weight,
+    coins, spent coins, JUL supply, the novelty index, height and clocks, as they stood BEFORE the block.
+    Refusal: `Violation::ResultsDiffer`. This is what catches a program that claims the shared rules and
+    computes something else.
+- **Why before the block.** `validate_block` is a pure check of a state and a block. A hash of the results after
+  the block would need the block run twice. The cost is that a wrong result in block N is refused at N + 1. To
+  close that gap in practice, `GET /blocks` also gives the producer's results at its tip, and a follower that is
+  level compares them on each poll (every 2 s) and stops if they differ. That second check is node-local.
+- **A field cannot be forgotten.** Both hashes take `Constitution` and `Ledger` apart field by field with no
+  `..`, so adding a field to either does not compile until someone decides whether it belongs.
+- **History cannot be rescored in silence.** A node whose rules or scoring changed refuses its own block log at
+  the first block that disagrees, says why, and leaves the file as it is (`store.rs`). Rewriting an old
+  contribution's text while keeping the later blocks is now refused by the rulebook; before, only a follower's
+  chain link caught it.
+- **Old blocks.** A block without the two hashes keeps the digest it had before (pinned against `c8737c54`). A
+  dev or testnet log written before this change is refused with that reason. The public testnet had no blocks.
+- **Honest floor.** It shows a difference; it stops nobody from running other rules. If everyone installs the
+  same changed program, all hashes agree, and only blocks made before the change disagree. It says nothing about
+  a block maker who leaves someone out, or about worthless work that scores. Disputes (`Ledger::refuted`) are not
+  in blocks yet, so they are left out of the results hash: two honest nodes can hold different ones. Hashing the
+  whole state on every block grows with the chain, as rescoring it on every block already does. Reference node
+  only: no on-VM script reads either hash.
+- **Tests.** `node/tests/block_fingerprints.rs` (each setting changed alone is refused at the first block; each
+  part of the results moves the hash; two honest nodes agree block by block; the published rules of both specs
+  are pinned, so a rule change has to appear in the diff), `a_follower_stops_when_the_producer_runs_other_rules_or_reached_other_results`
+  (`rpc.rs`), `a_log_made_under_other_rules_is_refused_and_left_alone` (`store.rs`).
+
 ## Identity keys: a series of hot keys, and a cold key that is the root of trust (built 2026-11-18, reference node)
 
 Wallet decisions A1 ("kinda like an HD wallet") and A7 (Will 2026-11-17), conformed on 2026-11-18 to the

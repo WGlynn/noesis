@@ -97,9 +97,10 @@ pub fn sync_from(peer: &mut Peer, node: &mut Node) -> Result<usize, SyncError> {
                         )));
                     }
                     Err(v) => {
-                        return Err(SyncError::Protocol(format!(
-                            "peer served a block that fails the rulebook (validation): {v:?}"
-                        )));
+                        return Err(SyncError::Protocol(match v.disagreement() {
+                            Some(why) => format!("this node refuses the peer's block {}: {why}", block.height),
+                            None => format!("peer served a block that fails the rulebook (validation): {v:?}"),
+                        }));
                     }
                 }
                 node.apply(&block);

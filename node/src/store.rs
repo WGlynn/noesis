@@ -240,6 +240,20 @@ fn replay(path: &Path, spec: &ChainSpec) -> io::Result<Replay> {
                     ),
                 ));
             }
+            // The log is whole and this program disagrees with the one that wrote it. Not damage: cutting or
+            // replaying past it would hide the change this check exists to show.
+            Err(v) if v.disagreement().is_some() => {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    format!(
+                        "this node refuses block {} of its own block log {}: {}. The file is unchanged. Run the \
+                         version that wrote it, or start this version on a new log.",
+                        block.height,
+                        path.display(),
+                        v.disagreement().expect("just checked")
+                    ),
+                ));
+            }
             Err(v) => {
                 break Some(format!(
                     "this chain's rules (chain 0x{:x}) refuse the block it holds, at height {}: {v:?} (is this the \
@@ -468,6 +482,34 @@ mod tests {
         assert_eq!(std::fs::read(&path).unwrap(), bytes, "the file is unchanged");
         assert!(aside_of(&path).is_empty(), "nothing set aside: a foreign log is not a torn tail");
         assert_eq!(load_chain(&path, &ChainSpec::dev()).expect("its own genesis loads it").1, 2);
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// A node whose rules changed cannot silently rescore the history it holds, and a log whose blocks carry
+    /// no fingerprints is refused the same way (2026-12-30). Neither is damage, so nothing is cut or set aside.
+    #[test]
+    fn a_log_made_under_other_rules_is_refused_and_left_alone() {
+        let path = tmp("other-rules");
+        build_and_persist(&path, &ChainSpec::dev(), 2);
+        let bytes = std::fs::read(&path).unwrap();
+        let mut changed = ChainSpec::dev();
+        changed.constitution.theta_sim_q16 = 0;
+        let mut without = ChainSpec::dev();
+        without.constitution.fingerprints = false;
+        for spec in [&changed, &without] {
+            for err in [load_for_append(&path, spec).err(), load_blocks(&path, spec).err()] {
+                let msg = err.expect("refused").to_string();
+                assert!(msg.contains("block 1") && msg.contains("made under other rules") && msg.contains("unchanged"), "{msg}");
+            }
+        }
+        assert_eq!(std::fs::read(&path).unwrap(), bytes);
+        assert!(aside_of(&path).is_empty());
+
+        // and the other way round: blocks from before fingerprints, on a chain that requires them
+        std::fs::remove_file(&path).unwrap();
+        build_and_persist(&path, &without, 1);
+        let msg = load_blocks(&path, &ChainSpec::dev()).err().expect("refused").to_string();
+        assert!(msg.contains("its rules fingerprint is none"), "{msg}");
         let _ = std::fs::remove_file(&path);
     }
 

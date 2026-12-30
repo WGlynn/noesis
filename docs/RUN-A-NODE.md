@@ -75,6 +75,11 @@ A chain log belongs to one network: every block names its chain. Started with an
 node refuses to start, names both chain ids (dev is `0xde0`, testnet `0x7e57`) and leaves the file as it
 is. A chain log written before 2026-11-18 (blocks without a chain id) no longer loads.
 
+It also belongs to one set of rules: every block names the rules it was made under and the results it builds on
+(since 2026-12-30). If you change a setting, or run a version that scores differently, the node refuses to start
+on the old log, says which of the two differs, and leaves the file as it is. A log from before that date is
+refused the same way.
+
 ## 3. Join another node (one-time sync)
 
 A seed serves its saved chain. A joiner downloads it and re-validates each block before replaying it
@@ -85,7 +90,8 @@ NOESIS_NET=testnet ./target/release/noesisd --listen 0.0.0.0:9944 ~/.noesis/test
 NOESIS_NET=testnet ./target/release/noesisd --connect <seed-host>:9944                          # joiner
 ```
 
-Both print a `DIGEST` line. Matching lines mean the two nodes hold the same state.
+Both print a `DIGEST` line. Matching lines mean the two nodes hold the same state under the same rules. The last
+two values, `rules` and `results`, are the short way to compare: `GET /state` on a running node shows both.
 
 Or run one process for the page AND joiners: add a peers address after the chain log.
 

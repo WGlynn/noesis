@@ -52,7 +52,7 @@ fn reorg_to_heavier_fork_rolls_back_standing_and_novelty() {
     let b2 = mint(&spec, &mut b_node, 2, b"carol", "carol adds a third distinct subject about tides and moons", 2, 3);
 
     // Build the tip on fork A.
-    let mut chain = ReorgTip::from_finalized(base, spec.constitution.clone());
+    let mut chain = ReorgTip::from_finalized(base, base_node.constitution.clone());
     assert!(chain.extend(a1), "fork A block is valid on the base");
     assert!(chain.tip().pom.get(b"alice".as_slice()).copied().unwrap_or(0) > 0, "alice earned standing on fork A");
     let root_a = chain.tip().index.root();
@@ -88,7 +88,7 @@ fn a_lighter_fork_does_not_win() {
     let (mut a_node, _) = spec.genesis_node();
     let a1 = mint(&spec, &mut a_node, 1, b"alice", "alice writes about winter light on the river", 1, 1);
 
-    let mut chain = ReorgTip::from_finalized(base, spec.constitution.clone());
+    let mut chain = ReorgTip::from_finalized(base, base_node.constitution.clone());
     assert!(chain.extend(b1));
     assert!(chain.extend(b2));
     let digest_before = chain.tip().state_digest();
@@ -108,7 +108,7 @@ fn finalize_to_pins_the_prefix_against_reorg() {
     let a1 = mint(&spec, &mut a_node, 1, b"alice", "alice writes about winter light on the river", 1, 1);
     let a2 = mint(&spec, &mut a_node, 2, b"alice", "alice continues with a distinct second passage on frost", 2, 5);
 
-    let mut chain = ReorgTip::from_finalized(base, spec.constitution.clone());
+    let mut chain = ReorgTip::from_finalized(base, base_node.constitution.clone());
     assert!(chain.extend(a1));
     assert!(chain.extend(a2));
 

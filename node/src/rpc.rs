@@ -267,6 +267,10 @@ pub struct ServerState {
     /// genesis (zeros), `links[h]` commits to every block up to h. Node-local, never consensus; served as
     /// the `anchor` of `GET /blocks?since=N` so a follower can tell its history is still the producer's.
     links: Vec<[u8; 32]>,
+    /// The results fingerprint of the current tip ([`crate::fingerprint::state_hash`]), computed once per
+    /// block. A block only names the results BEFORE it, so without this the newest block's results would go
+    /// uncompared until another block came. Node-local; served in `GET /state` and `GET /blocks`.
+    tip_state: [u8; 32],
     /// Byte offset of each finalized block's frame in the store (`offsets[h - 1]` is block h). Served
     /// blocks are read back from disk, never held in memory. It grows only while appends succeed in
     /// order, so `GET /blocks?since=N` serves a contiguous durable prefix and nothing else.
@@ -284,6 +288,10 @@ pub struct ServerState {
     store_failed: Option<String>,
 }
 
+fn results_of(node: &Node) -> [u8; 32] {
+    crate::fingerprint::state_hash(&node.ledger, &node.constitution)
+}
+
 /// How many block summaries the explorer keeps (the newest).
 const MAX_BLOCK_SUMMARIES: usize = 1000;
 
@@ -293,6 +301,8 @@ fn block_summary(b: &crate::runtime::Block) -> Value {
     json!({
         "height": b.height,
         "hash": hex_encode(&crate::runtime::header_digest(b)),
+        "rules": b.rules_hash.map(|h| hex_encode(&h)),
+        "results_before": b.prev_state_hash.map(|h| hex_encode(&h)),
         "cells": b.cells.iter().map(|c| c.id).collect::<Vec<u64>>(),
         "token_txs": b.token_txs.len(),
         "coinbase": b.coinbase.as_ref().map(|s| hex_encode(&s.args)),
@@ -378,6 +388,7 @@ impl ServerState {
         let (node, _keys) = spec.genesis_node();
         ServerState {
             spec,
+            tip_state: results_of(&node),
             node,
             next_id: 1,
             store: None,
@@ -401,7 +412,7 @@ impl ServerState {
     /// In-memory node on any spec (tests: the testnet genesis without a store).
     pub fn with_spec(spec: ChainSpec) -> Self {
         let (node, _keys) = spec.genesis_node();
-        ServerState { spec, node, ..ServerState::new() }
+        ServerState { spec, tip_state: results_of(&node), node, ..ServerState::new() }
     }
 
     /// Boot a DURABLE node: replay the persisted block log at `path` (or start at genesis if absent),
@@ -435,6 +446,7 @@ impl ServerState {
         Ok((
             ServerState {
                 spec,
+                tip_state: results_of(&node),
                 node,
                 next_id,
                 store: Some(path),
@@ -481,6 +493,16 @@ impl ServerState {
     /// The cumulative chain link through height `h` (zeros for genesis or a height this node lacks).
     pub fn link(&self, h: u64) -> [u8; 32] {
         self.links.get(h as usize).copied().unwrap_or([0u8; 32])
+    }
+
+    /// The fingerprint of the rules this node runs ([`crate::fingerprint::rules_hash`]).
+    pub fn rules_hash(&self) -> [u8; 32] {
+        crate::fingerprint::rules_hash(&self.node.constitution)
+    }
+
+    /// The fingerprint of the results at this node's height ([`crate::fingerprint::state_hash`]).
+    pub fn tip_state(&self) -> [u8; 32] {
+        self.tip_state
     }
 
     /// The full chain state digest (cells, index root, PoM, token cells, work clock) rendered as text:
@@ -547,6 +569,7 @@ impl ServerState {
         self.blocks.drain(..over);
         let link = crate::follow::chain_link(self.links.last().expect("starts with genesis"), block);
         self.links.push(link);
+        self.tip_state = results_of(&self.node);
         self.persist(block)
     }
 
@@ -628,6 +651,9 @@ impl ServerState {
             "anchor": if since <= tip { Value::String(hex_encode(&self.link(since))) } else { Value::Null },
             "next": next,
             "more": next < tip,
+            "rules": hex_encode(&self.rules_hash()),
+            // only when the served log reaches this node's tip, or it would be the results of another height
+            "tip_state": if tip == self.height() { Value::String(hex_encode(&self.tip_state)) } else { Value::Null },
         })
         .to_string();
         // Splice the stored block bytes in as they are (each is one JSON object from `encode_block`).
@@ -670,6 +696,8 @@ impl ServerState {
             "chain_id": self.spec.chain_id(),
             "height": self.node.ledger.height,
             "work": work,
+            "rules": hex_encode(&self.rules_hash()),
+            "results": hex_encode(&self.tip_state),
             "jul_issued": self.node.ledger.jul_supply.issued() / crate::jul::JUL_BASE_UNITS,
             "cells": ids.len(),
             // JUL cells only (every token cell was one before other tokens existed); the rest: /tokens.
@@ -2211,6 +2239,66 @@ mod tests {
         state_of(&handle_request(st, "GET", &next_request(since), b"").2)
     }
 
+    /// A page as a producer with another answer would serve it: same blocks, one field changed.
+    fn page_saying(st: &mut ServerState, since: u64, key: &str, value: Value) -> Vec<u8> {
+        let mut v = page(st, since);
+        v[key] = value;
+        v.to_string().into_bytes()
+    }
+
+    #[test]
+    fn a_follower_stops_when_the_producer_runs_other_rules_or_reached_other_results() {
+        // other rules, before a single block exists
+        let mut changed = ChainSpec::dev();
+        changed.constitution.theta_sim_q16 = 0;
+        let (mut p, pp) = producer_on(ChainSpec::dev(), "fp-p");
+        let (mut f, fp) = follower_on(changed, "fp-f");
+        let e = stopped(apply_page(&mut f, &handle_request(&mut p, "GET", &next_request(0), b"").2));
+        assert!(e.contains("the producer runs other rules"), "{e}");
+
+        // same rules, same blocks, another answer about the newest block: seen while no later block exists
+        let (mut f2, fp2) = follower_on(ChainSpec::dev(), "fp-f2");
+        submit(&mut p, 0);
+        assert_eq!(sync(&mut f2, &mut p, 8), Ok(1));
+        assert_eq!(f2.tip_state(), p.tip_state());
+        let lie = page_saying(&mut p, 1, "tip_state", json!(hex_encode(&[7u8; 32])));
+        let e = stopped(apply_page(&mut f2, &lie));
+        assert!(e.contains("same blocks and different results at height 1"), "{e}");
+        assert_eq!(f2.height(), 1, "it keeps its chain");
+
+        // a page from a producer that does not send them (an older program): the blocks still bind both
+        let mut v = page(&mut p, 1);
+        for k in ["rules", "tip_state"] {
+            v.as_object_mut().unwrap().remove(k);
+        }
+        assert_eq!(apply_page(&mut f2, v.to_string().as_bytes()), Ok((0, false)));
+
+        // behind the producer by a page: its results are for a height this node has not reached, so no alarm
+        submit(&mut p, 1);
+        submit(&mut p, 2);
+        assert_eq!(sync(&mut f2, &mut p, 1), Ok(2));
+        let (a, b) = (state_of(&handle_request(&mut p, "GET", "/state", b"").2), state_of(&handle_request(&mut f2, "GET", "/state", b"").2));
+        assert_eq!((&a["rules"], &a["results"]), (&b["rules"], &b["results"]));
+        assert_eq!(a["results"], hex_encode(&results_of(&p.node)), "recomputed after every block");
+        // and a restart computes it again from the log
+        drop(p);
+        let (p, _) = ServerState::with_store(&pp, ChainSpec::dev()).unwrap();
+        assert_eq!(a["results"], hex_encode(&p.tip_state()));
+        for f in [pp, fp, fp2] {
+            let _ = std::fs::remove_file(f);
+        }
+    }
+
+    #[test]
+    fn a_fresh_node_shows_its_own_specs_fingerprints() {
+        for spec in [ChainSpec::dev(), fast_testnet()] {
+            let st = ServerState::with_spec(spec.clone());
+            let (n, _) = spec.genesis_node();
+            assert_eq!(st.tip_state(), results_of(&n));
+            assert_eq!(st.rules_hash(), crate::fingerprint::rules_hash(&n.constitution));
+        }
+    }
+
     #[test]
     fn blocks_since_pages_full_blocks_and_a_follower_catches_up_across_pages() {
         let (mut p, pp) = producer_on(ChainSpec::dev(), "page-p");
@@ -2358,12 +2446,24 @@ mod tests {
         let (mut f, fp) = follower_on(spec.clone(), "rw-f");
         sync(&mut f, &mut p, 32).unwrap();
         let before = f.state_digest();
-        // the rewrite: block 1's contribution text changed and re-mined; blocks 2 and 3 kept as they are
+        // rewriting block 1's text and keeping blocks 2 and 3 no longer makes a chain at all: block 2 names
+        // the results before it (2026-12-30). Until then this log loaded, and only the link below caught it.
         let (_, blocks) = crate::store::load_blocks(&pp, &spec).unwrap();
         let mut b1 = blocks[0].clone();
         b1.cells[0].data = b"a different first contribution, about pine resin".to_vec();
         let b1 = crate::chainspec::mine(b1, spec.genesis_bits());
         let rw = tmp_log("rw-q");
+        for b in [&b1, &blocks[1], &blocks[2]] {
+            crate::store::append_block(&rw, b).unwrap();
+        }
+        let e = crate::store::load_blocks(&rw, &spec).err().expect("refused").to_string();
+        assert!(e.contains("block 2") && e.contains("builds on other results"), "{e}");
+        std::fs::remove_file(&rw).unwrap();
+        // the rewrite that still makes a valid chain changes something no result depends on: block 1's
+        // ordering secret, re-mined; blocks 2 and 3 kept as they are
+        let mut b1 = blocks[0].clone();
+        b1.coords[0].secret = [0xEE; 32];
+        let b1 = crate::chainspec::mine(b1, spec.genesis_bits());
         for b in [&b1, &blocks[1], &blocks[2]] {
             crate::store::append_block(&rw, b).unwrap();
         }
@@ -2445,6 +2545,7 @@ mod tests {
         let (mut f, fp) = follower_on(ChainSpec::dev(), "net-f");
         let mut v = page(&mut q, 0);
         v["chain_id"] = json!(0xde0);
+        v["rules"] = json!(hex_encode(&f.rules_hash()));
         let e = stopped(apply_page(&mut f, v.to_string().as_bytes()));
         assert!(e.contains("WrongChain") && e.contains("0xb0b") && e.contains("keeps its chain at height 0"), "{e}");
         assert_eq!(f.height(), 0, "nothing applied");

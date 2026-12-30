@@ -17,7 +17,10 @@
 //!   a cumulative hash over every header digest from genesis, so a rewrite of ANY block the follower
 //!   holds shows up, even one that leaves the later blocks byte-identical (blocks do not name their
 //!   parent's hash today, `Block::parent_hash` is `None`, so a single header digest would miss that);
-//! * every block passes `accept_block`. A refused block stops following; the follower keeps its chain.
+//! * every block passes `accept_block`, which since 2026-12-30 includes the rules it was made under and the
+//!   results it builds on (`crate::fingerprint`). A refused block stops following; the follower keeps its chain;
+//! * the producer's rules and, once level, its results at the tip match this node's. Blocks bind both; the page
+//!   repeats them so a difference shows before the next block is made.
 //!
 //! On a rewrite, a refused block or another network the follower STOPS, says why on stderr and in
 //! `GET /state` (`replica.stopped`), and keeps serving the chain it validated. It never adopts the
@@ -111,6 +114,17 @@ pub fn apply_page(st: &mut ServerState, body: &[u8]) -> Result<(usize, bool), Fo
             st.chain_id()
         )));
     }
+    // The binding check is in every block (`accept_block`). These two are the producer's word, compared now so
+    // a disagreement shows at once: on an empty chain, and for the newest block, which no later block names yet.
+    let differs = |k: &str, own: [u8; 32]| v.get(k).and_then(Value::as_str).is_some_and(|theirs| theirs != crate::rpc::hex_encode(&own));
+    if differs("rules", st.rules_hash()) {
+        return Err(Stop(format!(
+            "the producer runs other rules than this node (its rules fingerprint is {}, this node's is {}): one side \
+             changed a setting or runs another version. This node keeps its chain.",
+            v["rules"].as_str().unwrap_or_default(),
+            crate::rpc::hex_encode(&st.rules_hash())
+        )));
+    }
     if since != ours {
         return Err(Retry(format!("the producer answered for height {since}, not {ours} (a stale or cached response)")));
     }
@@ -143,6 +157,15 @@ pub fn apply_page(st: &mut ServerState, body: &[u8]) -> Result<(usize, bool), Fo
             None => Stop(format!("refused a block from the producer: {e}. This node keeps its chain at height {}.", st.height())),
         })?;
         applied += 1;
+    }
+    if st.height() == tip && differs("tip_state", st.tip_state()) {
+        return Err(Stop(format!(
+            "this node and the producer hold the same blocks and different results at height {tip} (the producer's \
+             fingerprint is {}, this node's is {}): the two programs score or count them differently. This node \
+             keeps its chain.",
+            v["tip_state"].as_str().unwrap_or_default(),
+            crate::rpc::hex_encode(&st.tip_state())
+        )));
     }
     let more = v.get("more").and_then(Value::as_bool).unwrap_or(false);
     Ok((applied, more))

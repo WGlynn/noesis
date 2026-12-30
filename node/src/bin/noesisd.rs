@@ -95,18 +95,22 @@ fn workload() -> Vec<Vec<(Cell, Committed)>> {
 }
 
 /// A canonical, cross-process-comparable rendering of the full `state_digest` tuple (finalized cell
-/// ids, novelty-index root, sorted PoM map, token-cell ids, cumulative-work clock). Two nodes print
-/// the SAME string iff they converged on byte-identical state — this is what the two-process join test
-/// compares, and it captures every component the in-process convergence harnesses assert on.
+/// ids, novelty-index root, sorted PoM map, token-cell ids, cumulative-work clock), then the fingerprints of
+/// the rules and of the results (`noesis::fingerprint`), which cover what the tuple leaves out: the settings,
+/// the balances, the JUL supply and finality weight. Two nodes print the SAME string iff they converged on the
+/// same state under the same rules — this is what the two-process join test compares.
 fn digest_string(node: &Node) -> String {
     let (ids, root, pom, tokens, work) = node.ledger.state_digest();
-    let root_hex: String = root.iter().map(|b| format!("{b:02x}")).collect();
+    let hex = |h: [u8; 32]| h.iter().map(|b| format!("{b:02x}")).collect::<String>();
+    let root_hex = hex(root);
     let pom_str: Vec<String> =
         pom.iter().map(|(k, v)| format!("{}={}", String::from_utf8_lossy(k), v)).collect();
     format!(
-        "root={root_hex} height={} work={work} cells={ids:?} tokens={tokens:?} pom=[{}]",
+        "root={root_hex} height={} work={work} cells={ids:?} tokens={tokens:?} pom=[{}] rules={} results={}",
         node.ledger.height,
-        pom_str.join(",")
+        pom_str.join(","),
+        hex(noesis::fingerprint::rules_hash(&node.constitution)),
+        hex(noesis::fingerprint::state_hash(&node.ledger, &node.constitution)),
     )
 }
 

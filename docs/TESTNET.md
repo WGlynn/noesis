@@ -124,6 +124,9 @@ for this stage.
   the producer serves a block it refuses, when the producer's chain is shorter than its own, when the chain
   id on the page differs (each block's own chain id is checked as well, by the rulebook), or when the producer's history differs from its own (a running hash over every block from
   genesis, compared before each page). It never switches to the other history by itself.
+- It also stops when the producer runs other rules (even before the first block) or reached other results from
+  the same blocks, and says which. Each block carries a hash of both (built 2026-12-30; the running node does not
+  have it until it is updated).
 - A follower that restarts replays its own chain log and asks only for the blocks after it.
 - Submitting a contribution, asking the faucet or sending a key operation at a follower returns HTTP 409 with
   the producer's URL. The page sends the same signed body to the producer once.

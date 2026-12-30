@@ -307,6 +307,13 @@ a leaked side its full weight back).
   `Ledger::refuted` precedent. `checkpoint_round` does not run the equivocation guard. `leak_grace` and
   `leak_horizon` are uncalibrated and are not yet amendment fields.
 
+**You can only leave a change you can see** (built in the reference node 2026-12-30, not yet run on a public
+chain). Until then a node under changed scoring rules shared every block with everyone else and showed no error.
+Each block now carries a hash of the rules it was made under and of the results it builds on, and a node that
+differs on either refuses it and says which (`ARCHITECTURE.md`, "Every block names its rules"). This makes a
+change visible; it does not prevent one, does not show a block maker leaving someone out, and does not help if
+everyone installs the same changed program without looking. One team writes the only node software today.
+
 **Cross-fork dedup is needed for merge, not for exit.** Two separated chains that each price a
 contribution by their own downstream use are not double counting, the way two ecosystems can both depend
 on one library. Dedup and import attestation are needed when chains merge (the reverse fork) or when one

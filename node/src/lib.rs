@@ -141,6 +141,8 @@ pub mod screen;
 /// snapshot is a full `Ledger` clone, so a reorg rolls back EVERY finalized-state field — standing,
 /// novelty index, tokens, work clock — structurally (§3.4), not by hand-maintained per-field undo.
 pub mod reorg;
+/// What a block says about the rules it was made under and the results it builds on.
+pub mod fingerprint;
 
 /// A CKB-style script: a RISC-V program (by code hash) + its arguments. VM success
 /// = valid. Lock scripts gate ownership; type scripts gate state transitions.
