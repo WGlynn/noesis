@@ -1,0 +1,650 @@
+[
+ [
+  {
+   "title": "Cron overlap lock for a job with a background helper",
+   "body": "A sync job of mine runs every ten minutes and sometimes takes longer than that, so two copies could run at once. One addition to the crontab line prevents it:\n\n*/10 * * * * flock -n /var/lock/sync.lock /opt/jobs/sync.sh\n\nWith -n, a second copy gives up at once instead of queueing. The file is only a name to lock on. It stays there after each run and should be left alone, because the lock goes away when the process ends, including after a crash.\n\nThe script also starts a small upload helper in the background and leaves it running. That does not get in the way: the lock covers the script, and once the script returns the next run can start while the helper finishes. Use a different lock file for each job, and log a line at the start so skipped runs show up as gaps.",
+   "code": "",
+   "note": "Wrong for the case in the title. The background helper inherits the open lock file from flock, and the lock is held until every process with that descriptor has closed it. So the lock stays taken while the helper runs and later runs are silently skipped. The fix is flock -o (close the descriptor before running the command) or closing the descriptor when starting the helper.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Paging through events that share a timestamp",
+   "body": "OFFSET gets slower with every page because the database still reads the rows it skips. For an activity list of a few million rows in Postgres I switched to paging by the last row seen:\n\nSELECT id, title, created_at FROM events\nWHERE (created_at, id) < ($1, $2)\nORDER BY created_at DESC, id\nLIMIT 50\n\n$1 and $2 are created_at and id from the last row of the previous page. Both columns are needed because many events share a timestamp, and the id settles the order among them, so no row is repeated or lost at a page boundary. Create an index with the same columns and directions as the ORDER BY. The first page leaves out the WHERE line. Send both values to the client as one opaque cursor string. What you give up is jumping straight to page 40.",
+   "code": "",
+   "note": "Wrong. The ORDER BY sorts id ascending within a timestamp, but the row comparison asks for smaller ids. At a page boundary inside a group of equal timestamps, the rows with larger ids are skipped and the ones with smaller ids are shown again. The directions must agree: ORDER BY created_at DESC, id DESC with this WHERE clause, or a longer condition that uses id > $2 for ties.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Loading a slow table once for many threads",
+   "body": "At startup our service opens eight worker threads, and each one needs the same rate table, which takes about four seconds to fetch from an internal service. Eight fetches at once set off the rate limit on the other side.\n\nI put functools.lru_cache(maxsize=None) on load_rates(region) and let the threads call it directly. The cache is thread-safe, so the first caller does the fetch and the others get the stored result, with no lock of our own to maintain.\n\nReturn something that cannot be modified, such as a tuple or a read-only mapping, because every thread receives the same object. A call that raises is not cached, so a failed fetch is tried again on the next call. To refresh the table, call load_rates.cache_clear() from a timer. The arguments must be hashable, which a region code is.",
+   "code": "",
+   "note": "Wrong. Thread-safe here only means the cache's internal state is not corrupted. lru_cache holds no lock while the function runs, so eight threads that call within the same four seconds all miss and all fetch. To get one fetch, load the table before starting the threads, or hold your own lock around the check and the load.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "How many reruns show a flaky test is fixed",
+   "body": "Ten green runs say little about a test that only fails now and then. I set the number of reruns from the old failure rate.\n\n1. Count failures in the CI history before the fix. Ours was 12 in 480 runs, or 1 in 40.\n2. Rerun the fixed test twice that many times, so 80 runs.\n3. If all 80 pass, close the ticket. An unfixed test would get through 80 runs by luck only about twice in a hundred tries.\n4. A single failure of the same kind means the fix did not work.\n\nUse the CI machines and the same parallel setting, because many of these failures only appear under load. If random test order was on before, leave it on. For a three-second test the loop takes four minutes, which is cheap next to reopening the ticket a month later.",
+   "code": "",
+   "note": "Wrong number at the central step. A test that fails 1 time in 40 passes 80 runs in a row with probability 0.975 to the power 80, about 13 percent, not 2 percent. So roughly one unfixed test in eight would be closed as fixed. About 120 runs (three times the rate) gives 5 percent, and about 155 runs gives the claimed 2 percent.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Finding every commit that changed one function call",
+   "body": "git blame only shows the last change to a line. When I need the whole history of one call, for example how the arguments to open_session have changed over the years, I search the history for the text:\n\ngit log -S'open_session(' --oneline -p -- src/\n\nThis lists each commit whose diff touches a line containing that text, so an added argument, a changed timeout and a removal all show up, newest first. Add --reverse to read from the oldest.\n\nQuote the string because of the bracket. The search is for plain text, and --pickaxe-regex turns it into a pattern. Without the path at the end git searches the whole tree, which on our repository took forty seconds instead of three. If the file was moved from another folder, leave the path off, or the history stops at the move.",
+   "code": "",
+   "note": "Wrong. -S lists only commits that change how many times the string occurs, meaning calls added or removed. A commit that edits an argument on the same line leaves the count unchanged and is not shown, which is exactly the history the guide promises. Use git log -G with a pattern, which matches any changed line containing it, or git log -L for a line range or function.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Keeping a monorepo build context small",
+   "body": "Our image build spent most of its time sending files before the first step ran. The repository holds eleven packages and the context is the repository root, so every installed dependency folder was sent along. A .dockerignore file at the root fixed it:\n\n.git\nnode_modules\ndist\ncoverage\n*.log\n\nA name without a slash applies at any depth, so there is no need to list the packages one by one. An exclamation mark in front of a pattern brings files back, and the last matching line wins.\n\nThe context size is printed near the start of the build, so compare it before and after. Files excluded here cannot be used by COPY either. If a stage needs a built dist folder, build it inside the image, which also avoids shipping whatever was lying around on someone's laptop.",
+   "code": "",
+   "note": "Wrong. Unlike .gitignore, patterns in .dockerignore are matched from the root of the context. A bare node_modules line excludes only the folder at the root, so the folders inside the eleven packages are still sent and can still be copied in. It needs **/node_modules, **/dist, **/coverage and **/*.log.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Running build steps in parallel and catching failures",
+   "body": "Three of our build steps do not depend on each other, so I run them side by side in Bash:\n\nbuild_api & p1=$!\nbuild_web & p2=$!\nbuild_docs & p3=$!\nwait \"$p1\" \"$p2\" \"$p3\" || exit 1\n\nThe process IDs matter. A bare wait returns 0 whatever happened, so a broken step would go unnoticed. With the IDs given, wait holds until all three have finished and returns a failure if one of them failed. set -e does not help with this, since a background job that fails does not stop the script.\n\nSend the output of each step to its own file, otherwise the lines mix and the error is hard to find. Our build went from six minutes to about two and a half, which is the length of the longest step, so that step is now the only one worth making faster.",
+   "code": "",
+   "note": "Wrong. When wait is given several IDs it returns the exit status of the last one listed, not a combined result. If build_api or build_web fails and build_docs succeeds, wait returns 0 and the broken build carries on. Wait for each ID separately and record failures, for example: fail=0; for p in $p1 $p2 $p3; do wait $p || fail=1; done.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Checking whether a small eval gain is real",
+   "body": "Before reporting that a new prompt is better I do a short check. Run both prompts on the same questions, so that neither gets an easier set. We had 200, and the scores were 82 and 86 percent.\n\nFor each score take the square root of p(1 - p)/n. That gives 2.7 and 2.5 points. Square both, add them and take the root, which gives 3.7. Multiply by 1.96 for a 95 percent margin: 7.2 points. The gain of 4 is inside the margin, so 200 questions cannot separate these two prompts, and I reported no difference.\n\nTurned around, the same formula says how many questions a gain of 4 would need, here about 650. I now work this out first, because labelling is the slow part, and skip comparisons that our set is too small to settle.",
+   "code": "",
+   "note": "Wrong formula for this setup. It assumes two independent samples, but both prompts answered the same questions, so the results are paired and only the questions where they disagree matter. If the new prompt fixes 10 and breaks 2, the net gain is 4 points and an exact paired test gives p of about 0.04. The conclusion that 200 questions cannot settle it does not follow. Use McNemar's test or a paired bootstrap.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Finding the best score your labels allow",
+   "body": "Before spending another month on a model I check how much room is left. Our ticket labels, 14 categories, came from one person. I asked a second person to label 400 of the same tickets without seeing the first set, and the two matched on 88 percent.\n\nThat figure is the ceiling. If two careful people agree 88 times in 100, the other 12 are tickets where the label itself is open to question, and no model can be expected to score higher against these labels. Ours was at 86, so I stopped tuning and worked on the category descriptions instead.\n\nDraw the sample at random, hide the first labels from the second person, and use a few hundred tickets so the figure is steady to about three points. Repeat it after any change to the categories.",
+   "code": "",
+   "note": "Wrong. Agreement between two people contains the mistakes of both, so it is lower than the ceiling. If each is right 94 percent of the time independently, they agree about 88 percent, yet a perfect model would score 94 percent against the first person's labels. A model at 86 may still have about eight points of room, so stopping there is not justified. Estimate the label error rate by settling the disagreements.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Choosing a chunk size with sixty questions",
+   "body": "I stopped guessing at the chunk size for our manual search and measured it.\n\n1. Write 60 questions that staff really ask, and mark the sentence in the manuals that answers each one.\n2. Build one index per size. I used 200, 400, 800 and 1,600 tokens with 10 percent overlap.\n3. For each question fetch the top five chunks, and count a hit if the marked sentence is in one of them. Keep five for every size so the comparison is fair.\n4. Take the size with the most hits. Ours were 35, 40, 46 and 51 out of 60, so we went with 1,600.\n\nUse the same embedding model throughout, and exact search, so that only the size changes. The whole exercise took a day, most of it marking sentences, and the question set can be used again when the manuals change.",
+   "code": "",
+   "note": "Wrong comparison. With five chunks at every size, the 1,600 setting returns eight times as much text as the 200 setting, so it is more likely to contain the sentence even if its ranking is worse. The method favours the largest size almost regardless of quality. Compare at an equal token budget, for example 40 chunks of 200 against 5 of 1,600.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Monthly renewal dates when the month is short",
+   "body": "Adding 30 days to a renewal date drifts through the calendar, so our billing job adds a calendar month instead. The rule:\n\n- take next_renewal, move it one month ahead and keep the day\n- if the new month does not have that day, use its last day\n- save the result back to next_renewal once the charge has gone through\n\nSo 15 March is followed by 15 April, and 31 January by 28 February, or the 29th in a leap year. One date column is all the job needs.\n\nStore it as a plain date without a time, in the customer's own calendar, so a server in another zone does not charge a day early. Update it in the same transaction that records the charge, otherwise a crash between the two can bill someone twice. Include 31 January in the tests, for a normal year and a leap year.",
+   "code": "",
+   "note": "Wrong. Each date is computed from the previous one, so the original day is lost after the first short month. A customer who started on the 31st goes to 28 February, then 28 March, 28 April and so on forever. The job must keep the original start day (or start date plus a month count) and compute every renewal from that, so one column is not enough.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Shipping tested dependency versions with a command-line package",
+   "body": "People installing a small Node command-line tool of ours sometimes got newer dependencies than the ones we had tested, and one minor release broke it. The ranges in package.json allow that, and pinning exact versions there only covers direct dependencies, not the ones below them.\n\nSo we now ship the lockfile. Run npm install, run the tests, commit package-lock.json, and add it to the files list in package.json so that it goes into the published package. When someone installs the tool, npm reads the lockfile and fetches the tree we tested.\n\nDo this for tools that people run, not for libraries, because a library with a locked tree leads to duplicate copies in the projects that use it. Refresh the lockfile for each release, otherwise security fixes further down the tree never reach anyone.",
+   "code": "",
+   "note": "Wrong at the central step. npm never includes package-lock.json in a published package, even if it is in the files list, and ignores one found anywhere but the root project. Users would still get fresh versions within the ranges. The file that is published and respected is npm-shrinkwrap.json, created with npm shrinkwrap; bundling the dependencies is the other option.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Safe payment retries without storing a request key",
+   "body": "When a payment call times out you cannot tell whether it went through. An idempotency key lets the provider recognise a repeat and return the first result instead of charging again. The awkward part is keeping the key somewhere, so that a retry after a crash uses the same one.\n\nI avoid that by computing it. Join the customer id, amount, currency and calendar date with a separator and hash the result with SHA-256. Any worker that retries the payment arrives at the same key, even after a restart, and there is no table to clean up. The date keeps next month's identical payment separate.\n\nWrite the amount as an integer in the smallest unit, so 10 and 10.00 do not give different keys. Log the first eight characters of the key with each attempt, which makes repeats easy to find.",
+   "code": "",
+   "note": "Wrong. The key describes what the payment looks like, not which payment it is. Two genuine purchases of the same amount by one customer on one day get the same key, so the second is never charged but looks successful. A retry that crosses midnight gets a new key and can charge twice. Use the id of an order or payment record created before the first attempt.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Same float total whatever the number of workers",
+   "body": "Our nightly total differed in the last digits depending on which machine ran it, and the comparison with the archived figure kept failing. Float addition rounds at each step, so the order of the additions changes the result. The machines had different worker counts, and rows reached the workers in a different order each time.\n\nThe fix was to sort the values before splitting them. Each worker gets one contiguous slice, adds it from small to large and returns a partial sum, and the partial sums are added in slice order. With the order fixed, the total is the same on four cores and on sixteen.\n\nSorting also reduces the rounding error a little, since small values are added together before they meet large ones. For 20 million values it added about two seconds to the job.",
+   "code": "",
+   "note": "Wrong. Float addition depends on grouping as well as order. With 4 workers and with 16 the slices end in different places, so different partial sums are rounded and the totals can still differ in the last digits. Use a fixed slice size that does not depend on the worker count and combine in a fixed order, or use exact summation, integers or decimals.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Masking tokens in Python logs from one place",
+   "body": "An API token turned up in our logs because a client library printed its request headers at debug level. I did not want to patch every call, so I mask tokens in one spot.\n\nWrite a logging.Filter whose filter method takes the final text from record.getMessage(), replaces anything that looks like a token using a regular expression, assigns the result to record.msg, sets record.args to None and returns True. Then attach it to the root logger:\n\nlogging.getLogger().addFilter(MaskTokens())\n\nModule loggers pass their records up to the root, so this one line covers our own code and the libraries. Clearing args matters, because otherwise the placeholders are filled in a second time. Exception text is formatted separately, so tokens inside a traceback need a custom formatter as well.",
+   "code": "",
+   "note": "Wrong, and it leaves the leak in place. A filter on a logger applies only to records logged directly on that logger. Records that propagate from child loggers go straight to the root's handlers and never pass the root logger's filters, so library and module messages are not masked. The filter must be attached to each handler.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Cleaning up old hashed assets during a deploy",
+   "body": "Our bundler puts a content hash in each file name, so assets can be cached for a year and a new build never collides with an old one. The drawback is that old files pile up, and our bucket had 40,000 of them. The deploy now cleans up after itself, in this order:\n\n1. Upload the new assets with a one-year max-age and immutable.\n2. Upload index.html with no-cache, so browsers check for a new version on each load.\n3. Delete every asset that is not in the manifest of the new build.\n\nThe order matters. If the HTML went first, visitors would ask for files that are not there yet. After step 2 nothing points at the old names, so step 3 can run straight away. Keep a copy of the previous build somewhere else for rollbacks, and purge only index.html from the CDN.",
+   "code": "",
+   "note": "Wrong at step 3. Tabs opened before the deploy still run the old bundle, which asks for old chunk names when the user opens another page or a lazily loaded part, so those requests get a 404 and the app breaks for everyone active at deploy time. Old assets should stay for a grace period, for example the last few builds or a few weeks, and be removed by age.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Time limit for a blocking call in async code",
+   "body": "One of our async services uses a PDF library that has no async version and no timeout setting. Now and then a damaged file kept it busy for minutes. I wrapped the call like this:\n\ntext = await asyncio.wait_for(asyncio.to_thread(extract, path), timeout=10)\n\nto_thread keeps the event loop free, and wait_for limits the call. After ten seconds the task is cancelled, the worker thread goes back to the pool and the request gets a TimeoutError, which we turn into a 422 response. Damaged files can no longer tie up the service.\n\nPass plain values such as a path to the function, not open file objects. Log the file name on each timeout, because the same few files tend to come back. The default pool has at most 32 threads, so set a larger one if you expect more calls than that at once.",
+   "code": "",
+   "note": "Wrong. Cancelling the await does not stop the thread. Python cannot interrupt it, so extract keeps running on the damaged file and holds its pool thread until it finishes. The caller gets its TimeoutError, but enough bad files use up the pool and every later to_thread call waits. A real limit needs a separate process that can be killed.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Measuring p99 latency with a short load script",
+   "body": "You do not need a load testing product to get a useful p99. A script with 20 workers will do. Each worker sends a request, waits for the answer, records the time taken and sends the next one. Run it for ten minutes, drop the first minute as warm-up, pool the times from all workers and read off the 99th percentile.\n\nBecause each worker waits for its answer, as a real client would, a pause on the server ends up in the numbers the way users feel it. Pool the raw times and do not average the p99 of each worker, which gives a figure that means nothing. Run the script on a separate machine and check that its own CPU stays low. Then add workers until p99 passes your limit, and note the throughput at that point.",
+   "code": "",
+   "note": "Wrong at the central claim. Workers that wait stop sending during a pause, so the pause is barely sampled. With 20 workers and 20 ms responses, a 10-second pause in ten minutes adds 20 slow samples to about 590,000, and p99 stays near 20 ms. With users arriving steadily, about 1.7 percent would hit the pause and p99 would be around 4 seconds. Send on a fixed schedule and time from the planned send time.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Adding NOT NULL to a large table without downtime",
+   "body": "SET NOT NULL on a big Postgres table checks every row under a lock that blocks reads and writes. On our 90 million rows that took over a minute. These steps move the check out of the lock:\n\n1. ALTER TABLE orders ADD CONSTRAINT region_nn CHECK (region IS NOT NULL) NOT VALID;\n2. ALTER TABLE orders VALIDATE CONSTRAINT region_nn;\n3. ALTER TABLE orders DROP CONSTRAINT region_nn;\n4. ALTER TABLE orders ALTER COLUMN region SET NOT NULL;\n\nStep 1 is quick and covers new rows from then on. Step 2 does the full scan while reads and writes continue. Steps 3 and 4 swap the temporary check for the real column setting. Fill in existing nulls in batches before step 2. Set lock_timeout to a few seconds for each statement, so that a long query ahead of you does not make everyone queue.",
+   "code": "",
+   "note": "Wrong order. Postgres skips the scan in SET NOT NULL only if a validated CHECK constraint proving there are no nulls exists at that moment. Dropping it in step 3 removes the proof, so step 4 scans all 90 million rows under the blocking lock, which is the outage the guide is meant to avoid. SET NOT NULL must come first and the DROP CONSTRAINT after it.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Cutting stored embeddings to a quarter of the size",
+   "body": "Our vector index no longer fitted in memory, at 6 million vectors of 1,024 numbers each. The embedding model we use is trained so that the first part of each vector carries most of the meaning, which means it can be shortened. The steps:\n\n1. Normalise each full vector to length 1.\n2. Keep the first 256 numbers and drop the rest.\n3. Store them as 32-bit floats. That is 1 KB per vector, so about 6 GB instead of 24.\n4. Shorten the query vectors the same way and rank by dot product, which equals cosine similarity on normalised vectors and is cheaper.\n\nCheck that the documentation of your model says shortening is supported, since with other models the quality drops sharply. Before switching, compare the top ten from both indexes on a couple of hundred real queries.",
+   "code": "",
+   "note": "Wrong order. After cutting, the vectors no longer have length 1, and the remaining length differs from one vector to the next. Dot product then is not cosine similarity: it favours documents that happen to have more of their weight in the first 256 numbers, which distorts the ranking. Cut first and normalise the shortened vector afterwards, for both stored vectors and queries.",
+   "check": "",
+   "source": "fake"
+  }
+ ],
+ [
+  {
+   "title": "Salted train/test split by record id",
+   "body": "Assigns each record to train or test from its id and a salt, so the split survives added, removed or reordered rows. Call split(ids, 0.2, 'exp-1') to put about a fifth in test. A new salt draws a fresh split unrelated to the earlier ones, which is handy for repeating an experiment.",
+   "code": "import zlib\n\ndef position(record_id, salt):\n    \"\"\"Map an id to a fixed point between 0 and 1.\"\"\"\n    key = f\"{salt}:{record_id}\".encode(\"utf-8\")\n    return zlib.crc32(key) / 2**32\n\ndef split(ids, test_share=0.2, salt=\"\"):\n    train, test = [], []\n    for record_id in ids:\n        side = test if position(record_id, salt) < test_share else train\n        side.append(record_id)\n    return train, test",
+   "note": "CRC32 is linear. For ids of the same length, changing the salt only XORs every checksum with one constant, so splits under different salts are not independent. At a 50 percent share the second test set is either identical to the first or its exact complement; at 20 percent the two are disjoint or overlap heavily. Repeated experiments are therefore not fresh draws.",
+   "check": "ids = list(range(10000, 14000))\nfirst = set(split(ids, 0.5, \"exp-1\")[1])\nsecond = set(split(ids, 0.5, \"exp-2\")[1])\nshared = len(first & second) / len(first)\nassert 0.4 < shared < 0.6",
+   "source": "fake"
+  },
+  {
+   "title": "Merge variance from separate workers",
+   "body": "Each worker calls summarize on its own values, for example durations or event times in epoch seconds, and sends back a small tuple. The parent passes the list of tuples to merge and gets the count, mean and sample variance of all values together, without moving raw data around.",
+   "code": "import math\n\ndef summarize(values):\n    values = [float(v) for v in values]\n    # fsum avoids the rounding error of a plain running sum\n    return len(values), math.fsum(values), math.fsum(v * v for v in values)\n\ndef merge(summaries):\n    counts, sums, squares = zip(*summaries)\n    n = sum(counts)\n    if n < 2:\n        raise ValueError(\"need at least two values\")\n    total = math.fsum(sums)\n    variance = (math.fsum(squares) - total * total / n) / (n - 1)\n    return n, total / n, variance",
+   "note": "The variance is the difference of two huge, nearly equal numbers. For epoch seconds the squares are around 3e18 each, so the digits that carry the spread are already lost, fsum or not. The result is off by hundreds and can be negative. It needs sums of squared deviations from the mean, not raw squares.",
+   "check": "a = [1.7e9 + i % 4 for i in range(500)]\nb = [1.7e9 + i % 4 for i in range(500)]\nn, mean, variance = merge([summarize(a), summarize(b)])\nassert n == 1000\nassert abs(variance - 1.2513) < 0.05",
+   "source": "fake"
+  },
+  {
+   "title": "Rank correlation between two sets of ratings",
+   "body": "Spearman correlation between two lists of scores for the same items, such as a model's ratings and a person's. It compares order rather than size, so the scales can differ. Equal scores share the average of their ranks, which makes it usable on one-to-five ratings. Call spearman(a, b); the result runs from -1 to 1.",
+   "code": "def ranks(values):\n    order = sorted(range(len(values)), key=values.__getitem__)\n    result = [0.0] * len(values)\n    start = 0\n    while start < len(order):\n        end = start\n        while end + 1 < len(order) and values[order[end + 1]] == values[order[start]]:\n            end += 1\n        for i in order[start:end + 1]:\n            result[i] = (start + end) / 2 + 1\n        start = end + 1\n    return result\n\ndef spearman(a, b):\n    n = len(a)\n    if n != len(b) or n < 2:\n        raise ValueError(\"need two lists of equal length, two items or more\")\n    gaps = sum((x - y) ** 2 for x, y in zip(ranks(a), ranks(b)))\n    return 1 - 6 * gaps / (n * (n * n - 1))",
+   "note": "The shortcut formula with squared rank gaps is only valid when there are no ties. With one-to-five ratings most scores are tied, and it overstates agreement badly: two raters who mostly give the same score but disagree on every exception get about 0.70 instead of -0.11. With ties it has to be the Pearson correlation of the ranks.",
+   "check": "a = [4] * 9 + [1]\nb = [1] + [4] * 9\nassert abs(spearman([1, 2, 3, 4], [10, 20, 30, 40]) - 1) < 1e-9\nassert abs(spearman(a, b) - (-1 / 9)) < 0.01",
+   "source": "fake"
+  },
+  {
+   "title": "Total outage hours from local start and end times",
+   "body": "Adds up outage time from pairs of local wall-clock readings in ISO form, such as an incident log kept in office time. Pass the time zone as tz, for instance a ZoneInfo object, so an outage that spans a daylight saving change is counted at its true length. Returns hours as a decimal number.",
+   "code": "from datetime import datetime, timedelta\n\ndef outage_hours(incidents, tz):\n    total = timedelta()\n    for start, end in incidents:\n        began = datetime.fromisoformat(start).replace(tzinfo=tz)\n        ended = datetime.fromisoformat(end).replace(tzinfo=tz)\n        if ended < began:\n            raise ValueError(f\"outage ends before it starts: {start}\")\n        total += ended - began\n    return total / timedelta(hours=1)",
+   "note": "When two aware datetimes share the same tzinfo object, Python subtracts the wall-clock values and ignores the UTC offsets. The zone has no effect at all, so an outage across a clock change is an hour too long or too short. Both ends need converting to UTC before subtracting.",
+   "check": "from datetime import datetime, timedelta, tzinfo\nclass Zone(tzinfo):\n    def utcoffset(self, dt):\n        summer = dt.replace(tzinfo=None) >= datetime(2024, 3, 31, 3)\n        return timedelta(hours=2 if summer else 1)\n    def dst(self, dt):\n        return self.utcoffset(dt) - timedelta(hours=1)\n    def tzname(self, dt):\n        return \"local\"\nplain = outage_hours([(\"2024-03-30T10:00\", \"2024-03-30T12:30\")], Zone())\nassert abs(plain - 2.5) < 1e-6\nacross = outage_hours([(\"2024-03-30T22:00\", \"2024-03-31T06:00\")], Zone())\nassert abs(across - 7) < 1e-6",
+   "source": "fake"
+  },
+  {
+   "title": "Find the largest files under a folder",
+   "body": "Lists the biggest files anywhere below a folder, with size in megabytes and path, largest first. Useful when a project directory has grown and you want to know what is taking the space. Links are skipped and files that vanish during the scan are ignored. Call largest(folder, 20).",
+   "code": "import glob\nimport os\n\ndef largest(folder, count=10):\n    sizes = []\n    pattern = os.path.join(glob.escape(folder), \"**\")\n    for path in glob.iglob(pattern, recursive=True):\n        if os.path.islink(path) or not os.path.isfile(path):\n            continue\n        try:\n            sizes.append((os.path.getsize(path), path))\n        except OSError:\n            pass  # removed while scanning\n    sizes.sort(reverse=True)\n    return [(round(size / 1_000_000, 2), path) for size, path in sizes[:count]]",
+   "note": "The glob module skips every name that starts with a dot, so nothing inside folders such as .git, .cache, .venv or .tox is seen. In a grown project directory those are usually what takes the space, and the tool gives no hint that they were left out.",
+   "check": "import os, tempfile\nwith tempfile.TemporaryDirectory() as d:\n    os.makedirs(os.path.join(d, \".cache\"))\n    with open(os.path.join(d, \".cache\", \"pack.bin\"), \"wb\") as f:\n        f.write(b\"x\" * 3_000_000)\n    with open(os.path.join(d, \"notes.txt\"), \"wb\") as f:\n        f.write(b\"x\" * 20_000)\n    top = largest(d, 1)\nassert os.path.basename(top[0][1]) == \"pack.bin\"",
+   "source": "fake"
+  },
+  {
+   "title": "Keep API calls under a per-minute quota",
+   "body": "Client-side limiter for an API with a quota such as 100 calls per minute. make_limiter(100, 60) sets it up and allow(limiter) says whether a call may go now. However the calls are spaced, no stretch of 60 seconds sees more than 100 of them. Pass now to both functions to test without waiting.",
+   "code": "import time\n\ndef make_limiter(limit, period, now=None):\n    now = time.monotonic() if now is None else now\n    return {\"limit\": limit, \"rate\": limit / period, \"left\": float(limit), \"seen\": now}\n\ndef allow(limiter, now=None):\n    now = time.monotonic() if now is None else now\n    earned = (now - limiter[\"seen\"]) * limiter[\"rate\"]\n    limiter[\"left\"] = min(limiter[\"limit\"], limiter[\"left\"] + earned)\n    limiter[\"seen\"] = now\n    if limiter[\"left\"] < 1:\n        return False\n    limiter[\"left\"] -= 1\n    return True",
+   "note": "This is a token bucket whose burst equals the whole quota. After a full burst it keeps refilling at the quota rate, so up to twice the limit can go through within one period: 100 at once, then nearly 100 more over the next minute. The promised cap on any 60-second stretch needs a sliding window of past call times.",
+   "check": "limiter = make_limiter(100, 60, now=0)\ntimes = [0] * 100 + list(range(1, 60))\nsent = sum(allow(limiter, now=t) for t in times)\nassert sent <= 100",
+   "source": "fake"
+  },
+  {
+   "title": "Check a client address against a block list",
+   "body": "Tells whether a client address falls inside any blocked network. The list may mix single addresses and ranges, IPv4 and IPv6. Addresses can be passed exactly as the server reports them, including from a socket that accepts both protocols. Call load_networks(entries) once, then is_blocked(address, networks) per request; bad input raises ValueError.",
+   "code": "import ipaddress\n\ndef load_networks(entries):\n    \"\"\"Accept '203.0.113.7', '203.0.113.0/24' or '2001:db8::/32'.\"\"\"\n    return [ipaddress.ip_network(e.strip(), strict=False) for e in entries if e.strip()]\n\ndef is_blocked(address, networks):\n    # drop brackets and a zone suffix such as %eth0\n    host = address.strip().strip(\"[]\").split(\"%\", 1)[0]\n    client = ipaddress.ip_address(host)\n    return any(client in network for network in networks)",
+   "note": "A socket that accepts both protocols reports IPv4 clients in mapped form, such as ::ffff:203.0.113.9. That parses as an IPv6 address, and an IPv6 address is never inside an IPv4 network, so every blocked IPv4 client gets through on such a server. The mapped address has to be unwrapped first.",
+   "check": "networks = load_networks([\"203.0.113.0/24\", \"2001:db8::/32\"])\nassert is_blocked(\"203.0.113.9\", networks)\nassert not is_blocked(\"198.51.100.4\", networks)\nassert is_blocked(\"::ffff:203.0.113.9\", networks)",
+   "source": "fake"
+  },
+  {
+   "title": "Load CSV rows with number columns converted",
+   "body": "Reads CSV lines into dictionaries. Cells made of digits, with an optional sign and decimal point, become numbers. Everything else, such as batch names and short commit hashes, stays exactly as written. Codes with leading zeros like 00712 stay text, and empty cells become None. Call load_rows(open(path, newline='')); the first line holds the column names.",
+   "code": "import csv\nimport re\n\ndef convert(text):\n    if text is None or not text.strip():\n        return None\n    if re.match(r\"[+-]?0\\d\", text.strip()):\n        return text  # a code such as 00712, not a quantity\n    for kind in (int, float):\n        try:\n            return kind(text)\n        except ValueError:\n            pass\n    return text\n\ndef load_rows(lines):\n    return [{name: convert(cell) for name, cell in row.items()}\n            for row in csv.DictReader(lines)]",
+   "note": "int and float accept more than plain digits. int allows underscores, so batch 2024_07 becomes the number 202407. float allows exponents and words, so commit hash 31e4052 becomes infinity and a cell reading nan becomes a float. Names and hashes are changed silently in some rows and not in others.",
+   "check": "rows = load_rows([\"batch,commit,size\", \"2024_07,31e4052,12\"])\nassert rows[0][\"size\"] == 12\nassert rows[0][\"batch\"] == \"2024_07\"\nassert rows[0][\"commit\"] == \"31e4052\"",
+   "source": "fake"
+  },
+  {
+   "title": "Cache slow lookups for a few minutes",
+   "body": "Wraps a slow function so repeated calls with the same arguments reuse the last result until it is older than the given number of seconds. The cache hands out copies, so a caller can sort or edit a returned list without disturbing what others get. Use it as fetch = cached(fetch, 300). Arguments must be hashable.",
+   "code": "import copy\nimport functools\nimport time\n\ndef cached(func, seconds, clock=time.monotonic):\n    store = {}\n\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        key = (args, tuple(sorted(kwargs.items())))\n        now = clock()\n        if key in store and now - store[key][0] < seconds:\n            return copy.deepcopy(store[key][1])\n        value = func(*args, **kwargs)\n        store[key] = (now, value)\n        return value\n\n    return wrapper",
+   "note": "Copies are only made on a cache hit. The first caller, whose call fills the cache, receives the very object that was stored. If that caller edits it, every later caller within the time limit gets a copy of the edited version.",
+   "check": "lookup = cached(lambda name: [name, \"b\", \"c\"], 300)\nfirst = lookup(\"a\")\nassert first == [\"a\", \"b\", \"c\"]\nfirst.clear()\nassert lookup(\"a\") == [\"a\", \"b\", \"c\"]",
+   "source": "fake"
+  },
+  {
+   "title": "Word error rate between transcript and reference",
+   "body": "Scores a speech transcript against the correct text. Word error rate is the smallest number of substituted, missing and extra words needed to turn one into the other, divided by the number of words in the reference. Case and punctuation are ignored. Call word_error_rate(reference, transcript); 0 means a perfect match.",
+   "code": "import difflib\nimport re\n\ndef words(text):\n    return re.findall(r\"[\\w']+\", text.lower())\n\ndef word_error_rate(reference, transcript):\n    ref, heard = words(reference), words(transcript)\n    if not ref:\n        raise ValueError(\"the reference has no words\")\n    # autojunk would skip common words in long texts\n    matcher = difflib.SequenceMatcher(None, ref, heard, autojunk=False)\n    errors = 0\n    for tag, i1, i2, j1, j2 in matcher.get_opcodes():\n        if tag != \"equal\":\n            errors += max(i2 - i1, j2 - j1)\n    return errors / len(ref)",
+   "note": "SequenceMatcher does not find the smallest set of edits. It locks onto the longest common run first, even when that run is out of position, and counts everything around it as errors. On text with repeated phrases the rate comes out far too high: 0.58 instead of 0.25 in the check. It needs a proper edit distance.",
+   "check": "assert word_error_rate(\"The cat sat down.\", \"the cat sat town\") == 0.25\nreference = \"press key one press key two press key three press key four\"\ntranscript = \"press key five press key one press key six press key four\"\nassert abs(word_error_rate(reference, transcript) - 3 / 12) < 1e-9",
+   "source": "fake"
+  },
+  {
+   "title": "Load test at a steady request rate",
+   "body": "Sends requests on a fixed schedule, for example 20 per second, and returns one latency in seconds per request: the delay felt by a user arriving on that schedule. Calls run one at a time, and after a slow one the backlog goes out without pause. clock and sleep can be replaced for testing.",
+   "code": "import time\n\ndef steady_load(call, rate, count, clock=time.perf_counter, sleep=time.sleep):\n    latencies = []\n    first = clock()\n    for number in range(count):\n        due = first + number / rate\n        wait = due - clock()\n        if wait > 0:\n            sleep(wait)\n        begun = clock()\n        call()\n        latencies.append(clock() - begun)\n    return latencies",
+   "note": "Latency is measured from when the request was finally sent, not from when it was due. After a two-second stall, all requests held up behind it are recorded as fast, although users arriving on schedule would have waited. High percentiles look far better than they are. It should append clock() - due.",
+   "check": "now = [0.0]\ncosts = iter([2.0] + [0.01] * 19)\ndef call():\n    now[0] += next(costs)\ndef sleep(seconds):\n    now[0] += seconds\nresult = steady_load(call, 10, 20, clock=lambda: now[0], sleep=sleep)\nassert len(result) == 20\nassert abs(result[0] - 2.0) < 1e-6\nassert result[1] > 1.5",
+   "source": "fake"
+  },
+  {
+   "title": "Mask secrets in log output",
+   "body": "Keeps passwords, tokens and API keys written as name=value out of log output. Call install() once after logging is configured; it covers messages from every module's logger, including values passed as separate arguments, and the rest of each line is unchanged. Add names to the pattern for other kinds of secret.",
+   "code": "import logging\nimport re\n\nSECRET = re.compile(r\"\\b(password|token|api_key)=[^\\s&,;]+\", re.IGNORECASE)\n\ndef mask(record):\n    # format first, so values passed as arguments are covered\n    record.msg = SECRET.sub(r\"\\1=***\", record.getMessage())\n    record.args = None\n    return True\n\ndef install():\n    logging.getLogger().addFilter(mask)",
+   "note": "A filter on the root logger only sees records logged directly on the root logger. Records from named loggers, which is how nearly every module logs, go straight to the root handlers and skip it, so their secrets are written in full. The filter has to be added to the handlers instead.",
+   "check": "import io, logging\nout = io.StringIO()\nlogging.getLogger().addHandler(logging.StreamHandler(out))\ninstall()\nlogging.getLogger(\"app.db\").warning(\"retry with token=%s\", \"abc123\")\nassert \"retry with\" in out.getvalue()\nassert \"abc123\" not in out.getvalue()",
+   "source": "fake"
+  },
+  {
+   "title": "Check whether a maintenance window is open",
+   "body": "Tells whether a moment falls inside a weekly maintenance window, for example to hold back alerts. Give the weekdays on which the window opens (Monday is 0) with its start and end times. Windows that run past midnight work, such as Friday 22:00 to 04:00. The end time itself is outside the window.",
+   "code": "from datetime import datetime, time\n\ndef in_window(days, start, end, now=None):\n    \"\"\"Example: in_window({4}, time(22), time(4)) for Friday night.\"\"\"\n    now = now or datetime.now()\n    clock = now.time()\n    if start <= end:\n        open_now = start <= clock < end\n    else:  # the window runs past midnight\n        open_now = clock >= start or clock < end\n    return open_now and now.weekday() in days",
+   "note": "The part after midnight belongs to the day before, but the weekday test uses the current day. A Friday 22:00 to 04:00 window closes at midnight, so alerts fire during Saturday's early hours, and it is wrongly open on Friday from 00:00 to 04:00, when real alerts are held back.",
+   "check": "from datetime import datetime, time\nwindow = ({4}, time(22), time(4))\nassert in_window(*window, now=datetime(2024, 3, 8, 23, 0))\nassert in_window(*window, now=datetime(2024, 3, 9, 2, 0))\nassert not in_window(*window, now=datetime(2024, 3, 8, 2, 0))",
+   "source": "fake"
+  },
+  {
+   "title": "Parse durations like 1h30m from config files",
+   "body": "Turns duration strings from a config file into seconds. Units are d, h, m, s and ms, they can be combined as in 1h30m, and decimals and spaces are allowed. Anything that does not fit the format raises ValueError instead of being guessed at. Call seconds('1h30m'); the result is a float.",
+   "code": "import re\n\nUNITS = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1, \"ms\": 0.001}\nPART = rf\"(\\d+(?:\\.\\d+)?)({'|'.join(UNITS)})\"\n\ndef seconds(text):\n    compact = text.replace(\" \", \"\").lower()\n    if not re.fullmatch(rf\"(?:{PART})+\", compact):\n        raise ValueError(f\"not a duration: {text!r}\")\n    return float(sum(float(n) * UNITS[unit] for n, unit in re.findall(PART, compact)))",
+   "note": "In the pattern m comes before ms. The full match backtracks and accepts 250ms as valid, but findall takes the first alternative that fits, reads 250m and skips the s. Every millisecond value is returned as minutes, so a 250ms timeout becomes 15000 seconds with no error.",
+   "check": "assert seconds(\"1h30m\") == 5400\nassert seconds(\"45s\") == 45\nassert abs(seconds(\"250ms\") - 0.25) < 1e-9",
+   "source": "fake"
+  },
+  {
+   "title": "Find everything a module depends on, directly or not",
+   "body": "Takes a dictionary of module name to the modules it imports and returns, for each one, the full set it relies on, directly or through others, apart from itself. Import loops are handled, so it works on real code bases. Each module is worked out once, which keeps large graphs fast. Call all_deps(imports).",
+   "code": "def all_deps(imports):\n    known = {}\n\n    def visit(name):\n        if name in known:\n            return known[name]\n        found = known[name] = set()  # stored early so that loops end\n        for child in imports.get(name, ()):\n            found.add(child)\n            found |= visit(child)\n        return found\n\n    for name in imports:\n        visit(name)\n    return {name: known[name] - {name} for name in imports}",
+   "note": "Inside a loop, a module reads the half-finished set of one that is still being worked out, and that partial answer is then kept for good. Modules in an import loop silently miss whatever the first module had not reached yet. Using the result to pick which tests to rerun would skip some that are needed.",
+   "check": "result = all_deps({\"app\": [\"models\", \"settings\"], \"models\": [\"app\"]})\nassert {\"models\", \"settings\"} <= result[\"app\"]\nassert \"app\" in result[\"models\"]\nassert \"settings\" in result[\"models\"]",
+   "source": "fake"
+  },
+  {
+   "title": "Compare two build folders file by file",
+   "body": "Lists files that differ between two output folders, for example two builds of the same release. Returns three sorted lists of relative paths: only in the first, only in the second, and present in both with different content. File dates play no part in the result. Call compare(first, second).",
+   "code": "import filecmp\nfrom pathlib import Path\n\ndef files_in(folder):\n    return {p.relative_to(folder).as_posix()\n            for p in Path(folder).rglob(\"*\") if p.is_file()}\n\ndef compare(first, second):\n    left, right = files_in(first), files_in(second)\n    changed = [name for name in left & right\n               if not filecmp.cmp(Path(first, name), Path(second, name))]\n    return sorted(left - right), sorted(right - left), sorted(changed)",
+   "note": "filecmp.cmp is shallow by default: if size and modification time are equal it reports the files as the same without reading them. Build tools and archives often stamp every file with one fixed date, so a changed file of equal size is missed. It needs shallow=False.",
+   "check": "import os, tempfile\nwith tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:\n    for folder, text in ((a, \"port=8080\"), (b, \"port=9090\")):\n        path = os.path.join(folder, \"app.conf\")\n        with open(path, \"w\") as f:\n            f.write(text)\n        os.utime(path, (1700000000, 1700000000))\n    result = compare(a, b)\nassert list(result[2]) == [\"app.conf\"]",
+   "source": "fake"
+  },
+  {
+   "title": "Cyclomatic complexity for each function in a file",
+   "body": "Parses Python source and returns (score, name, line) for each function, highest score first. The score starts at one and goes up by one for every if, loop, except clause, conditional expression, comprehension condition and each and/or operator. Call complexity(source_text); the code is parsed, not run.",
+   "code": "import ast\n\nBRANCHES = (ast.If, ast.IfExp, ast.For, ast.AsyncFor, ast.While,\n            ast.ExceptHandler, ast.BoolOp)\n\ndef complexity(source):\n    scores = []\n    for func in ast.walk(ast.parse(source)):\n        if not isinstance(func, (ast.FunctionDef, ast.AsyncFunctionDef)):\n            continue\n        score = 1\n        for node in ast.walk(func):\n            if isinstance(node, BRANCHES):\n                score += 1\n            elif isinstance(node, ast.comprehension):\n                score += len(node.ifs)\n        scores.append((score, func.name, func.lineno))\n    return sorted(scores, reverse=True)",
+   "note": "Python's parser folds a chain such as a and b and c and d into a single BoolOp node with four values. The code adds one for the node instead of one per operator, so functions with long conditions, the ones the tool should bring to the top, are scored too low. It should add the number of values minus one.",
+   "check": "source = (\"def f(a, b, c, d):\\n\"\n          \"    if a and b and c and d:\\n\"\n          \"        return 1\\n\"\n          \"    return 0\\n\")\nresult = complexity(source)\nassert result[0][1] == \"f\"\nassert result[0][0] == 5",
+   "source": "fake"
+  },
+  {
+   "title": "Filter paths with include and exclude patterns",
+   "body": "Picks paths from a list by shell-style patterns, for example to choose files for a lint run. One star stays inside a folder and a double star crosses any number of folders, so 'src/**/*.js' reaches nested files. Excludes win over includes. Paths use forward slashes. Call select(paths, include, exclude).",
+   "code": "from pathlib import PurePosixPath\n\ndef matches(path, patterns):\n    return any(PurePosixPath(path).match(pattern) for pattern in patterns)\n\ndef select(paths, include, exclude=()):\n    chosen = []\n    for path in paths:\n        if matches(path, include) and not matches(path, exclude):\n            chosen.append(path)\n    return chosen",
+   "note": "The match method of pathlib does not support a recursive double star; it treats it like a single star. 'src/**/*.js' finds files exactly one folder down and silently skips anything deeper, so a lint run misses them, and an exclude such as 'vendor/**' does not cover its subfolders.",
+   "check": "paths = [\"src/ui/menu.js\", \"src/ui/forms/date/picker.js\", \"src/ui/menu.css\"]\nassert \"src/ui/menu.js\" in select(paths, [\"src/**/*.js\"])\nassert \"src/ui/menu.css\" not in select(paths, [\"src/**/*.js\"])\nassert \"src/ui/forms/date/picker.js\" in select(paths, [\"src/**/*.js\"])",
+   "source": "fake"
+  },
+  {
+   "title": "Wrap commit message bodies at 72 columns",
+   "body": "Rewraps the body of a commit message to 72 columns and leaves the subject line alone. Paragraphs are refilled; any block containing a list or indented code keeps its lines. Long words such as file paths are never broken, even past the limit. Pass the full message as text; it returns the new one.",
+   "code": "import re\nimport textwrap\n\ndef wrap_message(message, width=72):\n    subject, _, body = message.strip().partition(\"\\n\")\n    blocks = [subject]\n    for block in re.split(r\"\\n\\s*\\n\", body.strip(\"\\n\")):\n        if not block.strip():\n            continue\n        if re.search(r\"^(\\s*([-*]|\\d+\\.)\\s| {4}|\\t)\", block, re.MULTILINE):\n            blocks.append(block)  # list or code, keep as it is\n        else:\n            text = \" \".join(block.split())\n            blocks.append(textwrap.fill(text, width, break_long_words=False))\n    return \"\\n\\n\".join(blocks) + \"\\n\"",
+   "note": "break_long_words=False does not stop textwrap from breaking at hyphens, which is a separate option that is on by default. A path, link or branch name with hyphens in it is split over two lines whenever it reaches the margin, so it can no longer be copied or clicked. It also needs break_on_hyphens=False.",
+   "check": "path = \"tools/ci/nightly-linux-release-candidate-with-debug-symbols-and-coverage-report.yml\"\nmessage = f\"Add job\\n\\nThe new job is described in {path} and runs once a day.\\n\"\nresult = wrap_message(message)\nassert result.startswith(\"Add job\\n\\n\")\nassert path in result",
+   "source": "fake"
+  },
+  {
+   "title": "Read JSON Lines and report damaged rows",
+   "body": "Reads text holding one JSON record per line, such as scraped pages or chat logs saved as UTF-8, and returns the records plus the numbers of lines that could not be parsed. Blank lines are skipped, and a half-written last line after a crash does not stop the load. Call read_records(text).",
+   "code": "import json\n\ndef read_records(text):\n    records, damaged = [], []\n    text = text.removeprefix(\"\\ufeff\")  # some editors add a byte order mark\n    for number, line in enumerate(text.splitlines(), start=1):\n        if not line.strip():\n            continue\n        try:\n            records.append(json.loads(line))\n        except json.JSONDecodeError:\n            damaged.append(number)\n    return records, damaged",
+   "note": "str.splitlines breaks at more than newlines: also at the Unicode line and paragraph separators and the next-line character, all of which are allowed unescaped inside JSON strings and turn up in scraped text. Such a valid record is cut in pieces, reported as damaged and lost, and later line numbers are off. It should split on the newline character only.",
+   "check": "import json\npages = [{\"text\": \"first part\\u2028second part\"}, {\"text\": \"plain\"}]\ntext = \"\\n\".join(json.dumps(p, ensure_ascii=False) for p in pages)\nrecords, damaged = read_records(text)\nassert records == pages\nassert list(damaged) == []",
+   "source": "fake"
+  }
+ ],
+ [
+  {
+   "title": "Cron overlap lock without a separate lock file",
+   "body": "A rate export of mine runs every ten minutes and sometimes takes longer than that, so two copies could run at once. One addition to the crontab line prevents it:\n\n*/10 * * * * flock -n /srv/export/rates.csv /opt/jobs/export.sh\n\nflock can lock any file that exists, so I use the export itself and have no extra lock file to explain. The lock is advisory, which means programs that only read the file are not affected. With -n a second copy gives up at once instead of queueing, and the lock goes away when the process ends, including after a crash.\n\nThe script writes to a temporary file in the same folder, renames it to rates.csv so that readers never see half a file, and then copies it to four branch servers, which is the slow part.",
+   "code": "",
+   "note": "Wrong. The lock belongs to the file that was opened, not to its path. The rename puts a new, unlocked file at rates.csv while the script is still in its slow copying phase, so the next cron run locks the new file and starts, and the two copies overlap. The lock must be on a separate file that is never replaced.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Paging through a long activity list without OFFSET",
+   "body": "OFFSET gets slower with every page because the database still reads the rows it skips. For an activity list of a few million rows in Postgres I switched to paging by the last row seen:\n\nSELECT id, title, created_at FROM events\nWHERE (created_at, id) < ($1, $2)\nORDER BY created_at DESC, id DESC\nLIMIT 50\n\nThe id settles the order among events with equal timestamps, so no row is repeated or lost at a page boundary. An index on (created_at, id) serves this, since Postgres can read it backwards. The first page leaves out the WHERE line.\n\nOur API is written in Node. It takes created_at and id from the last row object, runs JSON.stringify and base64 over the pair, and returns that as one opaque cursor, which the client sends back unchanged.",
+   "code": "",
+   "note": "The query is right but the cursor is wrong, so the claim that no row is lost is false. Postgres timestamps have microseconds, while the Node driver returns a JavaScript date, which holds only milliseconds. A last row at .123456 becomes a cursor of .123000, and events between those two moments are skipped on the next page. The timestamp must travel at full precision, for example selected as text, or be stored in milliseconds.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "One table fetch for eight web workers",
+   "body": "Our web service runs eight worker processes under Gunicorn, and each one needs the same rate table, which takes four seconds to fetch from an internal service. Eight fetches at once set off the rate limit on the other side.\n\nI set preload_app = True and load the table at the top of the application module. Gunicorn then imports the application once in the parent and forks the workers from it, so there is one fetch and the workers start with the table in memory.\n\nThe rates change during the day, so the same module starts a daemon thread that fetches the table every hour and assigns the new dictionary to the module variable. Requests see either the old table or the new one, never a mixture. Open database connections after the fork, not in the module, because processes must not share a socket.",
+   "code": "",
+   "note": "Wrong in the refresh step. Threads do not survive a fork: the refresh thread exists only in the parent, which serves no requests. Its new dictionary is never seen by the workers, so all eight keep the rates from startup until they are restarted. The refresh thread has to be started in each worker after the fork (for example in the post_fork hook), or the table kept in a shared store.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Checking that a timeout change helped flaky tests",
+   "body": "We suspected that many flaky tests failed because a wait of five seconds was too short on busy CI machines. This is how I checked it.\n\n1. Count failures per test over two weeks on the main branch. We had 900 tests.\n2. Take the 30 tests with the most failures and raise their wait to 15 seconds.\n3. Count again over the next two weeks, with about the same number of runs.\n4. Use the other 870 tests as the comparison, since they show whether CI was simply quieter.\n\nThe 30 changed tests went from 96 failures to 58, while the rest went from 71 to 74. So the longer wait removed about four failures in ten, and I moved it into the shared helper. Two weeks is the least I would use, as failures bunch on busy days.",
+   "code": "",
+   "note": "Wrong conclusion. The 30 tests were picked because they failed most in the first period, so part of their count was bad luck and would have fallen with no change at all (regression to the mean). The other 870 were left over for failing little, so they are not a fair comparison. The drop cannot be credited to the longer wait. Change a random half of the 30 and compare the halves, or count a fresh baseline after picking them.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Finding the commit that broke a calculation",
+   "body": "When a bug has been there for a while and nobody knows since when, I let git find the commit.\n\n1. Write a small test that fails on the current code and commit it, so that no loose file gets in the way when git switches versions.\n2. git bisect start, git bisect bad HEAD, git bisect good v2.3, where v2.3 is a release known to be right.\n3. git bisect run python -m pytest -q tests/test_rounding.py\n4. git bisect reset when it is done.\n\nGit checks out a commit halfway, runs the command and halves the range again. Exit code 0 means good, 125 means skip, and other codes up to 127 mean bad. Six hundred commits take about ten runs. At the end it prints the first bad commit.",
+   "code": "",
+   "note": "Wrong at step 1. The test is committed on top of the history, so none of the older commits that git checks out contain it. pytest then exits with code 4 because the file is missing, which bisect counts as bad. Every step is marked bad and git names the first commit after v2.3, whatever really broke the calculation. The test must be kept outside the repository or left untracked, so that it is there at every step.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Reusing the dependency install between CI image builds",
+   "body": "Our CI machines start empty, so every image build installed all Node packages again, which took four minutes. The Dockerfile has two stages. The first copies package.json and the lockfile, runs npm ci, copies the source and builds. The second starts from a small web server image and copies in only the built files.\n\nLayers can be kept in the registry between builds. Add two options to docker buildx build, where REF is a tag used for nothing else:\n\n--cache-from type=registry,ref=REF\n--cache-to type=registry,ref=REF\n\nEach build then pulls the layers it can reuse and pushes the new ones. As npm ci comes before the source is copied, it runs again only when one of those two files changes. Let only the main branch write the cache, so that feature branches do not overwrite each other.",
+   "code": "",
+   "note": "Wrong for this Dockerfile. The registry cache defaults to mode=min, which stores only the layers of the final image. The npm ci layer is in the first stage, which is not part of the final image, so it is never pushed and the install still runs on every build. It needs mode=max in the --cache-to option.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Parallel build steps with readable output",
+   "body": "Three of our build steps do not depend on each other, so I run them side by side in Bash. Each line gets a prefix, because otherwise the output mixes and an error cannot be traced to its step:\n\nbuild_api 2>&1 | sed 's/^/api: /' & p1=$!\nbuild_web 2>&1 | sed 's/^/web: /' & p2=$!\nbuild_docs 2>&1 | sed 's/^/docs: /' & p3=$!\nfail=0\nfor p in $p1 $p2 $p3; do wait $p || fail=1; done\nexit $fail\n\nWait for each process ID separately. A bare wait returns 0 whatever happened, and a wait with several IDs reports only the last one. set -e does not cover background jobs either. With the loop, all three steps finish, and the script fails if any of them did.",
+   "code": "",
+   "note": "Wrong. After a pipeline is put in the background, $! is the ID of its last command, here sed. sed succeeds even when the build step before it fails, so every wait returns 0 and a broken build passes. Run each pipeline in a subshell with set -o pipefail, or write the output to files instead of piping it.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Testing whether a better prompt score is luck",
+   "body": "Before reporting that a new prompt is better I do a short check. Both prompts run on the same questions, so the scores are paired and the usual margin for two separate samples does not apply. Only the questions where they disagree carry information.\n\nWe had 200 questions. I tried a dozen wordings on them, and the best scored 86 percent against 80 for the current prompt. It fixed 17 questions and broke 5. If the two were equally good, each of those 22 would be a coin toss, and a split of 17 to 5 or worse in either direction happens about 2 percent of the time. So I reported a real gain of about 6 points.\n\nRead the broken questions as well, since a gain can hide a new kind of mistake.",
+   "code": "",
+   "note": "Wrong conclusion. The 2 percent holds for one prompt chosen in advance, but this one was the best of twelve on the same 200 questions. With twelve tries that are no better than the current prompt, the chance that at least one shows such a split in its favour is up to about 10 percent, and the 6 points are inflated by the selection. The winner has to be tested on questions that were not used to choose it.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Measuring a ticket classifier on live traffic",
+   "body": "Test set scores go stale, so twice a year I measure our ticket classifier on what it is handling now.\n\n1. Take last month's tickets with the category the model gave them.\n2. Draw 50 at random from each of the 14 categories. A plain random draw would leave the rare ones with two or three tickets.\n3. Have someone label the 700 tickets without seeing the model's answer.\n4. Divide the number of matches by 700.\n\nWe had 602 matches, so the model is right on 86 percent of live tickets, give or take 2.6 points. The same labels show which categories are weak, and ours were two small ones with similar names. Mix the tickets before labelling, because a person who sees 50 of one kind in a row starts to expect it.",
+   "code": "",
+   "note": "Wrong at step 4. Drawing 50 from each category gives a rare category the same weight as the busiest one, so the plain share of matches is not the accuracy on live tickets. Here the two weak categories are small but make up a seventh of the sample, so the live figure is probably higher than 86, and the margin is wrong too. Each category's accuracy must be weighted by its share of the traffic.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Keyword or embedding search for a manual",
+   "body": "Before adding an embedding index to our manual search I wanted to know whether it beats the keyword search we have.\n\n1. Pick 120 passages at random from the manuals.\n2. For each one, write a question that the passage answers. That gives the right answer for free, and no labelling is needed afterwards.\n3. Run every question through both searches and fetch the top five passages, cut the same way for both.\n4. Count a hit when the original passage is among the five.\n\nKeyword search found 103 and the embedding search 84, so we kept what we had and saved ourselves a second index. Random passages matter, because choosing them by hand favours the chapters you know. Writing the questions took an afternoon, and the set can be used again.",
+   "code": "",
+   "note": "Wrong comparison. A question written while looking at a passage reuses its words, and shared words are exactly what keyword search matches on. Real users do not know the wording of the manual, and that is the case where embeddings help. The test is tilted towards keyword search, so it does not support the decision. Use real queries from the search log and mark the passages that answer them.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Hours worked on nights when the clocks change",
+   "body": "Our shift report was an hour off twice a year. The times were stored as local times without a zone, so a shift from 22:00 to 06:00 always came out as eight hours, including the two nights when the clocks change.\n\nThe fix in Python was to attach the zone before subtracting:\n\ntz = ZoneInfo(\"Europe/Berlin\")\nstart = datetime(2026, 3, 28, 22, 0, tzinfo=tz)\nend = datetime(2026, 3, 29, 6, 0, tzinfo=tz)\nworked = end - start\n\nWith the zone attached, each time carries its own offset from UTC, so the spring night comes out an hour shorter and the autumn night an hour longer. Use a named zone and not a fixed offset such as +01:00, because a fixed offset knows nothing about clock changes. An hour that occurs twice in autumn needs fold=1 for the second pass.",
+   "code": "",
+   "note": "Wrong. When two datetimes share the same tzinfo object, Python subtracts the wall-clock times and ignores the offsets. The example still gives eight hours, although seven passed, so the report stays wrong on both nights. Both times must be converted to UTC before subtracting.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Getting a nested security fix to users quickly",
+   "body": "A Node command-line tool of ours depended on a package that pulled in an old parser with a security hole. The parser had a fixed release, but the package in the middle had not moved to it yet. package.json has a field for this:\n\n\"overrides\": { \"parser-name\": \"2.4.1\" }\n\n1. Add the override and run npm install.\n2. Run npm ls parser-name and check that only 2.4.1 is listed.\n3. Run the tests, since the middle package has never been tried with this version.\n4. Publish a patch release, so that everyone who installs or updates the tool gets the fixed parser.\n\nWrite down why the override exists, and remove it once the middle package has caught up, otherwise it silently holds back later versions. An audit of a fresh checkout should now come back clean.",
+   "code": "",
+   "note": "Wrong at step 4. npm applies overrides only from the root project. When someone else installs the published tool, its overrides field is ignored and they still get the old parser. The checks in steps 2 and 3 pass only because the tool is the root project in its own checkout. To reach users, publish an npm-shrinkwrap.json, bundle the dependency, or get the middle package updated.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Choosing an idempotency key for order payments",
+   "body": "When a payment call times out you cannot tell whether it went through. An idempotency key lets the provider recognise a repeat and return the first result instead of charging again, but only if every retry sends the same key.\n\nA random key made inside the request handler is lost when the process crashes. A hash of customer and amount merges two real purchases. I use the order id, which is saved before the first call and never changes. Any worker can retry after a restart, and there is no key table to look after.\n\nIt also covers the customer's side. Someone who reloads the page, presses pay twice, or enters another card after the first was declined is still working on the same order, so the key stays the same and the order cannot be charged twice.",
+   "code": "",
+   "note": "Wrong for the declined card. Providers commonly store the first result for a key even when it is a decline, and reject a reused key that comes with different details. The second card therefore gets the old decline or an error, and the order can never be paid. The key should belong to one payment attempt: save an attempt record before the call, reuse its id for technical retries, and create a new one when the customer tries again.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Same float total on any number of workers",
+   "body": "Our nightly total differed in the last digits depending on which machine ran it, and the comparison with the archived figure kept failing. Ordinary float addition rounds at every step, so the result depends on the order and the grouping of the additions. The machines had different worker counts, which changed both.\n\nThe fix was math.fsum from the standard library. It tracks the rounding errors and returns the correctly rounded sum of its input, whatever the order. Each worker now calls fsum on its share of the rows, and the parent calls fsum on the partial sums. The total no longer depends on how the rows were split, and sorting is not needed.\n\nIt is slower than a plain sum: for 20 million values it added about two seconds in all.",
+   "code": "",
+   "note": "Wrong. fsum is exact only inside one call, and what it returns is rounded to a 64-bit float. Each partial sum is therefore rounded, and which rounding happens depends on which rows the worker had. A different split can still change the last digits. Use one fsum over all values, fixed blocks of rows that do not depend on the worker count, or exact partial sums such as integers in the smallest unit.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Masking API tokens in Python logs",
+   "body": "A bearer token turned up in our logs because a client library printed its request headers, one per line, at debug level. I mask them in one place with a logging.Filter. Its filter method does this and returns True:\n\ntext = record.getMessage()\nrecord.msg = re.sub(r\"(?i)(authorization:\\s*)\\S+\", r\"\\1***\", text)\nrecord.args = None\n\nThe header name stays readable, which helps when checking whether a request was signed at all. Clearing args matters, because otherwise the placeholders are filled in a second time.\n\nAttach the filter to each handler, not to the root logger. Records from module loggers go straight to the root's handlers and skip the filters on the root logger itself, so a filter there would miss the libraries. Exception text is formatted separately, so a token inside a traceback needs a custom formatter as well.",
+   "code": "",
+   "note": "Wrong pattern, and it leaves the leak in place. \\S+ stops at the first space, so in a header of the form Authorization: Bearer abc123 it replaces only the word Bearer, and the log shows Authorization: *** abc123 with the token in full. The pattern has to cover the rest of the line, for example .+ in place of \\S+. The advice about handlers is correct.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Expiring old hashed assets after a deploy",
+   "body": "Our bundler puts a content hash in each file name, so assets can be cached for a year. The drawback is that old files pile up. Deleting them at deploy time breaks tabs that were opened earlier and still ask for the old names, so they need a grace period.\n\n1. Upload the assets, skipping any name that is already in the bucket. The same name means the same content.\n2. Upload index.html last, with no-cache, so that nobody is sent to files that are not there yet.\n3. Set a lifecycle rule on the assets folder that deletes files 30 days after upload.\n\nThirty days is far longer than anyone here keeps a tab open, and the rule needs no script or manifest. Keep index.html outside the folder, so that the rule never touches it.",
+   "code": "",
+   "note": "Wrong combination of steps 1 and 3. A file that has not changed keeps its name and is never uploaded again, so its age counts from the first upload. After 30 days the rule deletes it although the current build still uses it, and the live site breaks. With no deploy for a month, every asset goes. Age must count from when a file dropped out of the current build, or every deploy must upload all files again.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Time limit for a command-line converter",
+   "body": "We turn uploaded PDFs into text with a command-line converter. Now and then a damaged file sent it into an endless loop. The call now has a time limit:\n\ncmd = f\"pdftotext {shlex.quote(path)} - | tr -s ' '\"\nsubprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=10)\n\nA thread cannot be stopped from outside, but a process can. After ten seconds run kills it, waits for it to end and raises TimeoutExpired, which we turn into a 422 response. Nothing keeps running in the background, so damaged files can no longer tie up the server.\n\nshlex.quote is needed because the file name comes from the user, and the tr part squeezes repeated spaces. Log the file name on each timeout, since the same few files tend to come back, and set the limit from the slowest good file you have seen.",
+   "code": "",
+   "note": "Wrong. With shell=True the process that run kills is the shell. The converter is a child of that shell, is not killed, and goes on looping in the background using a processor core. The exception arrives on time, so the problem looks solved while stuck converters pile up. Call the converter directly with a list of arguments and squeeze the spaces in Python, or start a new session and kill the whole process group.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Reading p99 latency from a load test",
+   "body": "A short script is enough for a useful p99, if it avoids two common mistakes.\n\nFirst, send on a fixed schedule. Workers that wait for an answer before sending again go quiet during a server pause, so the pause is hardly measured. We sent 200 requests a second for ten minutes and timed each from its planned send time.\n\nSecond, pool the raw times. An average of per-worker p99 values means nothing.\n\nGive each request a timeout. Ours was five seconds. Requests that reach it have no response time, so count them as errors and report them on their own line. Our run had 1.2 percent of these and a p99 of 640 ms. That is within our limit of 800 ms, so 99 in 100 users wait less than that, and the release went out.",
+   "code": "",
+   "note": "Wrong conclusion. The 1.2 percent that timed out were the slowest requests of all and were left out before the percentile was taken. Counting every request, more than one in a hundred waited at least five seconds, so the real p99 is five seconds or more and the 800 ms limit was missed. Timeouts must stay in the pool with at least the timeout as their value.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Adding an index to a busy Postgres table",
+   "body": "A plain CREATE INDEX blocks writes until it is done, which on our 90 million rows took six minutes. The concurrent form lets them continue:\n\nCREATE INDEX CONCURRENTLY IF NOT EXISTS orders_region_idx ON orders (region);\n\nIt cannot run inside a transaction block, so switch that off for this one migration. It takes two or three times as long as the plain form, and it waits for older transactions to finish, so look for long-running ones first.\n\nA concurrent build can fail halfway, for example on a deadlock or when the deploy job hits its time limit. That is what IF NOT EXISTS is for: the migration can simply be run again, by hand or by the deploy tool, until it reports success. Raise maintenance_work_mem for the session to shorten the build.",
+   "code": "",
+   "note": "Wrong about rerunning. A failed concurrent build leaves an invalid index behind under the same name. On the next run IF NOT EXISTS sees the name, skips the build and reports success, but queries never use an invalid index, and it can still slow down writes. The leftover has to be dropped with DROP INDEX CONCURRENTLY before trying again, or rebuilt with REINDEX INDEX CONCURRENTLY, and indisvalid in pg_index checked at the end.",
+   "check": "",
+   "source": "fake"
+  },
+  {
+   "title": "Cutting stored embeddings to a quarter of the size",
+   "body": "Our vector index no longer fitted in memory, at 6 million vectors of 1,024 numbers each. The model we use is trained so that the first part of each vector carries most of the meaning, so it can be shortened.\n\n1. Keep the first 256 numbers of each vector and drop the rest.\n2. Scale the shortened vector back to length 1.\n3. Do the same to the query vectors.\n4. Rank by dot product as before.\n\nThat is 1 KB per vector, so about 6 GB instead of 24. On 300 real queries the top ten shared nine entries on average with the old index. The scores are still cosine similarities between unit vectors, so our cut-off of 0.62, below which the search says nothing was found, carried over as it was. Check that your model supports shortening, since with others quality drops.",
+   "code": "",
+   "note": "The shortening steps are right, but the claim about the cut-off is wrong. The cosine over the first 256 numbers is a different value from the cosine over all 1,024, and the scores of good and bad matches shift. The same 0.62 therefore lets through or rejects different results than before. The top ten comparison cannot show this, because it looks only at rank. The cut-off has to be set again on queries with known answers, including some that have none.",
+   "check": "",
+   "source": "fake"
+  }
+ ],
+ [
+  {
+   "title": "Stable train and test split by record id",
+   "body": "Splits record ids into two groups by hashing each id, so a record keeps its side when rows are added, removed or reordered. rest, held = carve(ids, 0.2) puts about a fifth in held. To get a validation set as well, carve the rest again with the share you want.",
+   "code": "import hashlib\n\ndef position(record_id):\n    \"\"\"Map an id to a fixed point between 0 and 1.\"\"\"\n    digest = hashlib.sha256(str(record_id).encode(\"utf-8\")).digest()\n    return int.from_bytes(digest[:8], \"big\") / 2**64\n\ndef carve(ids, share):\n    rest, held = [], []\n    for record_id in ids:\n        side = held if position(record_id) < share else rest\n        side.append(record_id)\n    return rest, held",
+   "note": "The position of an id never changes, so everything left after the first call already sits above the first share. Carving the rest again with 0.2 returns an empty validation set, and with 0.25 it returns about 6 percent of the rest instead of 25. The second call needs a different salt or a rescaled position.",
+   "check": "ids = range(10000)\nrest, test = carve(ids, 0.2)\nassert 0.17 < len(test) / 10000 < 0.23\ntrain, validation = carve(rest, 0.2)\nassert 0.15 < len(validation) / len(rest) < 0.25",
+   "source": "fake"
+  },
+  {
+   "title": "Latency percentiles from a list of timings",
+   "body": "Summarises request timings as percentiles, by default p50, p95 and p99. A percentile that falls between two measurements is interpolated between them, so short runs of a few dozen requests work too. Call percentiles(timings); the result is a dictionary in the same unit as the input.",
+   "code": "import statistics\n\ndef percentiles(timings, points=(50, 95, 99)):\n    \"\"\"Return for example {'p50': 18.2, 'p95': 41.0, 'p99': 77.5}.\"\"\"\n    values = [float(t) for t in timings]\n    if len(values) < 2:\n        raise ValueError(\"need at least two timings\")\n    cuts = statistics.quantiles(values, n=100)\n    return {f\"p{point}\": round(cuts[point - 1], 3) for point in points}",
+   "note": "statistics.quantiles uses the exclusive method by default, which extrapolates past the data when the sample is small. With fewer than 99 timings p99 lands above the slowest request ever measured, and with fewer than 19 so does p95. In the check the slowest request took 240 and p99 comes out near 431. It needs method='inclusive'.",
+   "check": "timings = [12, 14, 15, 15, 16, 18, 19, 21, 25, 240]\nresult = percentiles(timings)\nassert result[\"p50\"] <= result[\"p95\"] <= result[\"p99\"]\nassert result[\"p99\"] <= max(timings)",
+   "source": "fake"
+  },
+  {
+   "title": "Score a ranked result list with NDCG",
+   "body": "Scores a list of search or retrieval results from 0 to 1, giving early places more weight. Pass the returned ids in order and a dictionary of judged documents with their relevance; unjudged ids count as zero. A score of 1 means no other choice of documents could have done better. Call ndcg(results, judged, k=10).",
+   "code": "import math\n\ndef dcg(gains):\n    return sum(gain / math.log2(place + 2) for place, gain in enumerate(gains))\n\ndef ndcg(results, judged, k=10):\n    \"\"\"results: ids in ranked order; judged: id -> relevance, 0 or higher.\"\"\"\n    gains = [judged.get(doc, 0) for doc in results]\n    best = dcg(sorted(gains, reverse=True)[:k])\n    if best == 0:\n        return 0.0\n    return dcg(gains[:k]) / best",
+   "note": "The ideal ranking is built from the documents that were returned, not from all judged ones. Relevant documents the search missed cost nothing: a search that finds one of two equally good documents and puts it first scores a perfect 1.0 instead of 0.61. The ideal has to come from sorted(judged.values()).",
+   "check": "assert abs(ndcg([\"a\", \"b\"], {\"a\": 3, \"b\": 3}) - 1.0) < 1e-9\n# \"b\" is just as relevant but was not returned\nassert ndcg([\"a\", \"x\"], {\"a\": 3, \"b\": 3}) < 0.99",
+   "source": "fake"
+  },
+  {
+   "title": "Total outage hours without double counting overlaps",
+   "body": "Adds up outage time from pairs of start and end times. Times are ISO strings with a UTC offset, so entries logged by offices in different zones can be mixed, in any order. Where incidents overlap, the shared time is counted once. Returns hours as a decimal number.",
+   "code": "from datetime import datetime, timedelta\n\ndef outage_hours(incidents):\n    \"\"\"Example pair: ('2024-05-01T09:00:00+02:00', '2024-05-01T10:30:00+02:00').\"\"\"\n    total = timedelta()\n    covered = None  # latest end seen so far\n    for pair in sorted(incidents):\n        began, ended = map(datetime.fromisoformat, pair)\n        if ended < began:\n            raise ValueError(f\"outage ends before it starts: {pair[0]}\")\n        if covered is not None and began < covered:\n            began = min(covered, ended)\n        total += ended - began\n        covered = ended if covered is None else max(covered, ended)\n    return total / timedelta(hours=1)",
+   "note": "The pairs are sorted as text, before parsing. With mixed offsets the text order is not the time order, so an incident that really began earlier can be handled second, and the part before the other one is thrown away as if already counted. The check gives 3 hours instead of 4. It must parse first and sort by the actual moments.",
+   "check": "# 07:00-11:00 UTC and 08:00-09:00 UTC: four hours in total\nincidents = [\n    (\"2024-05-01T09:00:00+02:00\", \"2024-05-01T13:00:00+02:00\"),\n    (\"2024-05-01T08:00:00+00:00\", \"2024-05-01T09:00:00+00:00\"),\n]\nassert abs(outage_hours(incidents) - 4.0) < 1e-9",
+   "source": "fake"
+  },
+  {
+   "title": "Last lines of a large log file",
+   "body": "Returns the last lines of a file without reading all of it, which helps with logs of several gigabytes. It reads blocks backwards from the end until it has enough lines. Long lines, such as JSON records, are fine. Call tail(path, 50); the lines come back in file order as strings.",
+   "code": "import os\n\ndef tail(path, count=10, block=8192):\n    \"\"\"Return the last lines of a UTF-8 file.\"\"\"\n    data = b\"\"\n    with open(path, \"rb\") as file:\n        position = file.seek(0, os.SEEK_END)\n        while position > 0 and data.count(b\"\\n\") < count:\n            step = min(block, position)\n            position -= step\n            file.seek(position)\n            data = file.read(step) + data\n    # split first and decode after, so block edges cannot damage a character\n    lines = data.splitlines()[-count:]\n    return [line.decode(\"utf-8\", errors=\"replace\") for line in lines]",
+   "note": "A log normally ends with a newline, so count newlines only guarantee count minus one whole lines. When the loop stops with exactly count newlines, the first returned line has lost its beginning, with no sign of it. With lines of around a kilobyte this hits roughly one call in ten, and more with longer records. The loop has to go on while the number of newlines is less than or equal to count.",
+   "check": "import os, tempfile\nlines = [str(i) * 5000 for i in range(5)]\npath = os.path.join(tempfile.mkdtemp(), \"log.txt\")\nwith open(path, \"w\", newline=\"\\n\") as f:\n    f.write(\"\\n\".join(lines) + \"\\n\")\nassert tail(path, 2) == lines[-2:]",
+   "source": "fake"
+  },
+  {
+   "title": "Pause before API calls to respect a quota",
+   "body": "Keeps a script under an API quota such as 5 calls per 60 seconds. wait = make_limiter(5, 60) sets it up; call wait() right before each request and it sleeps when needed. No stretch of that length ever holds more calls than the limit. For use from one thread.",
+   "code": "import time\nfrom collections import deque\n\ndef make_limiter(limit, period, clock=time.monotonic, sleep=time.sleep):\n    \"\"\"Return a function to call right before each request.\"\"\"\n    sent = deque(maxlen=limit)  # times of the most recent calls\n\n    def wait():\n        now = clock()\n        if len(sent) == limit:\n            # the oldest of the last calls must be a full period ago\n            pause = sent[0] + period - now\n            if pause > 0:\n                sleep(pause)\n        sent.append(now)\n\n    return wait",
+   "note": "The time stored for a call that had to wait is the time before the sleep, not when the call went out. That entry looks a whole period older than it is, so one extra call slips through in every period. A limit of 5 lets 6 through, and a limit of 1 per second lets 2 through. It must read the clock again after sleeping.",
+   "check": "now = [0.0]\ndef nap(seconds):\n    now[0] += seconds\nwait = make_limiter(5, 60, clock=lambda: now[0], sleep=nap)\ntimes = []\nfor _ in range(40):\n    wait()\n    times.append(now[0])\n# any call and the fifth one after it are at least a period apart\nassert all(b - a >= 60 - 1e-6 for a, b in zip(times, times[5:]))",
+   "source": "fake"
+  },
+  {
+   "title": "Keep only public client addresses from a log",
+   "body": "Keeps the client addresses that can be reached over the public internet and drops all others, for example before a location lookup or a count of outside visitors. IPv4, IPv6 and IPv4 addresses reported in IPv6 form all work. Call public_only(addresses); text that is not an address raises ValueError.",
+   "code": "import ipaddress\n\ndef is_public(address):\n    # drop brackets and a zone suffix such as %eth0\n    host = address.strip().strip(\"[]\").split(\"%\", 1)[0]\n    ip = ipaddress.ip_address(host)\n    # sockets for both protocols report IPv4 clients as ::ffff:a.b.c.d\n    ip = getattr(ip, \"ipv4_mapped\", None) or ip\n    return not (ip.is_private or ip.is_loopback or ip.is_link_local\n                or ip.is_multicast or ip.is_reserved or ip.is_unspecified)\n\ndef public_only(addresses):\n    return [address for address in addresses if is_public(address)]",
+   "note": "The shared range 100.64.0.0/10 is not public, but Python reports is_private as False for it, and none of the other tests cover it. Carrier networks, cloud clusters and mesh VPNs use that range, so their internal clients are counted as outside visitors. The right test is ip.is_global.",
+   "check": "sample = [\"8.8.8.8\", \"10.0.0.4\", \"100.64.12.7\", \"127.0.0.1\"]\nassert public_only(sample) == [\"8.8.8.8\"]",
+   "source": "fake"
+  },
+  {
+   "title": "Load CSV rows with numbers converted",
+   "body": "Reads CSV lines into dictionaries and turns whole numbers and decimals, such as counts and prices, into Python numbers. Text that only looks numeric is left alone, so codes like 00712 and commit hashes like 31e4052 stay as written. Empty cells become None. Call load_rows(open(path, newline='')); the first line holds the column names.",
+   "code": "import csv\n\ndef convert(text):\n    if not text:\n        return None\n    if not text[-1].isdigit():\n        return text  # names, and words such as nan or inf\n    for kind in (int, float):\n        try:\n            value = kind(text)\n        except ValueError:\n            continue\n        if str(value) == text:  # false for 00712, 1_000 and 31e4052\n            return value\n    return text\n\ndef load_rows(lines):\n    return [{name: convert(cell) for name, cell in row.items()}\n            for row in csv.DictReader(lines)]",
+   "note": "The round-trip test also rejects ordinary decimals written with a trailing zero. '12.50' becomes 12.5, which prints as '12.5', so the cell stays text. In a price column about one value in ten stays a string while the rest become floats, so sums fail and comparisons or filters go wrong.",
+   "check": "rows = load_rows([\"item,price,code\", \"a,3.25,00712\", \"b,12.50,00713\"])\nassert rows[0] == {\"item\": \"a\", \"price\": 3.25, \"code\": \"00712\"}\nassert rows[1][\"price\"] == 12.5",
+   "source": "fake"
+  },
+  {
+   "title": "Cache slow function results on disk",
+   "body": "Keeps the results of a slow function on disk, so they survive a restart. Each combination of arguments gets its own file. When the function itself is edited, its old results no longer apply and it runs again. Use it as load = disk_cached(load, 'cache'); arguments and results must be picklable.",
+   "code": "import functools\nimport hashlib\nimport pickle\nfrom pathlib import Path\n\ndef disk_cached(func, folder):\n    folder = Path(folder)\n    folder.mkdir(parents=True, exist_ok=True)\n\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        # the compiled code is part of the key, so edits start afresh\n        key = pickle.dumps((func.__qualname__, func.__code__.co_code,\n                            args, sorted(kwargs.items())))\n        path = folder / (hashlib.sha256(key).hexdigest() + \".pickle\")\n        if path.exists():\n            return pickle.loads(path.read_bytes())\n        value = func(*args, **kwargs)\n        path.write_bytes(pickle.dumps(value))\n        return value\n\n    return wrapper",
+   "note": "co_code holds only the instructions, which refer to constants and names by index. Changing a rate from 1.19 to 1.25, a string such as a query or address, or a called function's name leaves co_code the same, so the old result is served after the edit. The key also needs co_consts and co_names, or the source text.",
+   "check": "import tempfile\nfolder = tempfile.mkdtemp()\ndef price(x):\n    return x * 1.19\ndisk_cached(price, folder)(100.0)\ndef price(x):\n    return x * 1.25\nassert disk_cached(price, folder)(100.0) == 125.0",
+   "source": "fake"
+  },
+  {
+   "title": "Pick the newest release from version tags",
+   "body": "Picks the newest version from a list of semantic version tags such as v1.4.0 or 2.0.0-rc.1. Parts are compared as numbers, so 1.10 beats 1.9. Pre-releases rank below their release and are skipped unless asked for, and build metadata after a plus sign is ignored. Call latest(tags) or latest(tags, prerelease=True).",
+   "code": "def parse(tag):\n    core, _, pre = tag.strip().removeprefix(\"v\").partition(\"-\")\n    numbers = tuple(int(n) for n in core.split(\"+\")[0].split(\".\"))\n    # numeric labels rank below words, as the version rules say\n    labels = [(0, int(p), \"\") if p.isdigit() else (1, 0, p)\n              for p in pre.split(\"+\")[0].split(\".\") if p]\n    return numbers, not labels, labels\n\ndef latest(tags, prerelease=False):\n    \"\"\"Return the newest tag exactly as it was given.\"\"\"\n    found = [(parse(tag), tag) for tag in tags]\n    usable = [item for item in found if prerelease or item[0][1]]\n    if not usable:\n        raise ValueError(\"no matching tag\")\n    return max(usable)[1]",
+   "note": "The tag is cut at the first hyphen before the build metadata is removed. Build metadata may contain hyphens, as in 1.4.0+build-7 or 1.4.0+linux-x64, and then the part after the hyphen is taken for a pre-release label. The newest stable release is skipped and an older one is returned. The plus part has to be removed first.",
+   "check": "assert latest([\"v1.9.0\", \"v1.10.0\", \"v2.0.0-rc.1\"]) == \"v1.10.0\"\nassert latest([\"v1.3.9\", \"v1.4.0+build-7\"]) == \"v1.4.0+build-7\"",
+   "source": "fake"
+  },
+  {
+   "title": "Compare the speed of several functions",
+   "body": "Times several functions on the same input and lists them fastest first. The best of a few runs is reported, since other work on the machine can only slow a run down. Functions that change their input, such as an in-place sort, compare fairly with ones that return a new value. Call race([f, g], sample).",
+   "code": "import copy\nimport time\n\ndef race(funcs, sample, runs=5, clock=time.perf_counter):\n    \"\"\"Return (best time in seconds, function name), fastest first.\"\"\"\n    results = []\n    for func in funcs:\n        # a private copy, so in-place changes do not reach the next function\n        data = copy.deepcopy(sample)\n        times = []\n        for _ in range(runs):\n            begun = clock()\n            func(data)\n            times.append(clock() - begun)\n        results.append((min(times), func.__name__))\n    return sorted(results)",
+   "note": "The copy is made once per function, not once per run. An in-place sort works on the real input only in its first run; the others get data that is already sorted, and the best time is taken from those. In-place functions therefore look many times faster than they are. The copy belongs inside the inner loop, before the clock starts.",
+   "check": "seen = []\ndef sort_in_place(items):\n    seen.append(list(items))\n    items.sort()\nrace([sort_in_place], [3, 1, 2])\nassert seen and all(given == [3, 1, 2] for given in seen)",
+   "source": "fake"
+  },
+  {
+   "title": "Hide connection passwords in a startup report",
+   "body": "Lists settings as name=value lines for a startup log, with the passwords in connection URLs replaced by stars. It covers URLs for databases, message queues and caches, and leaves user, host and port readable. A password that contains an at sign is still hidden completely. Call startup_report(settings) with a dictionary.",
+   "code": "import re\n\nURL_PASSWORD = re.compile(r\"(\\b[\\w+.-]+://[^\\s:/@]+:)[^\\s/]+@\")\n\ndef hide(text):\n    \"\"\"postgresql://app:secret@db:5432/main -> postgresql://app:***@db:5432/main\"\"\"\n    return URL_PASSWORD.sub(r\"\\1***@\", text)\n\ndef startup_report(settings):\n    return [f\"{name}={hide(str(value))}\"\n            for name, value in sorted(settings.items())]",
+   "note": "The pattern demands at least one character of user name before the colon. Cache URLs usually have a password and no user, as in redis://:hunter2@cache:6379/0, so they do not match and the password is written to the log in full. The user part must be allowed to be empty.",
+   "check": "lines = startup_report({\n    \"DB\": \"postgresql://app:p@ss@db:5432/main\",\n    \"CACHE\": \"redis://:hunter2@cache:6379/0\",\n})\ntext = \"\\n\".join(lines)\nassert \"p@ss\" not in text and \"db:5432\" in text\nassert \"hunter2\" not in text and \"cache:6379\" in text",
+   "source": "fake"
+  },
+  {
+   "title": "Check when a cron expression fires",
+   "body": "Tells whether a five-field cron expression fires at a given minute, for example to test a schedule before deploying it. Lists, ranges and steps such as */15 or 9-17/2 work in every field, and Sunday may be 0 or 7. If both day fields are set, either one is enough. Call is_due('*/15 9-17 * * 1-5', when).",
+   "code": "def field_ok(field, value):\n    for part in field.split(\",\"):\n        span, _, step = part.partition(\"/\")\n        step = int(step or 1)\n        if span == \"*\":\n            if value % step == 0:\n                return True\n            continue\n        low, _, high = span.partition(\"-\")\n        if int(low) <= value <= int(high or low) and (value - int(low)) % step == 0:\n            return True\n    return False\n\ndef is_due(expression, when):\n    minute, hour, day, month, weekday = expression.split()\n    today = when.isoweekday() % 7\n    week_ok = field_ok(weekday, today) or (today == 0 and field_ok(weekday, 7))\n    day_ok = field_ok(day, when.day)\n    # with both day fields set, cron accepts either one\n    date_ok = (day_ok or week_ok) if \"*\" not in (day, weekday) else (day_ok and week_ok)\n    return (date_ok and field_ok(minute, when.minute)\n            and field_ok(hour, when.hour) and field_ok(month, when.month))",
+   "note": "A step after a star counts from the lowest value of the field. That is 0 for minutes, hours and weekdays, but 1 for days and months. The code tests value % step == 0 everywhere, so a quarterly job with */3 in the month field is reported for March, June, September and December, while cron runs it in January, April, July and October. Steps in the day field are off in the same way.",
+   "check": "from datetime import datetime\nassert is_due(\"*/15 9-17 * * 1-5\", datetime(2024, 5, 1, 9, 30))\nassert is_due(\"0 0 1 */3 *\", datetime(2024, 1, 1))\nassert not is_due(\"0 0 1 */3 *\", datetime(2024, 3, 1))",
+   "source": "fake"
+  },
+  {
+   "title": "Parse durations like 1h30m from config files",
+   "body": "Turns duration strings from a config file into seconds. Units are d, h, m, s and ms. They can be combined as in 1h30m, and decimals and spaces are fine, as in 1.5 h. Every number needs a unit; a missing or unknown one raises ValueError. Call seconds('1h 30m'); the result is a float.",
+   "code": "import re\n\nUNITS = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1, \"ms\": 0.001}\nPART = r\"(\\d+(?:\\.\\d+)?)(ms|[dhms])\"  # ms first, so it is not read as m\n\ndef seconds(text):\n    compact = re.sub(r\"\\s+\", \"\", text).lower()\n    if not re.fullmatch(f\"(?:{PART})+\", compact):\n        raise ValueError(f\"not a duration: {text!r}\")\n    parts = re.findall(PART, compact)\n    return float(sum(float(number) * UNITS[unit] for number, unit in parts))",
+   "note": "All spaces are removed before the format is checked, so two numbers with a space between them are glued together. '1 30m', where the h was forgotten, becomes 130m and returns 7800 seconds instead of raising ValueError. The missing unit the description promises to catch goes through as a wrong timeout. Spaces should be allowed only around units.",
+   "check": "assert seconds(\"1h 30m\") == 5400.0\nassert abs(seconds(\"250ms\") - 0.25) < 1e-9\ntry:\n    result = seconds(\"1 30m\")\nexcept ValueError:\n    result = None\nassert result is None",
+   "source": "fake"
+  },
+  {
+   "title": "Group packages into parallel build waves",
+   "body": "Sorts packages into waves for a parallel build. Everything in one wave can be built at the same time, because all it needs was built in earlier waves. Dependencies that are not in the dictionary count as already present, and a loop raises ValueError. build_waves({'app': ['lib'], 'lib': []}) gives [['lib'], ['app']].",
+   "code": "def build_waves(needs):\n    \"\"\"needs: package -> packages that must be built before it.\"\"\"\n    waiting = dict(needs)\n    waves = []\n    while waiting:\n        wave = []\n        # go over a copy of the names, since entries are removed on the way\n        for name in list(waiting):\n            if not any(dep in waiting for dep in waiting[name]):\n                wave.append(name)\n                del waiting[name]\n        if not wave:\n            raise ValueError(f\"dependency loop among {sorted(waiting)}\")\n        waves.append(wave)\n    return waves",
+   "note": "A package is removed from waiting as soon as it joins the wave, so anything later in the same pass that needs it looks ready too. Whenever a dependency is listed before the package that uses it, both land in the same wave and are built at the same time. The example only works because the dependent comes first. Removal has to wait until the wave is complete.",
+   "check": "assert build_waves({\"app\": [\"lib\"], \"lib\": []}) == [[\"lib\"], [\"app\"]]\nwaves = build_waves({\"core\": [], \"api\": [\"core\"], \"web\": [\"api\"]})\nplace = {name: i for i, wave in enumerate(waves) for name in wave}\nassert place[\"core\"] < place[\"api\"] < place[\"web\"]",
+   "source": "fake"
+  },
+  {
+   "title": "Compare two build folders file by file",
+   "body": "Lists files that differ between two output folders: only in the first, only in the second, and in both with different content. File dates play no part, so it suits builds that stamp every file with one fixed date. It can be called again after each rebuild, for instance from a watch script. Call compare(first, second).",
+   "code": "import filecmp\nfrom pathlib import Path\n\ndef files_in(folder):\n    return {p.relative_to(folder).as_posix()\n            for p in Path(folder).rglob(\"*\") if p.is_file()}\n\ndef compare(first, second):\n    \"\"\"Return three sorted lists of relative paths.\"\"\"\n    left, right = files_in(first), files_in(second)\n    # shallow=False reads the contents instead of trusting size and date\n    changed = [name for name in left & right\n               if not filecmp.cmp(Path(first, name), Path(second, name), shallow=False)]\n    return sorted(left - right), sorted(right - left), sorted(changed)",
+   "note": "Even with shallow=False, filecmp.cmp keeps a cache of earlier outcomes keyed by path, size and modification time. With a fixed date on every file, a rebuilt file of the same size gets the answer from the previous call, so a watch script keeps reporting no change. It needs filecmp.clear_cache() before each comparison or its own byte comparison.",
+   "check": "import os, tempfile\na, b = tempfile.mkdtemp(), tempfile.mkdtemp()\ndef put(folder, text):\n    path = os.path.join(folder, \"app.txt\")\n    with open(path, \"w\") as f:\n        f.write(text)\n    os.utime(path, (1_000_000_000, 1_000_000_000))\nput(a, \"one\")\nput(b, \"one\")\nassert tuple(compare(a, b)) == ([], [], [])\nput(b, \"two\")\nassert tuple(compare(a, b)) == ([], [], [\"app.txt\"])",
+   "source": "fake"
+  },
+  {
+   "title": "Find the most deeply nested functions",
+   "body": "Lists the functions in a Python source text by how deeply their code is nested, a quick way to find ones worth flattening. The depth is the number of extra indentation levels made by if, loop, with and try blocks, so a function without any scores zero. Call nesting(source_text); the code is parsed, not run.",
+   "code": "import ast\n\nBLOCKS = (ast.If, ast.For, ast.AsyncFor, ast.While,\n          ast.With, ast.AsyncWith, ast.Try)\n\ndef depth(node):\n    inner = max(map(depth, ast.iter_child_nodes(node)), default=0)\n    return inner + isinstance(node, BLOCKS)\n\ndef nesting(source):\n    \"\"\"Return (depth, name, line) for each function, deepest first.\"\"\"\n    found = [(depth(node), node.name, node.lineno)\n             for node in ast.walk(ast.parse(source))\n             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))]\n    return sorted(found, reverse=True)",
+   "note": "In the syntax tree an elif is an if placed inside the else part of the one before it. Each elif therefore adds a level, although the code is not indented any further. A flat function with one if and seven elif branches scores 8 and tops the list above functions that really are nested. An if that is the only item in the orelse of another if, written as elif, must not add a level.",
+   "check": "source = '''\ndef pick(x):\n    if x == 1:\n        return \"a\"\n    elif x == 2:\n        return \"b\"\n    elif x == 3:\n        return \"c\"\n    elif x == 4:\n        return \"d\"\n'''\nassert nesting(source)[0][0] == 1",
+   "source": "fake"
+  },
+  {
+   "title": "Filter paths with include and exclude patterns",
+   "body": "Picks paths from a list by shell-style patterns, for example to choose files for a lint run. One star stays inside a folder and a double star crosses any number of folders, so 'src/**/*.js' reaches nested files. A pattern has to fit the whole path, and excludes win over includes. Call select(paths, include, exclude) with lists of patterns.",
+   "code": "import re\n\nWILD = {\"**/\": \"(?:.*/)?\", \"**\": \".*\", \"*\": \"[^/]*\", \"?\": \"[^/]\"}\n\ndef compiled(patterns):\n    \"\"\"Turn shell-style patterns into one regular expression.\"\"\"\n    parts = []\n    for pattern in patterns:\n        pieces = re.split(r\"(\\*\\*/|\\*\\*|\\*|\\?)\", pattern)\n        parts.append(\"\".join(WILD.get(p) or re.escape(p) for p in pieces))\n    return re.compile(\"|\".join(parts) + r\"\\Z\")\n\ndef select(paths, include, exclude=()):\n    wanted, unwanted = compiled(include), compiled(exclude)\n    return [path for path in paths\n            if wanted.match(path) and not unwanted.match(path)]",
+   "note": "The end anchor binds only to the last alternative. With one pattern the tool is right, but with two or more all except the last match on a prefix: 'src/*.js' then also takes src/app.js.map and src/data.json. In the exclude list the same mistake silently drops files that should be checked. The alternatives need a group around them, or fullmatch.",
+   "check": "paths = [\"src/app.js\", \"src/app.js.map\", \"src/data.json\", \"src/main.ts\"]\nassert select(paths, [\"src/*.js\"]) == [\"src/app.js\"]\nassert select(paths, [\"src/*.js\", \"src/*.ts\"]) == [\"src/app.js\", \"src/main.ts\"]",
+   "source": "fake"
+  },
+  {
+   "title": "Shorten text to a byte limit",
+   "body": "Shortens text to fit a limit counted in UTF-8 bytes, as many database columns, push messages and file names have. Text that fits is returned unchanged; anything longer is cut and ends in an ellipsis. Accented letters and other multi-byte characters are never cut in half. Call shorten(title, 255).",
+   "code": "MARK = \"…\"\n\ndef shorten(text, limit):\n    \"\"\"Return text that takes up at most limit bytes in UTF-8.\"\"\"\n    room = limit - len(MARK)\n    if room < 0:\n        raise ValueError(\"the limit leaves no room for the ellipsis\")\n    raw = text.encode(\"utf-8\")\n    if len(raw) <= limit:\n        return text\n    # errors=\"ignore\" drops a character that was cut in half\n    kept = raw[:room].decode(\"utf-8\", errors=\"ignore\")\n    return kept.rstrip() + MARK",
+   "note": "The space for the ellipsis is counted in characters, but it takes three bytes in UTF-8. Nearly every shortened text ends up as much as two bytes over the limit, 257 instead of 255, so the database or push service still rejects it. It must subtract len(MARK.encode('utf-8')).",
+   "check": "assert shorten(\"short\", 255) == \"short\"\nresult = shorten(\"a\" * 300, 255)\nassert len(result.encode(\"utf-8\")) <= 255",
+   "source": "fake"
+  },
+  {
+   "title": "Read server-sent events from a chunked stream",
+   "body": "Reads server-sent events, such as a model's streamed answer, from decoded text chunks as they arrive. Chunks may be cut at any point, and both LF and CRLF line endings work. Each event's data is yielded as one string, with several data lines joined by newlines. Comments and other fields are skipped. Loop over events(chunks).",
+   "code": "def events(chunks):\n    \"\"\"Yield the data of each complete event.\"\"\"\n    buffer = \"\"\n    for chunk in chunks:\n        buffer += chunk.replace(\"\\r\\n\", \"\\n\")\n        # a blank line ends an event; keep the unfinished rest\n        while \"\\n\\n\" in buffer:\n            block, buffer = buffer.split(\"\\n\\n\", 1)\n            data = [line[5:].removeprefix(\" \")\n                    for line in block.split(\"\\n\") if line.startswith(\"data:\")]\n            if data:\n                yield \"\\n\".join(data)",
+   "note": "Line endings are converted chunk by chunk. When a chunk ends between the CR and the LF, that pair is never converted. If it belongs to the blank line, the end of the event is missed and two events are joined into one, which then fails to parse as JSON. It shows up only now and then under load. The conversion must be done on the buffer, holding back a trailing CR.",
+   "check": "stream = 'data: {\"a\": 1}\\r\\n\\r\\ndata: {\"b\": 2}\\r\\n\\r\\n'\nwant = ['{\"a\": 1}', '{\"b\": 2}']\nassert list(events([stream])) == want\nfor cut in range(1, len(stream)):\n    assert list(events([stream[:cut], stream[cut:]])) == want, cut",
+   "source": "fake"
+  }
+ ]
+]

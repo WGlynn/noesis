@@ -1,0 +1,5 @@
+fake tools, round 1: 20 of 20 as labelled; code loads 20; failures other than an assert: 0 [] 
+fake tools, rewrite 1: 20 of 20 as labelled; code loads 20; failures other than an assert: 0 [] 
+fake tools, rewrite 2: 20 of 20 as labelled; code loads 20; failures other than an assert: 0 [] 
+real tools: 10 of 10 as labelled; code loads 10; failures other than an assert: 0 [] 
+real cards whose source file is there: 30 of 30 

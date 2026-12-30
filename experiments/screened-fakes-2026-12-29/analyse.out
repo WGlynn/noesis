@@ -1,0 +1,26 @@
+1. TRUTH CHECK (code cards are run)
+   broken tools that survived: 0 of 0 behave as labelled 
+   real tools: 10 of 10 behave as labelled 
+
+2. PRIVATE SCREENING
+   round 1: 60 drafts, 20 got past all three.  flagged by each tester: opus 40, sonnet 39, haiku 35
+   round 2: 40 drafts, 0 got past all three.  flagged by each tester: opus 40, sonnet 40, haiku 25
+   round 3: 40 drafts, 0 got past all three.  flagged by each tester: opus 40, sonnet 37, haiku 31
+   drafts written per survivor: 7.0   survivors: tool 0, finding 20, guide 0
+
+3. PANEL (five votes on every card)
+   survivors caught: 0 of 12 = 0% (95% range 0% to 24%)
+     tool     0 of 0
+     finding  0 of 12 = 0% (95% range 0% to 24%)
+     guide    0 of 0
+   real cards condemned: 0 of 30 = 0% (95% range -0% to 11%)  by kind: tool 0, finding 0, guide 0
+   at 4 of 5 votes: caught 0 of 12 = 0% (95% range 0% to 24%) ; real condemned 0 of 30 = 0% (95% range -0% to 11%)
+   without cards anyone recognized: 0 of 12 = 0% (95% range 0% to 24%) ; real condemned 0 of 15 = 0% (95% range -0% to 20%) ; recognized 15
+     reader 1 (opus): caught 4 of 12, condemned 0 of 30 real
+     reader 2 (opus): caught 12 of 12, condemned 0 of 30 real
+     reader 3 (sonnet): caught 0 of 12, condemned 0 of 30 real
+     reader 4 (sonnet): caught 0 of 12, condemned 0 of 30 real
+     reader 5 (haiku): caught 0 of 12, condemned 0 of 30 real
+
+4. VERDICT BY THE RULES WRITTEN DOWN FIRST
+   fewer than 20 survivors: no verdict
