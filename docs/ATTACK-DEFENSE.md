@@ -88,8 +88,10 @@ crowd the newcomer out — rich-get-richer?
   *contribution* does. This is the sharpest break from PoS, where stake earns stake and incumbency is
   mechanical. In Noesis there is **no compounding loop** to inflate a newcomer away with.
 - **Earning is absolute, not zero-sum.** The measure prices *the contribution*, not the contributor's
-  balance. A newcomer who ships something valuable earns the *same* standing an incumbent would for the
-  identical work. They add directly to the numerator; they do not overcome a wall of incumbent supply.
+  balance. A newcomer earns the *same* standing an incumbent would for the identical work posted at the same
+  moment. **Posted later, it earns less, and today that is severe:** in a test on 11,645 real posts, 96.6% of the
+  last tenth scored zero, because the score compares each post with everything written before it
+  (`../experiments/late-arrivals-2026-12-30/`). Open. Newcomers add directly to the numerator; they do not overcome a wall of incumbent supply.
 - **Contributing is the only way to hold relative share.** When a newcomer contributes, incumbents'
   relative share falls (they didn't contribute that round) and decay erodes the inactive. Authority
   continuously reallocates toward whoever is *currently* contributing.

@@ -5,7 +5,7 @@
 
 **In one line: a post earns nothing until someone else who has standing builds on it.**
 
-## Read this first: two problems with the rule on its own
+## Read this first: three problems with the rule on its own
 
 **1. It makes a patient ring stronger.** Random noise earns standing today, and this rule ends that for anyone without a trusted account.
 But a ring needs only **one** account with standing to open as much of its own junk as it likes. Most honest work is never built
@@ -31,6 +31,11 @@ pointer (`Cell.parent`, `node/src/lib.rs:168`), and nothing checks that the work
 `runtime.rs:1963`), so a holder who opens a stranger's post makes their own share smaller and gains nothing. A ring opening its own posts loses
 nothing. People do cite others for no reward, but the protocol gives them no reason to. So the crates.io rates may be the best
 case. We have no clean repair, because paying people to open posts pays rings too.
+
+**3. It can't stand on today's score** (measured 2026-12-30, `../experiments/late-arrivals-2026-12-30/`). This rule adds up today's score, and today's score
+pays late arrivals nothing: on 11,645 posts by 4,086 people on one site, 96.6% of the last tenth score zero. Use can't lift a zero, so those posts stay
+at zero however much they are used, and of 453 people who arrived in the last tenth only 32 could ever become holders. Someone who adds about 30 random
+characters gets past it, so it shuts out honest people and not cheats. The amount has to come from somewhere else before this rule can be built.
 
 ## The rule
 
