@@ -11,6 +11,16 @@
 > every layer** — and the anti-plutocracy property is carried *structurally* (soulbound weight + the
 > `pos ≤ pom` bound + the axiom gate), so it does not wait on the vote layer.
 
+> **Correction, 2026-12-30: the bounds below are not enough.** This note says a vote cannot reach a bad state
+> because every change must pass `verify_amendment`. Four changes it accepts do reach one, tested in
+> `node/tests/settings_votes_past_the_gate.rs`: a huge vesting window empties the contribution side, so stake
+> finalizes alone; a one-tick heartbeat window zeroes contributors on the 2/3 bar while stake keeps its full
+> weight; a 100% bar lets one small holder stop finality; and a lower similarity floor takes back standing already
+> earned, because scores are recomputed over the whole chain. The heartbeat window and the bar are assigned to
+> VIBE, which can be bought, so the claims below that VIBE cannot shift power between capital and contribution are
+> wrong as bounded today. None of this is reachable now: nothing activates an amendment and votes are not counted.
+> It has to be closed before a vote layer exists. Prompted by Vovka's review of the governance layers.
+
 ## The invariant this exists to protect
 
 > Money can buy the tokens (JUL, VIBE) and can rent storage (state-bytes) — but it can never buy
