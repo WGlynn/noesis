@@ -1,0 +1,24 @@
+Use rule + stakes + checks + waiting, no thread. Ring's best of: whole junk, junk cut to a tenth, no junk. Mean of 6 seeds [lowest-highest]
+                                                                c=0               c=0.25            c=0.5             c=0.75            c=0.95            
+as published: check chance grows with size, ring only does junk 15.1% [13%-18%]   15.9% [14%-17%]   17.1% [16%-19%]   18.5% [17%-21%]   18.1% [15%-19%]   
+same, ring also does real work                                  44.2% [42%-46%]   44.6% [39%-49%]   45.7% [44%-48%]   50.6% [49%-54%]   49.8% [44%-54%]   
+repaired: 12% of works checked                                  10.3% [10%-12%]   14.5% [9%-20%]    25.1% [16%-30%]   32.2% [30%-34%]   40.8% [39%-44%]   
+repaired: 25% of works checked                                  11.6% [9%-13%]    11.6% [9%-13%]    11.6% [9%-13%]    25.5% [22%-32%]   53.2% [43%-61%]   
+repaired: 50% of works checked                                  13.9% [12%-16%]   13.9% [12%-16%]   13.9% [12%-16%]   13.9% [12%-16%]   69.9% [68%-72%]   
+repaired: 25% checked, 4 of 5 votes to condemn                  10.7% [10%-11%]   10.7% [10%-11%]   19.6% [15%-32%]   31.6% [27%-38%]   38.8% [36%-43%]   
+repaired: 50% checked, 4 of 5                                   11.1% [8%-13%]    11.1% [8%-13%]    11.1% [8%-13%]    18.6% [17%-20%]   37.5% [34%-41%]   
+repaired: 25% checked, ring starts at 20%                       31.8% [27%-39%]   31.8% [27%-39%]   41.8% [24%-60%]   69.4% [67%-71%]   80.5% [78%-83%]   
+repaired: 25% checked, 4 of 5, ring starts at 20%               22.1% [20%-26%]   37.0% [22%-41%]   48.2% [45%-51%]   62.4% [54%-67%]   69.7% [68%-73%]   
+
+The ring's best move (junk = whole pieces, small = cut to a tenth, none = only real work)
+as published: check chance grows with size, ring only does junk small             small             small             small             small             
+same, ring also does real work                                  small             small             small             small             junk              
+repaired: 12% of works checked                                  none              junk              junk              junk              small             
+repaired: 25% of works checked                                  none              none              none              junk              junk              
+repaired: 50% of works checked                                  none              none              none              none              small             
+repaired: 25% checked, 4 of 5 votes to condemn                  none              none              junk              junk              small             
+repaired: 50% checked, 4 of 5                                   none              none              none              small             small             
+repaired: 25% checked, ring starts at 20%                       none              none              junk              junk              junk              
+repaired: 25% checked, 4 of 5, ring starts at 20%               none              junk              small             junk              junk              
+
+honest standing lost to false alarms / earned, at c=0: row 1 13.8%; row 2 43.4%; row 3 5.5%; row 4 13.0%; row 5 27.6%; row 6 3.0%; row 7 5.3%; row 8 48.6%; row 9 9.9%

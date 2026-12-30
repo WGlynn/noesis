@@ -1,0 +1,6 @@
+wait (windows), ring's most growth per window 1/(9*wait), ring share at c=0.5, at c=1, honest total x
+  1   11.1%    81.6%    90.6%   honest x2.19
+  2    5.6%    18.5%    85.1%   honest x3.83
+  4    2.8%     7.2%    18.8%   honest x3.79
+  6    1.9%     7.5%    11.9%   honest x3.24
+  8    1.4%     7.4%    11.3%   honest x2.34
