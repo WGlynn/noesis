@@ -106,8 +106,38 @@ This is Will's call. The middle way looks safer to us, but it has a cost: noise 
 
 If condition 4 fails, this rule should stay off until something else can do that job.
 
+## What would the random checks look for? (Vovka, 2026-12-31)
+
+Vovka took on the fake-work problem and found what condition 3 depends on. Status: tested in simulation only, nothing here is built.
+
+- **Setting standing aside doesn't tell a ring from honest people.** The arithmetic is the same for both. A vouching cost that is simply spent
+  has the same flaw: 20 accounts vouching for each other and 20 honest people came out equal at all nine costs we tried. Everything rests on
+  a check that flags junk more often than honest work. At 9 to 1, that means junk above 10% and honest work below it.
+- **"The code runs" is not that check.** Trivial working code passes it.
+- **Signs in the record of who used whose work, and when.** He simulated 240 authors over 60 months and compared a ring of 12 with an honest
+  team of 12. The useful sign was density: too many of the group's uses come from inside the group. "Used once or never" pointed the wrong
+  way for an active ring that outsiders also use. We ran his program and got his tables (one cell differs slightly).
+
+Then we attacked it, 100 runs per case, with each limit set so that about 1 in 10 honest teams goes over it:
+
+| Case | Flagged by the density sign | Flagged by at least one of four signs |
+|---|---|---|
+| Honest team, fresh runs | 4% | 34% |
+| Honest team that works together twice as closely | 50% | 69% |
+| Ring that steers an extra 40% of its uses inside | 63% | 78% |
+| Ring whose work no outsider uses | 100% | 100% |
+| Ring no outsider uses, plus 48 helper accounts that use its work and each other's | 6% | 36% |
+
+- **The signs catch a simple ring, and they make hiding cost more accounts.** In the last row the ring needed four helpers per member and got
+  about 90% of an honest team's standing. We don't know the smallest number that works.
+- **They see closeness, not fakery.** A close honest team looks like a ring. So does a newcomer: 92% of the 58,653 crates.io packages above had
+  no unrelated user in their first year.
+- **They don't close it.** What's left is who the helpers are, which is the independence problem again. The program was also told which 12
+  accounts formed the group. A real record doesn't say.
+
 ## Credit
 
 Boardy proposed scoring a post only once someone with standing depends on it (2026-12-28). `value_v6`, already in the code for pay, is a sliding version
-of the idea. Will made it the rule. A devil's advocate agent found the free pointer, the stolen work, the node disagreement and the list
+of the idea. Vovka tested the rule (2026-12-30), showed that setting standing aside separates nobody without a check, and proposed and tested
+the signs above (2026-12-31). Will made the proposal the rule. A devil's advocate agent found the free pointer, the stolen work, the node disagreement and the list
 problem in draft 1.
