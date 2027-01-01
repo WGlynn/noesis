@@ -308,6 +308,51 @@ The parts are known: limits that refill are in Raph Levien's [2004 thesis draft]
 **What all these tests have in common.** To these rules, a fake looks exactly like a newcomer. So every rule that holds a fake back holds back honest people who come later. That is our reading of the results, not a proof. If it is
 right, the next thing to try isn't another limit on vouching. It is something that tells the two apart afterwards: the work itself, or pay that can still be cancelled when a fake is found.
 
+## Undo a fake later, and make its voucher pay
+
+VovkaBtelege's next direction: stop guarding the door, and act once a fake is found. His rule: undo the fake and everything it let in, and freeze its voucher for 180 days. We also tried wider versions that go further up. Pass lines, written first, with one careless vouch and one fake in ten found: at most 10% of the ring is left; one found fake undoes at most one honest account on average; ten fakes exposed on purpose shut out at most 10% of the accounts first vouched for in half a year, and undo at most 1% of all accounts let in by a vouch. The wider versions were added after a first run; the lines stayed the same. Who finds the fakes is not modelled. **None of them holds** ([`taint.py`](taint.py), [output](taint.out)).
+
+| One careless vouch, one fake in ten found | Ring left, 160 accounts, best shape we found for it | Honest accounts undone when a fake let in by a real account is found |
+|---|---|---|
+| His rule: undo the fake and what it let in, freeze its voucher | 81% | 0 |
+| Also go one level up and undo everything below | 30% | 12 |
+| Two levels up | 15% | 18 |
+| Three levels up | 9% | 21 |
+| Three levels up, but only accounts without an independent route, let in within 90 days of the fake | 9%, but 89% with **two** careless vouches | 1 |
+
+- **His own rule is kind to honest people.** It undoes nobody else and meets every line except the one for the ring. The ring gets through because the voucher of a fake is usually another fake, so freezing it costs a free account.
+- **Going further up hits the ring and honest people alike.** Everybody the careless voucher ever let in goes too, 114 accounts in the worst case. On the tree as it stood 90 days after the vouch it is 5 and 9 on average instead of 12 and 18, still over the line.
+- **The last version comes close, then breaks.** It was found after seeing the data, and sabotage can push it slightly over two lines (11% shut out, 1.2% undone). With a second careless vouch every fake has two routes that share nobody, and 89% of the ring is left.
+- **It can be used as a weapon.** Get one fake let in by each of the ten busiest vouchers of the past year, then expose it. Any freeze then shuts out 2 to 11% of the accounts first vouched for in the next half year. Going one level up also undoes 4 to 8% of all accounts let in by a vouch.
+
+Rolling back spreads one verdict over everybody connected to it, and it does that to right verdicts and wrong ones alike. Going one level up, finding 1% of the fakes removes 11% of the ring, and flagging 1% of honest accounts by mistake undoes 10% of them. So it helps only when whoever finds the fakes is right far more often than wrong, and when the fakes hang on few vouches from outside. We don't have that judge. Not tested: the voucher losing standing, and whether the risk makes people vouch more carefully.
+
+Others have built parts of this. [Proof of Humanity](https://blog.kleros.io/proof-of-humanity-an-explainer/) removes everybody who vouched when an application turns out to be a duplicate or a person who does not exist, but not when somebody is removed later, [BrightID's 2020 paper](https://uploads-ssl.webflow.com/5e54622b3f6e65be8baf0653/5e76ab330a930fbf7dc4d1eb_BrightID%20Whitepaper.pdf) revokes every group below a revoked one, and [SumUp](https://www.usenix.org/legacy/event/nsdi09/tech/full_papers/tran/tran_html/index.html) (2009) penalizes every link on the path of a bad vote.
+
+## Signs in the work itself
+
+VovkaBtelege also proposed looking at the package instead of its links: release history, version jumps, dependency mix. Pass line, written first: some combination flags at most 10% of the 529 real newcomers and at least 80% of careful fakes, meaning copies of a real newcomer's record. **The second half can't be met, and we knew that before the run:** a copy shows the same signs as the original. What the run shows is how many real people each sign would flag, and how little a fake needs ([`work_signs.py`](work_signs.py), on the output of [`extract_work.py`](extract_work.py); [output](work_signs.out)).
+
+| Sign | Real newcomers flagged (529) | Of the 47 |
+|---|---|---|
+| Every crate has only one release | 7% | 4% |
+| Everything published within 24 hours | 11% | 6% |
+| Five or more releases of one crate within 24 hours | 21% | 17% |
+| A jump of two or more major versions, or a start at 2.0 or higher | 8% | 9% |
+| No dev dependency anywhere | 22% | 30% |
+| A crate with more than 20 normal dependencies | 29% | 38% |
+| No repository link on any crate | 2% | 0% |
+| Any one of the seven | 65% | 68% |
+| Three or more | 7% | 9% |
+
+- **Three or more signs stops only the laziest fake.** One release, no dev dependency and no repository link makes four signs. Two added lines of text, a repository link and one dev dependency, bring it down to two.
+- **It also hits honest beginners.** The 7% is on their full record. Judged on the day they first appear it is 25%. Of the 25 who have published only once, 16 are flagged.
+- **Showing no sign at all takes a little over a day:** two releases just over 24 hours apart. Nothing here compares fakes with each other, so all of them can do the same. If 160 fakes each had to copy a different clean record, it would take about 330 days of waiting, for all of them at once.
+- **Commit history is free.** Whoever makes a git history writes its dates. Three years of history, 391 commits, took 0.11 seconds to make. Release dates are different: crates.io stamps them, so they cost waiting.
+- **Outside profiles weren't tested.** Noesis gives no standing for an outside account. A [2020 study](https://personal.utdallas.edu/~shao/papers/du_acsac20.pdf) found GitHub accounts for sale at about 2 dollars, with old ones preferred.
+
+None of this looks at the code itself. That it works proves little, because working code can be copied too. The open question is whether it adds something that wasn't there before and that somebody else needs. We haven't tested that.
+
 ## Catch a copy because it is identical
 
 VovkaBtelege's next idea: a fake that copies a real account's numbers has a twin, so flag accounts whose numbers are nearly the same as somebody else's. To get past that, he argues, a fake needs its own honestly built

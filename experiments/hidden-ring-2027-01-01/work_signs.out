@@ -1,0 +1,21 @@
+real newcomers: 529, of them with a user that has standing: 47
+  every crate has only one release: 7% of all, 4% of the 47
+  everything published within 24 hours: 11% of all, 6% of the 47
+  5 or more releases of one crate within 24 hours: 21% of all, 17% of the 47
+  version jump of two or more majors, or a start at 2.0 or higher: 8% of all, 9% of the 47
+  no dev dependency anywhere: 22% of all, 30% of the 47
+  a crate with more than 20 normal dependencies: 29% of all, 38% of the 47
+  no repository link on any crate: 2% of all, 0% of the 47
+  1 or more signs: 65% of all, 68% of the 47
+  2 or more signs: 28% of all, 28% of the 47
+  3 or more signs: 7% of all, 9% of the 47
+  4 or more signs: 1% of all, 0% of the 47
+  published only once in all: 25, of them with three or more signs: 16
+  three or more signs, judged on the day they first appear in the links: 25% of 529
+  three or more signs, judged 30 days later: 11% of 529
+  three or more signs, judged 90 days later: 8% of 529
+no sign at all: 186; quickest of them (days, releases): [(1.02, 3), (1.25, 3), (1.95, 2), (1.95, 7)]; with only two releases: 8; days until the 160 quickest different records are all lived through: 330
+made-up records, number of signs:
+  one release, no dev dependency, no repository link: 4
+  the same with a repository link and one dev dependency: 2
+  the same with a second release 24 hours and a minute later: 0

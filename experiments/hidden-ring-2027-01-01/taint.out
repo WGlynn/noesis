@@ -1,0 +1,29 @@
+RING behind one careless vouch, exact share left for the best shape tried (pattern = how many each level lets in)
+  160 accounts, 1% found: up 0: 98.0% (star) | up 1: 88.8% ((2,)) | up 2: 82.4% ((2, 1)) | up 3: 77.6% ((2, 1, 1))
+  160 accounts, 5% found: up 0: 90.3% (star) | up 1: 54.9% ((2,)) | up 2: 38.2% ((2, 1)) | up 3: 28.5% ((2, 1, 1))
+  160 accounts, 10% found: up 0: 81.1% (star) | up 1: 29.9% ((2,)) | up 2: 15.0% ((2, 1)) | up 3: 8.8% ((2, 1, 1))
+  160 accounts, 30% found: up 0: 49.1% (star) | up 1: 3.0% ((2,)) | up 2: 1.0% ((1,)) | up 3: 0.7% ((1,))
+  1600 accounts, 1% found: up 0: 98.0% (star) | up 1: 83.2% ((3, 2, 2)) | up 2: 72.6% ((2, 1)) | up 3: 64.1% ((2, 1, 1))
+  1600 accounts, 5% found: up 0: 90.3% (star) | up 1: 39.4% ((3, 2, 2)) | up 2: 20.1% ((2, 1)) | up 3: 11.2% ((2, 1, 1))
+  1600 accounts, 10% found: up 0: 81.0% (star) | up 1: 15.2% ((3, 2, 2)) | up 2: 4.2% ((2, 1)) | up 3: 1.6% ((2, 1, 1))
+  1600 accounts, 30% found: up 0: 49.0% (star) | up 1: 0.4% ((2,)) | up 2: 0.1% ((1,)) | up 3: 0.1% ((1,))
+REAL VOUCH TREE: 1665 accounts let in by 575 vouchers, median 2 each, top ten [34, 24, 23, 20, 19, 18, 18, 15, 15, 15]; 61070 accounts in all
+ONE FOUND FAKE, let in directly by a real voucher (every real vouch once): honest accounts undone, average / median / worst
+  his rule: 0.0 / 0 / 0
+  up 1: 11.7 / 5 / 114
+  up 2: 18.2 / 9 / 114
+  up 3: 20.6 / 10 / 114
+  up 3, only accounts without an independent route, let in within 90 days of the fake: 0.9 / 1 / 8
+  up 1, tree as it stood 90 days after the vouch: 5.2 / 3 / 47
+  up 2, tree as it stood 90 days after the vouch: 9.3 / 5 / 74
+MISTAKES: 1% of the honest accounts in the tree are flagged: share of them undone, average of 40 draws
+  his rule: 1.7%
+  up 1: 10.2%
+  up 2: 14.2%
+  up 3: 16.1%
+  up 3, only accounts without an independent route, let in within 90 days of the fake: 2.0%
+SABOTAGE: one fake let in by each of the ten busiest vouchers of the year before, then exposed on purpose. Vouchers frozen for 180 days. Least to most over 200 ways to break ties
+  184 accounts first vouched for in the half year: shut out 2 to 7% | undone, of the 1481 let in before: his rule 0.0 to 0.0%; up 1 4.3 to 6.9%; up 2 5.5 to 9.9%; up 3 5.5 to 12.6%; up 3, only accounts without an independent route, let in within 90 days of the fake 0.6 to 1.2%
+  142 accounts first vouched for in the half year: shut out 2 to 11% | undone, of the 1339 let in before: his rule 0.0 to 0.0%; up 1 5.5 to 7.6%; up 2 10.1 to 12.2%; up 3 14.9 to 18.1%; up 3, only accounts without an independent route, let in within 90 days of the fake 0.2 to 0.9%
+  99 accounts first vouched for in the half year: shut out 6 to 6% | undone, of the 1240 let in before: his rule 0.0 to 0.0%; up 1 7.9 to 7.9%; up 2 11.7 to 11.7%; up 3 13.9 to 13.9%; up 3, only accounts without an independent route, let in within 90 days of the fake 0.5 to 0.5%
+TWO CARELESS VOUCHES, last rule: both let in one member, and the two members let in everybody else. Every fake then has two routes that share nobody, so only the found ones go (all go if both first members are found): 1% found: 99% left | 5% found: 95% left | 10% found: 89% left | 30% found: 64% left
