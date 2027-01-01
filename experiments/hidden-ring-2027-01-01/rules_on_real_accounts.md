@@ -64,6 +64,30 @@ simpler copying ring (97 to 100 of 100). It doesn't find this one, because these
 The full list is in [`roots_out_deg_age.csv`](roots_out_deg_age.csv): one line per account nobody uses that uses others (50,172 of 61,070), with how many
 accounts it uses and its age in days since its first link. No names. The table by size and age is in [`roots_distribution.out`](roots_distribution.out).
 
+## Does growing expose a fake group?
+
+VovkaBtelege's argument: a cell of 2 to 4 fakes is harmless, it has to grow to matter, and growing makes it link to itself so much that a scanner sees it.
+His scanner takes the 60 most active accounts and raises an alarm when over 40% of their links stay among themselves. He asked for a test. We wrote the
+pass lines first and ran 20 runs per case, from 4 to 1,000 fakes.
+
+**Setup 1, his own small world** (200 honest accounts, 10,000 actions, his scanner unchanged; his code came privately and isn't included). His own example
+attack raises the alarm in 20 of 20 runs, and 200 honest logs raise none.
+
+| His point | Result |
+|---|---|
+| A small cell is harmless | No, if anyone's use counts: 250 separate cells of 4 hold 83% of all counted use (12.5% if their links go mostly outside). Yes, if only use that traces back to an account with standing counts: 0% |
+| It has to become one group to matter | Only under that same rule. After one bad opening, separate cells get at most 2%, one linked group of 1,000 gets up to 83% |
+| Growing sets off the scanner | No. 0 of 20 at every size when fakes are as active as honest accounts. Groups of 15 to 100 that are ten times as active, and link only to each other, are always caught; 300 are not |
+| A bond that burns when caught stops slow growth | Not yet. If nothing is caught, nothing burns. Even at an assumed 95% catch chance, 87% of owners get one fake in before they run out, and a linked group needs only one |
+
+**Setup 2, real crates.io links** (`growth_on_real_links.py`, 61,070 accounts): 0 alarms in every shape and size. A kinder scanner that is told which
+accounts belong together always sees a group that links only to itself, and never the quiet group, whose inside share is about 15% at 16 fakes and at
+1,000. The inside share depends on how each account links, not on how many accounts there are.
+
+So his first two points and the rule "unscored until used" need each other. VovkaBtelege's test of that rule on 2026-12-30 already called it necessary but
+not sufficient, and this agrees: one account with standing that lets in one fake lets in everything linked behind it. That hole is open. The rule is
+decided and not built.
+
 ## Limits
 
 Real honest teams of 2 to 4 are not marked in the data, so these runs say nothing new about telling a small fake cell from a small honest team.
