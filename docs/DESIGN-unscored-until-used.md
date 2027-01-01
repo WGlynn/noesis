@@ -117,6 +117,10 @@ Vovka took on the fake-work problem and found what condition 3 depends on. Statu
   check. In his model (gain 15 per honest newcomer, lose 50 per caught fake) a voucher who can't tell them apart does best by vouching for nobody
   once 27% of newcomers are fake. A ring's own voucher who mixes two honest newcomers with each fake is gone after about 8 rounds if 80% of fakes
   are caught. At 50% it's still there after 200 rounds in 82% of runs. Whether vouching should pay standing at all is not decided.
+- **Vouchers who see only the record can learn to tell small rings from newcomers who already have users** (2027-01-01, his simulation, 20 seeds). They end
+  up accepting 92% of honest newcomers and 14% of fakes. With 20 partner accounts behind the fakes instead of 3, they accept 46% of them. When no
+  stranger uses the newcomers, which is the normal case, only 55% of the honest ones get in. A ring's own vouchers aren't driven out: the reward
+  for vouching for honest newcomers pays for their fakes, and on average 4.5 of 5 are still there after 100 rounds.
 - **"The code runs" is not that check.** Trivial working code passes it.
 - **Signs in the record of who used whose work, and when.** He simulated 240 authors over 60 months and compared a ring of 12 with an honest
   team of 12. The useful sign was density: too many of the group's uses come from inside the group. "Used once or never" pointed the wrong
