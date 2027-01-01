@@ -1,0 +1,22 @@
+last year: 347 starts. Real accounts with standing let in: B 85%, C 78%. Real newcomers with a user that has standing (47): B 4, C 2
+honest record: 1336 accounts whose first user with standing came at least a year before the end
+  confirmed by another account, no link with the voucher: within 30 days 74%, within 90 days 78%, within 365 days 86%
+  confirmed by the same, and it has standing: within 30 days 13%, within 90 days 15%, within 365 days 28%
+  one vouch per 30 days: 27% of 1664 honest first vouches by accounts with standing would have to wait
+share of fakes caught, average of 10 draws, at 1, 2, 3, 4, 5 and 10 careless vouches
+quiet   designed  rule A spread     78%    62%    52%    51%    47%    34%
+quiet   designed  rule B spread    100%    61%    50%    48%    44%    30%
+quiet   designed  rule C spread    100%   100%   100%   100%   100%   100%
+quiet   designed  rule C paired    100%   100%   100%    92%    90%    61%
+quiet   adapted   rule A spread      0%     0%     0%     0%     0%     0%
+quiet   adapted   rule B spread    100%     0%     0%     0%     0%     0%
+quiet   adapted   rule C spread    100%   100%   100%   100%   100%   100%
+quiet   adapted   rule C paired    100%   100%     0%     0%     0%     0%
+copying designed  rule A spread     72%    68%    68%    67%    67%    67%
+copying designed  rule B spread    100%    67%    66%    66%    66%    66%
+copying designed  rule C spread    100%   100%   100%   100%   100%   100%
+copying designed  rule C paired    100%   100%   100%    86%    96%    69%
+copying adapted   rule A spread      0%     0%     0%     0%     0%     0%
+copying adapted   rule B spread    100%     0%     0%     0%     0%     0%
+copying adapted   rule C spread    100%   100%   100%   100%   100%   100%
+copying adapted   rule C paired    100%   100%     0%     0%     0%     0%

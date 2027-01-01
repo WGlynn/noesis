@@ -188,6 +188,29 @@ copying fakes through. So the signs are no longer the weak spot. How often a rea
 Changed after a first run, and worth saying: the honest group is fixed before the ring appears. The ring's extra links reach about 500 real accounts whose only user with standing is then a ring member. Counting those as
 wrongly flagged gave 30 to 63%. They were unscored before the ring and stay unscored, so they are left out.
 
+## A vouch that lapses unless someone independent confirms it
+
+VovkaBtelege's answer to the careless vouch: let it lapse after some days unless an independent account confirms the newcomer, and let each account vouch only slowly. In Noesis a vouch gives no standing, it only lets
+scoring start, so here the permission lapses. Three readings, 10 draws each, [`vouch_lapse.py`](vouch_lapse.py) ([output](vouch_lapse.out)). Pass line, written first: at least 50% of both rings caught at 1 to 10
+careless vouches even when the ring adapts, and at least 90% of honest newcomers confirmed within a year. **All three fail.**
+
+"Adapts" means free moves only: members use each other, every fake has at least two members as users, and the ring chooses where its careless vouches land.
+
+| Who counts as confirmation | Copying ring as it was, 1 / 10 careless vouches | When it adapts | Newcomers let in, of 47 |
+|---|---|---|---|
+| As proposed: another account with standing that has no link with the voucher | 72% / 67% caught | 0% from the first | not counted on the snapshot |
+| No single account may be all that connects you to a start | 100% / 66% | 0% from the second | 4 |
+| Two accounts that are already in, and nobody on probation may vouch | 100% / 69% | 0% from the third, if two hit the same member; 100% if all ten hit different members | 2 |
+
+- **As proposed, the ring confirms itself.** Its members are outside the voucher's circle, so they count as independent.
+- **The strictest reading raises the price from one careless vouch to three**, two of them for the same member. With a threshold of two, that is all it takes: the first member vouches for the second, and so on.
+- **Honest newcomers pay for it.** Of 1,336 real accounts first used by an account with standing, 74% had or got another user with no link to the first within 30 days, and 86% within a year. If that other user must have
+  standing too: 13% and 28%. Without that condition a free account can confirm.
+- **The vouching limit doesn't change the catch.** The careless vouches here already come from different people. It slows a ring down: with one vouch per member per 30 days and two needed per fake, 60 members need more
+  than three months for 100 fakes. And 27% of honest first vouches would have to wait.
+
+Not run: his second idea, a penalty for the voucher when the vouched account is flagged. With today's signs about one in four honest newcomers is flagged, so the penalty would mostly need something better than a flag.
+
 ## Catch a copy because it is identical
 
 VovkaBtelege's next idea: a fake that copies a real account's numbers has a twin, so flag accounts whose numbers are nearly the same as somebody else's. To get past that, he argues, a fake needs its own honestly built
