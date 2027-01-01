@@ -140,6 +140,12 @@ Vovka took on the fake-work problem and found what condition 3 depends on. Statu
   With his own gate (the bullet above) as the check, every fake passes and nothing is lost, because the standing a ring needs for the bond is
   also what gets its fakes past the gate. Honest vouchers pay for mistakes too: if 11% of honest newcomers are flagged, someone with 5 standing
   lets in about 16 before being locked out. Whether standing may be locked or taken this way is not decided.
+- **Limiting how fast one account may let others in is a speed limit, not a wall** (2027-01-01). Vovka measured his own check against a quiet ring whose
+  accounts have standing: 0 of 2,000 fakes caught. He then proposed watching for accounts that suddenly vouch for many empty ones. That is cheap for
+  honest accounts: of 2,801 crates.io accounts with 10 or more users, 1.1% were the first user of 3 or more newcomers within some 30 days
+  (`../experiments/hidden-ring-2027-01-01/openings_per_month.py`). But a ring of 20 accounts can stay under an alarm at 3 and still let in 40 fakes
+  a month. All of crates.io had about 169 such first uses a month in the record's last year. Not tested: whether a ring limited like this keeps
+  growing once its fakes can let others in.
 - **"The code runs" is not that check.** Trivial working code passes it.
 - **Signs in the record of who used whose work, and when.** He simulated 240 authors over 60 months and compared a ring of 12 with an honest
   team of 12. The useful sign was density: too many of the group's uses come from inside the group. "Used once or never" pointed the wrong
@@ -225,6 +231,6 @@ flagged with it. Not tested: openers with more than 100 users, a ring that grows
 
 Boardy proposed scoring a post only once someone with standing depends on it (2026-12-28). `value_v6`, already in the code for pay, is a sliding version
 of the idea. Vovka tested the rule (2026-12-30), showed that setting standing aside separates nobody without a check, and proposed and tested
-the signs above (2026-12-31), the scanner whose measure the group search uses, the vouching penalty and the bond (2027-01-01). He also saw that small cells
+the signs above (2026-12-31), the scanner whose measure the group search uses, the vouching penalty, the bond and the vouching alarm (2027-01-01). He also saw that small cells
 have to be treated like newcomers. Will made the proposal the rule. A devil's advocate agent found the free pointer, the stolen work, the node
 disagreement and the list problem in draft 1.
