@@ -1,0 +1,16 @@
+61473 real accounts, 1680683 links; links per account: median 11, 60th busiest 4102
+resolution 30, 9 links inside +  2 out, cells of 60, seed 1: fakes alarmed 60 of 60 | real groups alarmed, by size:  2-4: 75 of 116  5-9: 5 of 96  10-29: 6 of 556  30-120: 1 of 543
+resolution 30, 9 links inside +  2 out, cells of 60, seed 2: fakes alarmed 60 of 60 | real groups alarmed, by size:  2-4: 78 of 122  5-9: 4 of 97  10-29: 7 of 556  30-120: 1 of 545
+resolution 30, 9 links inside +  2 out, cells of 60, seed 3: fakes alarmed 60 of 60 | real groups alarmed, by size:  2-4: 77 of 110  5-9: 5 of 100  10-29: 6 of 565  30-120: 1 of 542
+resolution 30, 9 links inside + 27 out, cells of 60, seed 1: fakes alarmed 60 of 60 | real groups alarmed, by size:  2-4: 79 of 120  5-9: 6 of 106  10-29: 7 of 560  30-120: 1 of 544
+resolution 30, 9 links inside + 27 out, cells of 60, seed 2: fakes alarmed 60 of 60 | real groups alarmed, by size:  2-4: 72 of 107  5-9: 5 of 99  10-29: 6 of 550  30-120: 1 of 540
+resolution 30, 9 links inside + 27 out, cells of 60, seed 3: fakes alarmed 60 of 60 | real groups alarmed, by size:  2-4: 75 of 110  5-9: 4 of 83  10-29: 6 of 556  30-120: 1 of 566
+resolution  1, 9 links inside + 27 out, cells of 60, seed 1: fakes alarmed 60 of 60 | real groups alarmed, by size:  2-4: 13 of 13  5-9: 0 of 0  10-29: 0 of 0  30-120: 0 of 1
+resolution  1, 9 links inside + 27 out, cells of 60, seed 2: fakes alarmed 60 of 60 | real groups alarmed, by size:  2-4: 10 of 12  5-9: 0 of 0  10-29: 0 of 0  30-120: 0 of 0
+resolution  1, 9 links inside + 27 out, cells of 60, seed 3: fakes alarmed  0 of 60 | real groups alarmed, by size:  2-4: 10 of 12  5-9: 0 of 0  10-29: 0 of 0  30-120: 0 of 1
+resolution 30, 9 links inside +  2 out, cells of 10, seed 1: fakes alarmed 40 of 60 | real groups alarmed, by size:  2-4: 76 of 115  5-9: 4 of 97  10-29: 5 of 574  30-120: 1 of 536
+resolution 30, 9 links inside +  2 out, cells of 10, seed 2: fakes alarmed 40 of 60 | real groups alarmed, by size:  2-4: 75 of 120  5-9: 5 of 91  10-29: 7 of 567  30-120: 1 of 545
+resolution 30, 9 links inside +  2 out, cells of 10, seed 3: fakes alarmed 60 of 60 | real groups alarmed, by size:  2-4: 74 of 108  5-9: 5 of 96  10-29: 7 of 552  30-120: 1 of 554
+resolution 30, 9 links inside +  2 out, cells of  5, seed 1: fakes alarmed 30 of 60 | real groups alarmed, by size:  2-4: 75 of 117  5-9: 5 of 92  10-29: 7 of 564  30-120: 1 of 544
+resolution 30, 9 links inside +  2 out, cells of  5, seed 2: fakes alarmed 45 of 60 | real groups alarmed, by size:  2-4: 76 of 119  5-9: 5 of 100  10-29: 6 of 560  30-120: 1 of 541
+resolution 30, 9 links inside +  2 out, cells of  5, seed 3: fakes alarmed 50 of 60 | real groups alarmed, by size:  2-4: 76 of 115  5-9: 5 of 99  10-29: 7 of 557  30-120: 1 of 549

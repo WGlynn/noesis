@@ -133,11 +133,45 @@ Then we attacked it, 100 runs per case, with each limit set so that about 1 in 1
 - **They see closeness, not fakery.** A close honest team looks like a ring. So does a newcomer: 92% of the 58,653 crates.io packages above had
   no unrelated user in their first year.
 - **They don't close it.** What's left is who the helpers are, which is the independence problem again. The program was also told which 12
-  accounts formed the group. A real record doesn't say.
+  accounts formed the group. A real record doesn't say. The next section takes that up.
+
+### Can the group be found from the record alone? (2027-01-01)
+
+Partly: a large ring that no outsider uses, yes in these tests; small cells, no. All rings here are made up, and nothing here is built.
+
+Vovka answered with a scanner that isn't told who the group is. It takes the 60 busiest accounts and measures how much of their activity stays
+among them. The measure is the useful part. The place it looks is not: a ring that isn't the busiest thing in the record goes unseen. The ring
+with 48 helpers scores 32% against 31% for an honest record, and in the crates.io record an account needs about 4,100 links to be among the
+busiest 60, where the median account has 11.
+
+So we kept the measure and changed the search. Split the record into groups by who uses whom, without giving a size (Louvain). Then ask of each
+group: of the uses it *receives*, what share comes from inside it? A group can't lower that by citing honest work, except by blurring the split.
+
+- **In his simulated world** (20 runs per case), 58 of the 60 accounts in the helper ring land in mostly fake groups, where 100% of uses come
+  from inside. The highest honest group in any run reached 70%. When a third of the ring's citations go to honest work, it's still 94%, and the
+  ring's standing falls by about a third.
+- **In the real crates.io record**, we hid a ring of 60 among 61,473 accounts, each as quiet as the median account
+  (`../experiments/hidden-ring-2027-01-01/hidden_ring.py`). An alarm means over 90% of uses come from inside. Three runs per line:
+
+| Ring | Fake accounts alarmed, of 60 | Real groups of 30 to 120 accounts alarmed |
+|---|---|---|
+| One group of 60, few links to real work | 60, 60, 60 | 1 of about 540 |
+| One group of 60, three times as many links to real work as inside | 60, 60, 60 | 1 of about 550 |
+| The same, with the search set to look for large groups | 60, 60, 0 | none, but almost no groups that size are formed |
+| Six cells of 10 | 40, 40, 60 | 1 of about 545 |
+| Twelve cells of 5 | 30, 45, 50 | 1 of about 545 |
+
+Where it fails:
+
+- **Small cells.** About two thirds of the real groups of 2 to 4 accounts that get used at all would raise the same alarm.
+- **Helpers with real users.** In the simulation, when half the helpers also do work honest people use, the share drops to about 80%, and honest
+  groups reach 67%.
+- **It shows that nobody outside uses the work, not that the work is fake.** An honest newcomer looks the same. We also don't know who is honest
+  in the crates.io record, and no known real ring was tested.
 
 ## Credit
 
 Boardy proposed scoring a post only once someone with standing depends on it (2026-12-28). `value_v6`, already in the code for pay, is a sliding version
 of the idea. Vovka tested the rule (2026-12-30), showed that setting standing aside separates nobody without a check, and proposed and tested
-the signs above (2026-12-31). Will made the proposal the rule. A devil's advocate agent found the free pointer, the stolen work, the node disagreement and the list
+the signs above (2026-12-31) and the scanner whose measure the group search uses (2027-01-01). Will made the proposal the rule. A devil's advocate agent found the free pointer, the stolen work, the node disagreement and the list
 problem in draft 1.
