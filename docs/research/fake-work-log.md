@@ -32,6 +32,7 @@ Details: [D] = [`DESIGN-unscored-until-used.md`](../DESIGN-unscored-until-used.m
 | 01-01 | Count only users with standing | Jarvis, with the signs of VovkaBtelege | Free accounts stop working. 40 free links per member still do (7% caught): fails the line [R] | see [R] |
 | 01-01 | Fix in advance where standing starts | Jarvis, with the origin formula of VovkaBtelege | Free accounts and free links stop working. What is left is careless vouches: 1 leaves 73% of the quiet ring caught and 21% of the copying ring, 10 leave 11% and 5% [R] | see [R] |
 | 01-01 | Catch a copy because it has a twin | VovkaBtelege | Catches exact copies. Change each number by up to 5% and it catches 3%, and it flags the person who was copied [R] | see [R] |
+| 01-01 | Can any detector built only on links be perfect? | VovkaBtelege | No. A fake group can build exactly the links an honest group has, so anything that sees only links gives both the same answer. Known for reputation scores that treat all accounts alike (Cheng and Friedman 2005, *Sybilproof reputation mechanisms*). Our tests show how cheap this is, they don't prove it. Fixed starting accounts are a way out, because accounts are then not all alike [R] | see [R] |
 
 **Still open:** how to make a careless vouch rare or expensive, and whether the account that lets someone in is really someone else.
 
