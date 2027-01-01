@@ -90,8 +90,8 @@ between accounts that share a package owner were left out of this data, so small
 gave the same counts as the first, with and without the copying ring. Last year's accounts were used in this morning's tests of other rules, so that year was new to these rules,
 not to us.
 
-Two single rules the search found in his simulated world, after he gave its consumers the real spread of links, do not carry over. Both flag 0% of his simulated
-newcomers:
+Two single rules the search found in his simulated world, after he gave its consumers the real spread of links, do not carry over. The first flags 0% of his simulated
+newcomers; he reported the second as robust there:
 
 | Rule | Real newcomers flagged, of the 1,315 |
 |---|---|
