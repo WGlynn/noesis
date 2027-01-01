@@ -113,6 +113,10 @@ Vovka took on the fake-work problem and found what condition 3 depends on. Statu
 - **Setting standing aside doesn't tell a ring from honest people.** The arithmetic is the same for both. A vouching cost that is simply spent
   has the same flaw: 20 accounts vouching for each other and 20 honest people came out equal at all nine costs we tried. Everything rests on
   a check that flags junk more often than honest work. At 9 to 1, that means junk above 10% and honest work below it.
+- **A penalty for vouching for a fake beats a cost that is simply spent** (2027-01-01), because it lands on fakes that are caught. It still needs the
+  check. In his model (gain 15 per honest newcomer, lose 50 per caught fake) a voucher who can't tell them apart does best by vouching for nobody
+  once 27% of newcomers are fake. A ring's own voucher who mixes two honest newcomers with each fake is gone after about 8 rounds if 80% of fakes
+  are caught. At 50% it's still there after 200 rounds in 82% of runs. Whether vouching should pay standing at all is not decided.
 - **"The code runs" is not that check.** Trivial working code passes it.
 - **Signs in the record of who used whose work, and when.** He simulated 240 authors over 60 months and compared a ring of 12 with an honest
   team of 12. The useful sign was density: too many of the group's uses come from inside the group. "Used once or never" pointed the wrong
@@ -197,5 +201,6 @@ flagged with it. Not tested: openers with more than 100 users, a ring that grows
 
 Boardy proposed scoring a post only once someone with standing depends on it (2026-12-28). `value_v6`, already in the code for pay, is a sliding version
 of the idea. Vovka tested the rule (2026-12-30), showed that setting standing aside separates nobody without a check, and proposed and tested
-the signs above (2026-12-31) and the scanner whose measure the group search uses (2027-01-01), and saw that small cells have to be treated like newcomers. Will made the proposal the rule. A devil's advocate agent found the free pointer, the stolen work, the node disagreement and the list
-problem in draft 1.
+the signs above (2026-12-31), the scanner whose measure the group search uses and the vouching penalty (2027-01-01). He also saw that small cells
+have to be treated like newcomers. Will made the proposal the rule. A devil's advocate agent found the free pointer, the stolen work, the node
+disagreement and the list problem in draft 1.
