@@ -1,0 +1,14 @@
+made_for_ring,rule
+B_closed,citerprov <= 0.409286 AND cit_S >= 4
+A_loud,citerSsum >= 20 AND density >= 0.0833333 AND citerage <= 974.333
+G_cam,citerindeg >= 19.544 AND root2 <= 0.25 AND recip <= 0.00490196 AND citeragemin >= 458
+G_cam,citerSsum >= 5 AND root2 <= 0.25 AND citerindeg >= 7.61905 AND myage >= 15
+G_cam,cit_S >= 1 AND citerindeg >= 5.17778 AND root2 <= 0.25
+D_cell,rootfrac <= 0.714286 AND root2 <= 0.5 AND citeroutdeg <= 12 AND overlap >= 0.0817514
+G_rnd,root2 <= 0.532609 AND cit_S >= 1 AND citerage <= 1391.75 AND rootfrac <= 0
+G_rnd,exttgt >= 1 AND root2 <= 0.424242 AND citerindeg >= 6.38462
+H_match,myage <= 534 AND citeroutdeg <= 25 AND citerSsum >= 5 AND rootfrac <= 0
+I_full,citerprov >= 0.73221 AND rootfrac <= 0 AND root2 <= 0.586767 AND citerage <= 1496.18
+I_deep,citerprov >= 0.817974 AND rootfrac <= 0.5 AND root2 <= 0.424242
+I_deep,out_deg <= 9 AND exttgt >= 1 AND root2 <= 0.266667 AND cit_S >= 1
+I_deep,citeroutdeg <= 29 AND citerage <= 1229.41 AND citerprov >= 0.849891 AND rootfrac <= 0

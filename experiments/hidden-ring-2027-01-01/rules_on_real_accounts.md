@@ -69,6 +69,9 @@ can be checked against real people. No names. Three signs (`cit_S`, `citerSsum`,
 
 ## One finished rule list, tested on a later year
 
+> **Correction, the same day: one free account per fake beats this list.** Give each fake one extra user, an ordinary new account nobody uses, and the catch on his quiet ring
+> goes from 100% to 0%. The pass below holds only for the rings exactly as he designed them. See the next section.
+
 Same day. VovkaBtelege's search ran with real accounts as the honest side on the three earlier dates only (30 runs). From the 267 rules it found, we kept one
 per ring kind: the one with the best worst-case catch that flags at most 1% of every honest group on each of those dates. Then the list was frozen
 ([`frozen_rules.csv`](frozen_rules.csv)) and used once on the last date, whose newcomers are all later accounts. Plan and pass lines were written first. 10 fresh ring draws.
@@ -100,6 +103,44 @@ newcomers; he reported the second as robust there:
 
 Each catches nearly all of his larger quiet rings, and less than a third of the ring that copies real accounts. The reason is the honest side: his simulated newcomers have an average `root2`
 of 0.89, and the real ones have a median of 0.
+
+## One free account per fake, and retraining against it
+
+We ran this attack after reporting the pass above. We should have run it before. Each fake gets one more user: a new account nobody uses, with the age and number of links of
+a real account nobody uses, linking to real packages. It costs nothing but the account. Last year, 10 ring draws, rules unchanged:
+
+| Ring kind | Frozen list, as designed | With one free account per fake |
+|---|---|---|
+| Quiet ring (`H_match`) | 100% | **0%** |
+| `B_closed` | 100% | 0% |
+| `I_full`, `I_deep` | 100% | 8 to 9% |
+| `G_iso`, `G_cam`, `G_rnd` | 100% | 72 to 83% |
+| `A_loud` | 100% | 86% |
+| Cells of 4 | 95% | 93% |
+
+Most of the rules ask that a fake have no user that nobody uses, or only old users. One free account breaks both.
+
+**Retraining.** VovkaBtelege proposed retraining on the real distributions. We ran his search again on the three earlier years with 0, 1 and 2 free accounts per fake in the training
+rings, froze the new list ([`retrained_rules.csv`](retrained_rules.csv)) and tested it on the last year, 5 ring draws. Pass line, written first: at most 5% of newcomers flagged and at
+least 50% of the quiet ring caught at each of 0, 1, 2 and 4 free accounts. Four was never trained on.
+
+| Free accounts per fake | Newcomers flagged | Quiet ring | His other seven larger kinds | Cells of 4 |
+|---|---|---|---|---|
+| 0 | 2.9% | 100% | 100% | 87% |
+| 1 | 2.8% | 41% | 100% | 90% |
+| 2 | 2.7% | 37% | 94 to 100% | 75% |
+| 4 | 2.5% | 30% | 88 to 100% | 0% |
+
+It **fails** the line because of the quiet ring. But retraining does help: on most kinds the rules now survive a trick that broke them. The ring that copies real accounts stays
+mostly unseen: 25% caught with no free accounts, 1 to 5% with them.
+
+**Calibrating his newest rules.** He asked for the distributions of four signs to set better thresholds: [`newcomer_distributions.out`](newcomer_distributions.out). Thresholds
+should be picked on the 786 earlier newcomers, because the 529 are the test. We picked them that way:
+
+- `root2` with `citerprov`, or `citerprov` with `citeragemin`: no thresholds catch any of the quiet ring while flagging at most 5% of each honest group.
+- All four together (`root2 <= 0.545`, `citerprov <= 0.818`, `citeragemin >= 800`, `in_deg <= 30`): 97 to 100% of the quiet ring, 2.5% of last year's newcomers flagged. With one free
+  account per fake: 14%.
+- On the ring that copies real accounts, the best four-sign rule caught 60% in one set of draws and 44% in another, flagging 4.3%. With one free account per fake: 7%.
 
 ## Does growing expose a fake group?
 
