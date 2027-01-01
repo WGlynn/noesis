@@ -41,7 +41,7 @@
   `internal/DESIGN-elastic-pow-money.md`. *De-risked: the mechanism + stability theorem already exist.*
 
 ### Deploy-coupled crypto (reference → live chain)
-- [ ] 🟡 lock-sig DEPLOY half (`verify_sig` + ed25519/PQ suite).
+- [ ] 🟡 lock-sig DEPLOY half (`verify_sig` + hash-based suite; no ed25519, NIST deprecated it 2026-12-30).
 - [ ] 🟡 on-VM single-use (k) + token-state.
 - [ ] 🟡 on-VM finalization program (header-`now` sourcing + fixtures).
 - [ ] 🟡 T7 #4 second half (witness syscalls + on-VM e2e).

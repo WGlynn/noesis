@@ -73,6 +73,32 @@ against P = NP, which breaks both.
 - **Information-theoretic pieces where they are cheap.** Shamir secret sharing for cold-key recovery: below the
   threshold, no amount of computation rebuilds the key. A proposed change to the wallet's recovery design.
 
+## Update, 2027-01-01: one family did weaken
+
+In December 2026 Anthropic and OpenAI said their models had found weaknesses in widely used public-key cryptography. The
+methods are not published, so nobody outside can check how deep they go. On 2026-12-30 NIST deprecated elliptic curves under
+384 bits, P-256 and Ed25519 included, and will disallow them after 2027-12-31; RSA and the larger curves are deprecated
+after 2028. NIST says it remains confident in its post-quantum standards. This is not P = NP. It is the likelier event
+named above: one family of math getting weaker.
+
+What it touches here:
+
+| Where | Scheme | Effect |
+|---|---|---|
+| Signatures and identity | hash-based (Lamport, XMSS) | not in the findings; that is not proof they are safe |
+| Content ids | SHA-256, fixed | not in the findings; still can't be swapped without a reset |
+| `interop/sage-receipts` | Ed25519, SAGE's own format | on the deprecated list; changes when SAGE changes it |
+| JUL clock design (`docs/DESIGN-M3-jul-economics.md` 2.1) | BLS12-381, a pairing curve, on paper only | reported among the first to replace; needs another scheme |
+| Export to EVM chains (internal plan, not built) | BLS12-381 or secp256k1 | both rest on curves of this kind |
+
+What follows: no new design here should rest on pairings or small curves. The two fixes above, tagged ids and ids bound
+under two unrelated hash families, are still designed and not built.
+
+Sources: [NIST, 2026-12-30](https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition),
+[Anthropic and OpenAI](https://www.anthropic.com/news/joint-statement-cryptography). The order of replacement, pairings
+among the first, is second-hand:
+[symbolic.software](https://symbolic.software/blog/2026-12-31-usg-post-quantum-follow-up/).
+
 ## Status
 
 | Item | Status |

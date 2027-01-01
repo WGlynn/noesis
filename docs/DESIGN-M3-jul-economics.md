@@ -215,6 +215,13 @@ places. Three are **deployed with tests**; one is a **documented principle**. Th
 (VibeSwap always runs on an underlying L1 whose validators supply an independent wall-clock; **Noesis is
 the base layer and has no L1 clock to borrow**), but they supply every ingredient Phase-2 needs, proven:
 
+> **Note, 2027-01-01: the BLS part needs replacing.** BLS12-381 is a pairing curve, and pairings are reported among the
+> first things to replace after the December 2026 findings (`research/threat-model-if-p-equals-np.md`, update of
+> 2027-01-01). The ratified idea, a median of the bonded committee's own clocks, does not depend on BLS. Proposed, not
+> decided: each finalizer signs its own reading with the hash-based key it already has, and the median is taken over those
+> signatures. The cost is size, since hash-based signatures don't add up into one. Wherever this document says
+> "BLS-aggregated" or "BLS-median", read it with this note.
+
 - **Committee-attested time via BLS threshold — the "whose clock" answer (spec + partial contract).**
   VibeSwap's bonded validator set attests canonical facts and aggregates them with a BLS12-381 threshold
   signature; misattestation against the canonical chain is slashable (50% bond) —

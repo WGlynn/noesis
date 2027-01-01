@@ -914,7 +914,7 @@
   281→282; PDF 14pp clean. **STATUS:** existence ✅ + single-use ✅ + control **call-site wired-inert** (the
   `verify_sig` body is the only deploy-coupled 🟡 remaining). **NEXT = DEPLOY half:** flip
   `CONTROL_BINDING_ACTIVE`, body → `verify_sig(owner=input.lock.args, msg=tx_digest, sig=auth)`, link a
-  sig-suite (ed25519 fast-path + PQ; `auth` is suite-agnostic opaque bytes); anti-theater: always-true
+  sig-suite (ed25519 fast-path + PQ; `auth` is suite-agnostic opaque bytes) [2027-01-01: no ed25519, NIST deprecated it; hash-based only]; anti-theater: always-true
   `verify_sig` ⇒ control regression RED. Then on-VM single-use (k) · learned-v(S)-on-real-labels (THE moat).
 - **2026-06-19 (x)** — BUILT (pom-roadmap-advance fire): the **lock-sig step-2 inert shape** —
   `TokenTx::spend_is_authorized(input, auth, tx_digest)` (`node/src/runtime.rs`), the deploy-independent
@@ -947,7 +947,7 @@
   `verify(owner_pubkey, digest, sig)` holds where **owner_pubkey is the consensus-derived `lock.args` of
   the EXISTING finalized cell** (sourced from the existence check, NEVER producer-supplied) ⇒ an attacker
   cannot substitute their own key (dont-let-attacker-choose-critical-input class). At the reference layer
-  use a real-but-simple signature scheme (ed25519-dalek IF already in-tree, else a modeled keypair) so the
+  use a real-but-simple signature scheme (ed25519-dalek IF already in-tree, else a modeled keypair) [2027-01-01: no ed25519, see above] so the
   structure is TESTABLE now; the on-VM lock script (Lamport/Schnorr per quantum-proficiency) is the
   drop-in at deploy. Closes existence→control as STRUCTURE: existence (real cell) ∧ control (owner
   authorized) ∧ single-use (no double-spend) = the spend trifecta, all consensus-keyed. **Build contract

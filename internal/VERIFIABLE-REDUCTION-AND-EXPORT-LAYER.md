@@ -87,6 +87,7 @@ Front-run caution DROPPED (see memory feedback_structural-honesty-cannot-be-fron
 - NonceRegistry (replay) — not built.
 
 **THE FORK (decides ships-today vs waits) — AWAITING WILL'S PICK:**
+- **Note, 2027-01-01:** both options below rest on curves (a pairing curve, a 256-bit curve) of the kind being retired after the December 2026 findings. Pick neither before rereading `research/threat-model-if-p-equals-np.md`, update of 2027-01-01.
 - **BLS12-381 threshold** (reuses the shipped BLS registry, elegant) but on-chain BLS verify needs EIP-2537 precompile — NOT on most EVM chains until ~Q3 2026 (CKB native).
 - **secp256k1 multisig** (each signer ECDSA-signs; contract checks M-of-N via native `ecrecover`) — ships on EVERY EVM chain TODAY, cheap, no precompile; needs a lighter secp256k1 signer registry (not the BLS one).
 - **Jarvis recommendation: secp256k1-multisig v1 (ships now on ETH), BLS-threshold v2 upgrade.**
