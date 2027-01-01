@@ -149,7 +149,8 @@ Vovka took on the fake-work problem and found what condition 3 depends on. Statu
   (`../experiments/hidden-ring-2027-01-01/openings_per_month.py`). But a ring of 20 accounts can stay under an alarm at 3 and still let in 40 fakes
   a month. All of crates.io had about 169 such first uses a month in the record's last year. Not tested: whether a ring limited like this keeps
   growing once its fakes can let others in.
-- **Rules learned on some rings catch part of a ring they never saw, and the group search catches a ring that fools the rules** (2027-01-01). Vovka let a
+- **Rules learned on some rings catch part of a ring they never saw** (2027-01-01; an earlier version added that the group search catches what
+  fools the rules, which fails for a ring that copies real accounts, see below). Vovka let a
   program try 400,000 random rules built from 20 signs on nine kinds of made-up ring, and kept those that flag at most 1% of honest accounts. Used
   together on his quiet ring, which those rules had not seen, they catch 53% of its fakes and flag 3.8% of honest newcomers (20 worlds).
   **Corrected the same day:** that 3.8% was too low. Our test dropped rules that did badly on the same honest newcomers it then counted. With rules
@@ -163,6 +164,11 @@ Vovka took on the fake-work problem and found what condition 3 depends on. Statu
   at four dates, five runs each. Result: 100% caught, 24% of real newcomers flagged (13% to 40%). Tried afterwards, so not a pass: let the rules
   vote and flag only accounts many rules agree on. That averages 51% caught and 4.3% flagged, but it swings from 4% to 100% between runs, and a ring
   that copies honest accounts drops to 7% caught. The rings are still made up; only the honest side is real
+  (same file as below).
+- **His repaired search passes, and a ring that copies real accounts gets past it** (2027-01-01). He found his cut-offs had been set too low and used
+  one best rule per ring kind. On real accounts, with the ring left out: 87% caught, 2.3% of real newcomers flagged, inside the same pass lines. Then we
+  built a ring that copies the ages, users and links of real crates.io accounts: 19% caught if the rules never saw that kind, 86% (4.1% flagged) if
+  they had. The group search finds none of it. So a check can learn known kinds of ring; a careful new kind still gets in
   (`../experiments/hidden-ring-2027-01-01/rules_on_real_accounts.md`).
 - **"The code runs" is not that check.** Trivial working code passes it.
 - **Signs in the record of who used whose work, and when.** He simulated 240 authors over 60 months and compared a ring of 12 with an honest

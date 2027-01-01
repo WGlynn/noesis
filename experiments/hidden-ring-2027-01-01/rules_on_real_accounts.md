@@ -28,6 +28,35 @@ the careful ring.
 We said his rules catch 53% of an unseen ring and flag 3.8% of honest newcomers in his simulated world. Rules had been dropped for doing badly on the
 same newcomers used for that count, which makes the 3.8% too low. In 20 new worlds: 50% and 4.1% the old way, 57% and 7.6% done properly.
 
+## Second test, the same day: his repaired search
+
+VovkaBtelege found that his search never tried high enough cut-offs: they were quantiles over all honest accounts, and most of those have no users. He
+added cut-offs from the non-zero values and used one best rule per ring kind instead of every passing rule. Same pass lines, written before the run,
+new random splits, 20 runs. The ring left out is never seen by the rules used on it.
+
+| | Quiet ring caught | Real newcomers flagged |
+|---|---|---|
+| Best rules of the other eight kinds | 87% (13 to 100) | 2.3% (0 to 5.3) |
+| His single sign "my users use 12 or more accounts on average" | 94% | 80% |
+
+The best rules together **pass**. The single sign works in his made-up world (87% and 0%) and not here: real newcomers' users already use a median of
+21 to 35 accounts (`crates_numbers.out`).
+
+## Then we attacked the pass: a ring that copies real accounts
+
+The quiet ring's ages and link counts were made up, so rules can learn those. We built one whose openers, helpers and fakes copy the ages, numbers of
+users and numbers of links of real crates.io accounts, with the same kinds of users. It needs 8 to 9 extra accounts per fake. 20 runs, added after
+the pass.
+
+| | Copying ring caught | Real newcomers flagged |
+|---|---|---|
+| Best rules, ring never seen | 19% (0 to 66) | 2.1% |
+| Best rules, after training on another ring of this recipe | 86% (48 to 100) | 4.1% |
+| Group search (`copy_ring_groups.py` method), 5 runs | 0% | not comparable: it raised no alarm at all |
+
+So: rules catch the kinds of ring they have seen, and no check we have catches a careful ring nobody has seen. The group search found our earlier,
+simpler copying ring (97 to 100 of 100). It doesn't find this one, because these accounts use many real packages and blend into the real groups.
+
 ## Limits
 
 The rings are made up, so 100% caught says little about a real ring. A "real newcomer" is assumed honest; some may not be. Overlap between users is
