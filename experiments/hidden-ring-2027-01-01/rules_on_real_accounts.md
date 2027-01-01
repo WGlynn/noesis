@@ -67,6 +67,29 @@ accounts it uses and its age in days since its first link. No names. The table b
 [`real_newcomers_20_signs.csv`](real_newcomers_20_signs.csv) has the 1,315 real newcomers from the four dates with the value of each of VovkaBtelege's 20 signs, in his order, so a rule
 can be checked against real people. No names. Three signs (`cit_S`, `citerSsum`, `Sconc`) rest on our assumption that accounts with 10 or more users have standing.
 
+## One finished rule list, tested on a later year
+
+Same day. VovkaBtelege's search ran with real accounts as the honest side on the three earlier dates only (30 runs). From the 267 rules it found, we kept one
+per ring kind: the one with the best worst-case catch that flags at most 1% of every honest group on each of those dates. Then the list was frozen
+([`frozen_rules.csv`](frozen_rules.csv)) and used once on the last date, whose newcomers are all later accounts. Plan and pass lines were written first. 10 fresh ring draws.
+
+| Last year, 529 real newcomers | |
+|---|---|
+| Real newcomers flagged | 2.3% (2.1 to 2.5) |
+| Established accounts / everyone else flagged | 0.2% / 0.1% |
+| His quiet ring | 99.7% caught |
+| His other seven larger ring kinds | 100% caught |
+| His cells of 4 | 94.6% caught, see below |
+| The ring that copies real accounts, never seen by the rules | **9.4% caught** |
+
+It **passes** the same lines as before (at most 5% flagged, at least 50% of the quiet ring). Two warnings. No rule for the copying ring met the 1% limit and caught half
+of it on every date, so the list has none, and that hole stays open. And the number for cells of 4 is not evidence that small honest teams are safe: links
+between accounts that share a package owner were left out of this data, so small honest teams are mostly missing from it.
+
+[`frozen_rules_check.py`](frozen_rules_check.py) recounts the flagged newcomers from the published list (without rings added). A second program written separately
+gave the same counts as the first, with and without the copying ring. Last year's accounts were used in this morning's tests of other rules, so that year was new to these rules,
+not to us.
+
 ## Does growing expose a fake group?
 
 VovkaBtelege's argument: a cell of 2 to 4 fakes is harmless, it has to grow to matter, and growing makes it link to itself so much that a scanner sees it.

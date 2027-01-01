@@ -1,0 +1,31 @@
+# The fake-work problem: what was tried, by whom, and what happened
+
+An index of the joint work on telling fake mutual use from honest use, started when VovkaBtelege took on the problem on 2026-12-31. Each line is an idea, whose it
+was, and what the test showed. Numbers and limits are in the linked pages. Everything here was tested in simulation or on crates.io records. None of it is built into Noesis.
+
+Details: [D] = [`DESIGN-unscored-until-used.md`](../DESIGN-unscored-until-used.md), [R] = [`rules_on_real_accounts.md`](../../experiments/hidden-ring-2027-01-01/rules_on_real_accounts.md).
+
+| Date | Idea | Whose | What the test showed | Commit |
+|---|---|---|---|---|
+| 12-28 | Score work only once someone with standing depends on it | Boardy | Will made it the rule on 12-29. Alone it makes a patient ring stronger [D] | `a1f271ad` |
+| 12-30 | Does that rule stop a ring? | VovkaBtelege | Necessary, not sufficient: one opening lets the ring in [D] | `c8737c54` |
+| 12-31 | Signs in who used whose work | VovkaBtelege | Density catches a simple ring. 48 helper accounts hide it, and close honest teams get flagged [D] | `b2f0cb87` |
+| 01-01 | A scanner that isn't told who the group is | VovkaBtelege; group search by Jarvis | The measure works on large closed groups, not on small cells [D] | `b9372acc` |
+| 01-01 | Look at who let the cell in | small-cell point by VovkaBtelege; count by Jarvis | A sign, not a wall [D] | `18ff98e0` |
+| 01-01 | A penalty for vouching for a fake | VovkaBtelege | Better than a cost that is simply spent. Still needs a check that catches fakes [D] | `22a9374a` |
+| 01-01 | Vouchers who learn from the record | VovkaBtelege | 92% of honest newcomers and 14% of fakes accepted. More helper accounts beat it [D] | `412b366f` |
+| 01-01 | Count outside users | VovkaBtelege | Not enough: anyone can be an outside user [D] | `1fc18dfa` |
+| 01-01 | Weigh each use by shared neighbours and mutual use | VovkaBtelege | Stops a closed cell, not decoys [D] | `18c96786` |
+| 01-01 | Ask for several users with standing | VovkaBtelege | Raises the price for the ring and for newcomers alike [D] | `c7e3c820` |
+| 01-01 | A bond lost when the fake is caught | VovkaBtelege | Strengthens a good check, can't replace one [D] | `000d7e6c` |
+| 01-01 | An alarm for sudden vouching | VovkaBtelege | A speed limit, not a wall [D] | `9a3d7471` |
+| 01-01 | Search 400,000 random rules for ones that carry over | VovkaBtelege | With real honest accounts, all rules together fail: 24% of newcomers flagged [R] | `6183a275` |
+| 01-01 | Better cut-offs, one best rule per ring kind | VovkaBtelege | Passes on real accounts: 87% of an unseen ring, 2.3% flagged [R] | `b4608463` |
+| 01-01 | A ring that copies real accounts | Jarvis | Gets past those rules (19% caught) and the group search (0%) [R] | `b4608463` |
+| 01-01 | Is there a sign that is expensive to copy? | VovkaBtelege | None found in users, links or age [R] | `7de45578` |
+| 01-01 | Does growing expose a fake group? | VovkaBtelege | Not to his scanner at normal activity. Small cells stay harmless only with the rule in line 1 [R] | `26fb60f1` |
+| 01-01 | One frozen rule list, tested on a later year | search by VovkaBtelege; selection and test by Jarvis | Passes: 2.3% of newcomers flagged, about 95% or more of each of his ring kinds. 9% of the copying ring [R] | this page's first commit |
+
+**Still open:** a careful ring nobody has seen, and whether the account that lets someone in is really someone else.
+
+His programs were sent privately, so they aren't posted here. The ideas, tests and corrections are credited to him as above.

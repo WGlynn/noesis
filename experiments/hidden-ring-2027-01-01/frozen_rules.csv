@@ -1,0 +1,10 @@
+made_for_ring,rule
+A_loud,density >= 0.0014245 AND citerprov <= 0
+B_closed,density >= 0.0014245 AND citerprov <= 0
+G_iso,citerSsum >= 5 AND root2 <= 0.263158 AND citeragemin >= 25 AND citerindeg >= 19.7561
+D_cell,recip >= 0.00531915 AND out_deg <= 6 AND citeragemin <= 193
+G_cam,citerSsum >= 5 AND root2 <= 0.263158 AND citeragemin >= 25 AND citerindeg >= 19.7561
+G_rnd,out_deg <= 13 AND citerindeg >= 11.6621 AND exttgt >= 1 AND root2 <= 0.45283
+H_match,rootfrac <= 0 AND citeroutdeg <= 22 AND citerindeg >= 6.42857 AND myage <= 519
+I_full,rootfrac <= 0 AND citerSsum >= 5 AND root2 <= 0.428571
+I_deep,rootfrac <= 0 AND citerSsum >= 5 AND root2 <= 0.428571
