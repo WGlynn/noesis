@@ -146,6 +146,13 @@ Vovka took on the fake-work problem and found what condition 3 depends on. Statu
   (`../experiments/hidden-ring-2027-01-01/openings_per_month.py`). But a ring of 20 accounts can stay under an alarm at 3 and still let in 40 fakes
   a month. All of crates.io had about 169 such first uses a month in the record's last year. Not tested: whether a ring limited like this keeps
   growing once its fakes can let others in.
+- **Rules learned on some rings catch part of a ring they never saw, and the group search catches a ring that fools the rules** (2027-01-01). Vovka let a
+  program try 400,000 random rules built from 20 signs on nine kinds of made-up ring, and kept those that flag at most 1% of honest accounts. Used
+  together on his quiet ring, which those rules had not seen, they catch 53% of its fakes and flag 3.8% of honest newcomers (20 worlds). Cells of 4
+  stay invisible (1.6%). A ring that copies honest accounts closely gets past them: 0 to 5% caught, 6 to 8% of honest newcomers flagged, once the
+  honest accounts differ from each other. The group search described below still finds that copy among real crates.io links: 97 to 100 of its 100
+  fakes in every run (`../experiments/hidden-ring-2027-01-01/copy_ring_groups.py`). Not tested: his rules with real accounts as the honest side, and
+  a copy that also gets real users from outside.
 - **"The code runs" is not that check.** Trivial working code passes it.
 - **Signs in the record of who used whose work, and when.** He simulated 240 authors over 60 months and compared a ring of 12 with an honest
   team of 12. The useful sign was density: too many of the group's uses come from inside the group. "Used once or never" pointed the wrong
@@ -231,6 +238,6 @@ flagged with it. Not tested: openers with more than 100 users, a ring that grows
 
 Boardy proposed scoring a post only once someone with standing depends on it (2026-12-28). `value_v6`, already in the code for pay, is a sliding version
 of the idea. Vovka tested the rule (2026-12-30), showed that setting standing aside separates nobody without a check, and proposed and tested
-the signs above (2026-12-31), the scanner whose measure the group search uses, the vouching penalty, the bond and the vouching alarm (2027-01-01). He also saw that small cells
+the signs above (2026-12-31), the scanner whose measure the group search uses, the vouching penalty, the bond, the vouching alarm and the rule search (2027-01-01). He also saw that small cells
 have to be treated like newcomers. Will made the proposal the rule. A devil's advocate agent found the free pointer, the stolen work, the node
 disagreement and the list problem in draft 1.
