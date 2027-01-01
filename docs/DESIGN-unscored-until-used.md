@@ -125,6 +125,9 @@ Vovka took on the fake-work problem and found what condition 3 depends on. Statu
   honest newcomers and 9% of fakes, and 100 decoy accounts only raised that to 25%. But a ring of the same 17 accounts gets 94% of its fakes accepted,
   more than the honest newcomers (90%), if each account cites the fake once and the fake never cites back. So it matters who the users are. This
   rule already counts only users with standing. Vouchers who count only those haven't been tested.
+- **Discounting shared neighbours and mutual use stops a closed cell, not decoys** (2027-01-01). Vovka proposed weighting each use that way. We tried a
+  simple version: a cell of 4 that only uses itself counts for nothing, but 15 decoys that each use the fake once, and are never used back, keep
+  almost all their weight (14.8 of 15). It doesn't replace asking whether the user has standing.
 - **"The code runs" is not that check.** Trivial working code passes it.
 - **Signs in the record of who used whose work, and when.** He simulated 240 authors over 60 months and compared a ring of 12 with an honest
   team of 12. The useful sign was density: too many of the group's uses come from inside the group. "Used once or never" pointed the wrong
@@ -152,7 +155,8 @@ Then we attacked it, 100 runs per case, with each limit set so that about 1 in 1
 Partly: a large ring that no outsider uses, yes in these tests; small cells, no. All rings here are made up, and nothing here is built.
 
 Vovka answered with a scanner that isn't told who the group is. It takes the 60 busiest accounts and measures how much of their activity stays
-among them. The measure is the useful part. The place it looks is not: a ring that isn't the busiest thing in the record goes unseen. The ring
+among them. The measure is the useful part. The place it looks is not: a ring that isn't the busiest thing in the record goes unseen. In his
+simulation, 15 accounts are always caught when they make 25% of all activity and never at 10%. The ring
 with 48 helpers scores 32% against 31% for an honest record, and in the crates.io record an account needs about 4,100 links to be among the
 busiest 60, where the median account has 11.
 
