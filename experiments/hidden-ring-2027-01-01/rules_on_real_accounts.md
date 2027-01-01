@@ -267,6 +267,47 @@ the target: over 80% of honest newcomers. **It misses on both sides** ([`utility
 Downloads aren't in our data, and anyone can make them. Quotas, a stake, probation and entry by recognition are also specified together, not built, in Prost's
 [paper of 20 November 2026](https://arxiv.org/abs/2611.27625).
 
+## Lock the voucher's capacity unless somebody else uses the newcomer
+
+VovkaBtelege's answer to the open question: a vouch takes one unit of the voucher's capacity. It comes back 14 days after anybody other than the voucher uses the newcomer. If nobody does within 60 days, it comes back only after a
+year. **It doesn't stop a ring** ([`organic_signal.py`](organic_signal.py), [output](organic_signal.out)).
+
+- **Honest newcomers:** 26 of last year's 47 (55%) are used by anybody else within 60 days. Over the whole record it is 79%, but most of those (73% of all) already had another user before the vouch. He hoped for a high number.
+- **Honest vouchers are fine.** With a capacity of 3, 3% of first vouches find the voucher empty. So the rule costs honest people little.
+- **The ring gives the signal itself.** "Anybody" includes one free account that uses every fake. All 160 accounts are in on day 4 at a capacity of 3.
+- **It wouldn't lock even without a signal.** Every account that gets in brings its own fresh capacity: still day 4. A limit only works if it counts along the whole chain back to a start.
+- **The stricter reading:** the signal must come from an account with standing. Then free accounts don't help, but two careless vouches for two members can confirm each other, and only 6% of last year's newcomers get that signal
+  within 60 days (41% of the whole record within a year).
+
+## Room that comes back every year, with a part kept for newcomers
+
+The limit above fails because early arrivals use up the room for good. So let the room come back every year, as VovkaBtelege proposed for vouching. Pass lines, written first: in each of three years at least 90% of the newcomers who have a
+route back to a start are paid at least once, and ten careless vouches take at most 10% of all uses paid. Starts are fixed before the three years begin. Accounts that were in with standing by then have no limit. Settings were compared
+on an earlier window (starts fixed six years before the end of the record), then run on the last three years.
+
+**A plain yearly limit misses.** On the earlier window no limit met both lines: big enough for newcomers (30) was too much for a ring (15 to 21%).
+
+**A small room kept for newcomers looked like a pass.** Every later account gets room for 3 uses a year, plus 2 that only newcomers' uses can take. On the last three years 100%, 100% and 98% of newcomers with a route were paid, and ten
+careless vouches could take about 2%. Then it was attacked, and **it doesn't hold** ([`room_back.py`](room_back.py), [output](room_back.out)).
+
+| What goes wrong | Last three years |
+|---|---|
+| A ring that picks its targets: ten careless vouches by the later accounts newcomers depend on most (chosen with hindsight) | 87%, 71%, 78% of newcomers with a route still paid |
+| The same with ten random later accounts | 100%, 97%, 97% |
+| Uses made by accounts that came later, paid | 17%, 17%, 15% |
+| All uses paid, played for six years from the earlier start | 85%, 58%, 47%, 37%, 29%, 25% |
+| Only the starts have no limit, instead of all early accounts | earlier window: 79% of newcomers in year one, a miss. Last three years: 17 to 30% of all uses paid |
+
+- **It leans on a permanent privilege.** Early accounts have no limit, forever, and nobody who comes later can join them. That clashes with Noesis principles: no privileged deals, and the same credit for the same work whenever it comes.
+  A ring that owns or buys one early account has no limit either.
+- **"Passed on the last three years" is weak.** Those years had been looked at for other rules, and a second program found that all 20 settings we listed would have passed there.
+- **Mistakes add up.** A careless vouch that nobody notices is worth 5 uses again every year.
+
+The parts are known: limits that refill are in Raph Levien's [2004 thesis draft](http://www.levien.com/thesis/compact.pdf), and giving newcomers a better chance is in [BitTorrent](https://www.bittorrent.org/beps/bep_0003.html).
+
+**What all these tests have in common.** To these rules, a fake looks exactly like a newcomer. So every rule that holds a fake back holds back honest people who come later. That is our reading of the results, not a proof. If it is
+right, the next thing to try isn't another limit on vouching. It is something that tells the two apart afterwards: the work itself, or pay that can still be cancelled when a fake is found.
+
 ## Catch a copy because it is identical
 
 VovkaBtelege's next idea: a fake that copies a real account's numbers has a twin, so flag accounts whose numbers are nearly the same as somebody else's. To get past that, he argues, a fake needs its own honestly built
