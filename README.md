@@ -193,5 +193,10 @@ determinism comes from canonical fixed-point arithmetic.
 
 ## License
 
-Proprietary and confidential during the pre-release period. See [`LICENSE`](LICENSE). An open-source
-license will be designated at public release.
+Noesis is in the public domain, under the [Unlicense](LICENSE): anyone may copy, change, use or sell it,
+for any purpose, without asking.
+
+One part comes from other people and keeps its own license: the sparse Merkle tree in
+[`onchain/vendor/sparse-merkle-tree`](onchain/vendor/sparse-merkle-tree) is Nervos's, under the MIT license.
+The Deep Funding data our tests were trained on is not in this repo; its source and license are recorded in
+[`data/deepfunding/PROVENANCE.md`](data/deepfunding/PROVENANCE.md).

@@ -1,0 +1,8 @@
+5871 accounts let in, 2745 of them have 10 or more users
+their opener counts: median 0, 99th percentile 12, largest [53, 49, 46, 23, 23]
+brute force (count, accounts lost when removed): [(53, 53), (49, 49), (46, 46), (10, 10), (10, 10), (1, 1), (1, 1)]
+ 1 bought openers, 10 draws: count of each median 60, min 60, max 65 | real accounts at or above that median: 0 of 2745 (0.0%)
+ 3 bought openers, 10 draws: count of each median 21, min 18, max 22 | real accounts at or above that median: 9 of 2745 (0.3%)
+ 6 bought openers, 10 draws: count of each median 10, min 9, max 25 | real accounts at or above that median: 43 of 2745 (1.6%)
+10 bought openers, 10 draws: count of each median 6, min 6, max 15 | real accounts at or above that median: 100 of 2745 (3.6%)
+20 bought openers, 10 draws: count of each median 3, min 3, max 14 | real accounts at or above that median: 226 of 2745 (8.2%)

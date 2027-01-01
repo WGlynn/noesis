@@ -6,6 +6,9 @@ issue has agreed the direction; small fixes (docs, tests, typos) can go straight
 Reviews check each change against the discipline below. The one that matters most is
 honest scope: say what is demonstrated and what is only designed.
 
+Noesis is in the public domain under the [Unlicense](LICENSE). By contributing, you agree that your
+contribution is too. Credit still counts here: say whose work it is, and keep it visible.
+
 ## Build & test
 
 ```bash
