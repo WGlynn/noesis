@@ -124,10 +124,16 @@ Vovka took on the fake-work problem and found what condition 3 depends on. Statu
 - **Counting a newcomer's outside users isn't enough, because anyone can be an outside user** (2027-01-01). His next version learned to accept 89% of
   honest newcomers and 9% of fakes, and 100 decoy accounts only raised that to 25%. But a ring of the same 17 accounts gets 94% of its fakes accepted,
   more than the honest newcomers (90%), if each account cites the fake once and the fake never cites back. So it matters who the users are. This
-  rule already counts only users with standing. Vouchers who count only those haven't been tested.
+  rule already counts only users with standing. The last point in this list tests that.
 - **Discounting shared neighbours and mutual use stops a closed cell, not decoys** (2027-01-01). Vovka proposed weighting each use that way. We tried a
   simple version: a cell of 4 that only uses itself counts for nothing, but 15 decoys that each use the fake once, and are never used back, keep
   almost all their weight (14.8 of 15). It doesn't replace asking whether the user has standing.
+- **Asking for several users with standing raises the price for the ring and for the newcomer alike** (2027-01-01). Vovka's last version counts each
+  user by the square root of their standing and asks for a total. At his setting, empty accounts never pass, and a ring needs 4 average accounts
+  where this rule asks for one. But nothing is used up, so the same accounts can pass any number of fakes. The square root also rewards splitting:
+  9 weak accounts get through with 4.5 standing in total, where 4 average ones need 12. And few honest newcomers have that many users. On
+  crates.io, 7.9% of packages get one unrelated user within a year, 1.3% get four and 0.4% get twelve
+  (`../experiments/hidden-ring-2027-01-01/users_needed.py`). How many to ask for is not decided.
 - **"The code runs" is not that check.** Trivial working code passes it.
 - **Signs in the record of who used whose work, and when.** He simulated 240 authors over 60 months and compared a ring of 12 with an honest
   team of 12. The useful sign was density: too many of the group's uses come from inside the group. "Used once or never" pointed the wrong
