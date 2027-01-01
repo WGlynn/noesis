@@ -1,0 +1,36 @@
+honest side, limit on everybody, all uses known at once
+  year -0 limit   10: newcomers served first 54/54, served last 0/54 | all honest uses paid 5% of 64055, the most 347 starts can ever pay 5%
+  year -0 limit   30: newcomers served first 54/54, served last 0/54 | all honest uses paid 15% of 64055, the most 347 starts can ever pay 16%
+  year -0 limit  100: newcomers served first 54/54, served last 0/54 | all honest uses paid 49% of 64055, the most 347 starts can ever pay 54%
+  year -0 limit  200: newcomers served first 54/54, served last 54/54 | all honest uses paid 74% of 64055, the most 347 starts can ever pay 100%
+  year -0 limit  500: newcomers served first 54/54, served last 54/54 | all honest uses paid 89% of 64055, the most 347 starts can ever pay 100%
+  year -0 limit 1000: newcomers served first 54/54, served last 54/54 | all honest uses paid 98% of 64055, the most 347 starts can ever pay 100%
+  year -1 limit   10: newcomers served first 26/26, served last 0/26 | all honest uses paid 6% of 46281, the most 310 starts can ever pay 7%
+  year -1 limit   30: newcomers served first 26/26, served last 0/26 | all honest uses paid 18% of 46281, the most 310 starts can ever pay 20%
+  year -1 limit  100: newcomers served first 26/26, served last 0/26 | all honest uses paid 61% of 46281, the most 310 starts can ever pay 67%
+  year -1 limit  200: newcomers served first 26/26, served last 26/26 | all honest uses paid 77% of 46281, the most 310 starts can ever pay 100%
+  year -1 limit  500: newcomers served first 26/26, served last 26/26 | all honest uses paid 93% of 46281, the most 310 starts can ever pay 100%
+  year -1 limit 1000: newcomers served first 26/26, served last 26/26 | all honest uses paid 99% of 46281, the most 310 starts can ever pay 100%
+  year -2 limit   10: newcomers served first 28/30, served last 0/30 | all honest uses paid 7% of 36043, the most 274 starts can ever pay 8%
+  year -2 limit   30: newcomers served first 28/30, served last 0/30 | all honest uses paid 21% of 36043, the most 274 starts can ever pay 23%
+  year -2 limit  100: newcomers served first 28/30, served last 28/30 | all honest uses paid 67% of 36043, the most 274 starts can ever pay 76%
+  year -2 limit  200: newcomers served first 28/30, served last 28/30 | all honest uses paid 81% of 36043, the most 274 starts can ever pay 100%
+  year -2 limit  500: newcomers served first 28/30, served last 28/30 | all honest uses paid 96% of 36043, the most 274 starts can ever pay 100%
+  year -2 limit 1000: newcomers served first 28/30, served last 28/30 | all honest uses paid 100% of 36043, the most 274 starts can ever pay 100%
+  year -3 limit   10: newcomers served first 24/25, served last 0/25 | all honest uses paid 7% of 26800, the most 214 starts can ever pay 8%
+  year -3 limit   30: newcomers served first 24/25, served last 0/25 | all honest uses paid 22% of 26800, the most 214 starts can ever pay 24%
+  year -3 limit  100: newcomers served first 24/25, served last 23/25 | all honest uses paid 71% of 26800, the most 214 starts can ever pay 80%
+  year -3 limit  200: newcomers served first 24/25, served last 24/25 | all honest uses paid 84% of 26800, the most 214 starts can ever pay 100%
+  year -3 limit  500: newcomers served first 24/25, served last 24/25 | all honest uses paid 98% of 26800, the most 214 starts can ever pay 100%
+  year -3 limit 1000: newcomers served first 24/25, served last 24/25 | all honest uses paid 100% of 26800, the most 214 starts can ever pay 100%
+share of honest uses paid | most units a ring of 60 members and 100 fakes takes at 1, 2, 3, 5, 10 careless accounts (5 draws) | if it owns one old account instead
+  limit  10 on everybody: 5.0% | 10  20  30  50  100 | 10
+  limit 100 on everybody: 49.3% | 100  200  300  500  1000 | 100
+  limit  10 only on accounts later than 1 year(s) ago: 99.7% | 10  20  26  48  98 | 1600
+  limit 100 only on accounts later than 1 year(s) ago: 99.7% | 100  200  260  480  980 | 16000
+  limit  10 only on accounts later than 3 year(s) ago: 98.6% | 10  20  22  46  86 | 1600
+  limit 100 only on accounts later than 3 year(s) ago: 99.5% | 100  200  220  460  860 | 16000
+a ring that fills the room first, limit 10, last year, best routing
+  1 careless accounts: 1.3 of 54 uses lost on average, worst draw 7
+  3 careless accounts: 3.5 of 54 uses lost on average, worst draw 9
+  10 careless accounts: 13.0 of 54 uses lost on average, worst draw 18

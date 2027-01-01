@@ -1,0 +1,33 @@
+last year's newcomers with a user that has standing: 47
+   from the vouch on      , mild distance: N=1:  23%  N=2:   4%  N=3:   0%  N=5:   0%
+   from the vouch on      , no shared dependency, 200 most used left out: N=1:   9%  N=2:   0%  N=3:   0%  N=5:   0%
+   from the vouch on      , no shared dependency: N=1:   0%  N=2:   0%  N=3:   0%  N=5:   0%
+   from the vouch on      , mild distance, confirming account has standing itself: N=1:   6%  N=2:   0%  N=3:   0%  N=5:   0%
+   earlier users count too, mild distance: N=1:  40%  N=2:  11%  N=3:   2%  N=5:   0%
+   earlier users count too, no shared dependency, 200 most used left out: N=1:  17%  N=2:   2%  N=3:   0%  N=5:   0%
+   earlier users count too, no shared dependency: N=1:   0%  N=2:   0%  N=3:   0%  N=5:   0%
+   earlier users count too, mild distance, confirming account has standing itself: N=1:   6%  N=2:   0%  N=3:   0%  N=5:   0%
+  of them, vouched for at least 60 days before the end of the record: 38
+   from the vouch on      , mild distance: N=1:  26%  N=2:   3%  N=3:   0%  N=5:   0%
+   from the vouch on      , no shared dependency, 200 most used left out: N=1:   8%  N=2:   0%  N=3:   0%  N=5:   0%
+   from the vouch on      , no shared dependency: N=1:   0%  N=2:   0%  N=3:   0%  N=5:   0%
+   from the vouch on      , mild distance, confirming account has standing itself: N=1:   5%  N=2:   0%  N=3:   0%  N=5:   0%
+   earlier users count too, mild distance: N=1:  45%  N=2:   8%  N=3:   0%  N=5:   0%
+   earlier users count too, no shared dependency, 200 most used left out: N=1:  16%  N=2:   0%  N=3:   0%  N=5:   0%
+   earlier users count too, no shared dependency: N=1:   0%  N=2:   0%  N=3:   0%  N=5:   0%
+   earlier users count too, mild distance, confirming account has standing itself: N=1:   5%  N=2:   0%  N=3:   0%  N=5:   0%
+   of these 47, 26 have any second user at all within 60 days of the vouch
+whole record, accounts whose first user with standing came at least 60 days before the end: 1602
+   from the vouch on      , mild distance: N=1:  25%  N=2:   9%  N=3:   4%  N=5:   2%
+   from the vouch on      , no shared dependency, 200 most used left out: N=1:  17%  N=2:   6%  N=3:   2%  N=5:   1%
+   from the vouch on      , no shared dependency: N=1:   2%  N=2:   0%  N=3:   0%  N=5:   0%
+   from the vouch on      , mild distance, confirming account has standing itself: N=1:   4%  N=2:   1%  N=3:   0%  N=5:   0%
+   earlier users count too, mild distance: N=1:  65%  N=2:  44%  N=3:  29%  N=5:  11%
+   earlier users count too, no shared dependency, 200 most used left out: N=1:  50%  N=2:  28%  N=3:  17%  N=5:   5%
+   earlier users count too, no shared dependency: N=1:   5%  N=2:   1%  N=3:   0%  N=5:   0%
+   earlier users count too, mild distance, confirming account has standing itself: N=1:  13%  N=2:   2%  N=3:   0%  N=5:   0%
+ring that copies real accounts: share of fakes that do NOT graduate, 20 draws, at 1, 3 and 10 careless vouches
+   as it was    mild distance: N=1:  72%  68%  68% | N=2:  87%  85%  85% | N=3:  94%  93%  92% | N=5:  99%  98%  98%
+   as it was    full distance: N=1: 100% 100% 100% | N=2: 100% 100% 100% | N=3: 100% 100% 100% | N=5: 100% 100% 100%
+   adapted      mild distance: N=1:   0%   0%   0% | N=2:   0%   0%   0% | N=3:   0%   0%   0% | N=5:   0%   0%   0%
+   adapted      full distance: N=1:   0%   0%   0% | N=2:   0%   0%   0% | N=3:   0%   0%   0% | N=5:   0%   0%   0%

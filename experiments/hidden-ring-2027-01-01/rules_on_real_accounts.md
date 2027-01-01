@@ -211,6 +211,62 @@ careless vouches even when the ring adapts, and at least 90% of honest newcomers
 
 Not run: his second idea, a penalty for the voucher when the vouched account is flagged. With today's signs about one in four honest newcomers is flagged, so the penalty would mostly need something better than a flag.
 
+## In right away, but small until a second person confirms
+
+Nearly every honest newcomer fails "two accounts that are already in use you". So: let them in at once, pay little until somebody else confirms. Pass line, written first: at 1 to 10 careless vouches, wherever the ring wants them,
+it gets at most c uses paid per careless vouch, and at least 90% of honest newcomers earn from day one. Fakes are free, so the limit c can't sit on the newcomer. It has to sit on whoever let them in.
+
+**It fails on both sides** ([`small_until_confirmed.py`](small_until_confirmed.py), [output](small_until_confirmed.out)). Three careless vouches, two of them on the same ring member, open everything: 9,543 uses paid, at any c. Asking
+for more confirmations only raises the price. And at most 47% of last year's 47 newcomers earn from day one (c = 10, newcomers served last), because many are used by accounts that aren't fully in themselves.
+
+## A limit that never lifts
+
+Every use that is paid takes one unit of room from the user's account and from every account on the route back to a start. Each account has room for c, for good. **This is not new.** It is the trust metric of Advogato
+([described by Raph Levien's project in 2000](https://web.archive.org/web/20100409013934id_/http://www.advogato.org/trust-metric.html)), with the same limit for every account and counted in uses. VovkaBtelege brought the vouching
+capacity into this problem. An earlier Noesis draft ([`DESIGN-bootstrap-admission.md`](../../docs/DESIGN-bootstrap-admission.md)) limits vouches per period.
+
+**The ring side holds, by arithmetic.** A ring gets at most c per careless account, however many fakes it has, however they link and however often that account vouches, plus c for each start it owns. Runs agree
+([`earning_limit.py`](earning_limit.py), [output](earning_limit.out)).
+
+**The honest side fails.** At first it looked fine: with c = 10 and newcomers served first, 54 of their 54 uses are paid. That count gave newcomers the whole room and drew the starts on the same day. Played forward in real date
+order, with starts fixed three years before the end ([`limit_by_date.py`](limit_by_date.py), [output](limit_by_date.out)):
+
+| Newcomers paid at least once | Year 1 | Year 2 | Year 3 |
+|---|---|---|---|
+| Limit 10 on everybody | 23 of 58 | 4 of 42 | **1 of 68** |
+| Limit 50 on everybody | 47 of 58 | 26 of 42 | 30 of 68 |
+| Limit 10, but none on accounts that were in when the starts were fixed | 51 of 58 | 29 of 42 | 39 of 68 |
+| Limit 50, same exception | 54 of 58 | 38 of 42 | 54 of 68 |
+
+- A limit that never lifts is used up by whoever comes first. With 347 starts and a limit of 10, the whole system can pay 3,470 uses, ever. Last year's record has 64,055.
+- Putting no limit on accounts that were in on a fixed early date pays 99% of uses when all are known at once, and a careless vouch is still worth at most c. The price: a ring that owns or buys one of those old accounts gets c for
+  every fake (1,600 uses for 160 accounts at c = 10).
+- A ring can't get more than its limit, but it can use up room that honest newcomers share. Ten careless accounts among those who vouch for newcomers cost them 13 of their 54 uses on average.
+- A limit that fills up again every period, which VovkaBtelege proposed, gives a ring c again every period.
+
+So a limit caps the damage of a careless vouch. We have no rule yet that also keeps the door open for the people who come later.
+
+## Graduate by independent use
+
+VovkaBtelege's next proposal: one vouch gives access on probation, nobody on probation can vouch, and you graduate once N accounts that are older than 90 days and have no tie to the voucher use your work within 60 days. He set
+the target: over 80% of honest newcomers. **It misses on both sides** ([`utility_threshold.py`](utility_threshold.py), [output](utility_threshold.out)).
+
+| Honest newcomers who graduate | N = 1 | N = 2 | N = 3 |
+|---|---|---|---|
+| Last year's 47, uses after the vouch | 23% | 4% | 0% |
+| The same, earlier users count too | 40% | 11% | 2% |
+| The same, only the 38 with 60 days of record after the vouch | 45% | 8% | 0% |
+| The same 38, voucher and user also share no dependency, leaving out the 200 most used accounts | 16% | 0% | 0% |
+| Whole record, 1,602 accounts, earlier users count too | 65% | 44% | 29% |
+
+- Only 26 of the 47 had any second user within those 60 days. So on this group no version that needs a second user that soon can reach 80%.
+- **The ring, as it was:** 72%, 87% and 94% of the copying ring's fakes don't graduate at N = 1, 2 and 3, after one careless vouch.
+- **The ring, adapted:** 0%. 2N quiet accounts in all, made 90 days ahead, let in all 100 fakes: N use the member that was vouched for, N use everybody else. Age only costs waiting.
+- If the confirming account must have standing itself, quiet accounts stop working, and 6% of the 47 newcomers pass.
+
+Downloads aren't in our data, and anyone can make them. Quotas, a stake, probation and entry by recognition are also specified together, not built, in Prost's
+[paper of 20 November 2026](https://arxiv.org/abs/2611.27625).
+
 ## Catch a copy because it is identical
 
 VovkaBtelege's next idea: a fake that copies a real account's numbers has a twin, so flag accounts whose numbers are nearly the same as somebody else's. To get past that, he argues, a fake needs its own honestly built
