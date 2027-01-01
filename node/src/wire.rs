@@ -99,6 +99,12 @@ struct WBlock {
     /// `subblock_root`/`bonds`/`timestamp`.
     #[serde(default)]
     parent_hash: Option<[u8; 32]>,
+    /// The rules and the results the block was made on (2026-12-30). `#[serde(default)]`: a block made
+    /// before them decodes with neither, and a rulebook that requires them says so when it refuses it.
+    #[serde(default)]
+    rules_hash: Option<[u8; 32]>,
+    #[serde(default)]
+    prev_state_hash: Option<[u8; 32]>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -162,6 +168,8 @@ fn w_block(b: &Block) -> WBlock {
             .collect(),
         subblock_root: b.subblock_root,
         parent_hash: b.parent_hash,
+        rules_hash: b.rules_hash,
+        prev_state_hash: b.prev_state_hash,
     }
 }
 
@@ -220,6 +228,8 @@ fn r_block(b: WBlock) -> Result<Block, WireError> {
             .collect(),
         subblock_root: b.subblock_root,
         parent_hash: b.parent_hash,
+        rules_hash: b.rules_hash,
+        prev_state_hash: b.prev_state_hash,
     })
 }
 

@@ -50,7 +50,8 @@ targets — 0 mismatches.
 canonically-ordered `cells` (full identity + data), the `coords`, the `token_txs`, the `coinbase`
 recipient, and the seal's `bits` + `nonce`. It is length-prefixed + domain-separated
 (`noesis-pow-hdr-v1` / `noesis-pow-v1`) via `noesis_core::pow` so the future on-VM PoW check is a
-move, not a rewrite.
+move, not a rewrite. (Since then the header also binds the chain id, `noesis-pow-hdr-v2`, 2026-11-18, and, when
+a block carries them, the hashes of its rules and of the results before it, 2026-12-30.)
 
 **Token movements are committed by their consensus-consumed bytes, NOT by `TokenTx::digest`**
 (Council 2026-07-13). `TokenTx::digest` is a *canonicalized* (input/output-sorted), *auth-free*

@@ -374,6 +374,62 @@ so the format change cost nothing).
   is still a placeholder (cheap blocks, low Sybil cost, expected for a testnet); the measured mainnet value
   and a retarget are open.
 
+## Every block names its rules and the results it builds on (built 2026-12-30, reference node; not yet run on a public chain)
+
+The two checks above cover two settings. Nothing compared the others, or the scores. A node with the
+similarity floor set to 0 accepted the same six blocks as everyone else, with no error, and gave two of three
+authors nothing. Leaving over a rule change only works if you can see that the rule changed. Found while
+answering Vovka's review of what a majority could do.
+
+- **Two hashes in every block** (`node/src/fingerprint.rs`), required when `Constitution::fingerprints` is on
+  (dev and testnet specs), refused when it is off, bound by `header_digest`, checked in `validate_block`, so
+  the producer, a follower, a joiner, a boot from the log and a reorg all check them.
+  - `Block::rules_hash`: every setting in the `Constitution`, what the chain starts with (the validators, the
+    key each one's standing is read from, the cells at block zero), the two finality constants no block shows
+    (`FINALITY_MIX`, `MIN_DIM_BPS`), and what the finality code answers for all 16 sets of voters out of four
+    fixed validators, because a finality decision leaves no trace anywhere else. Refusal:
+    `Violation::RulesDiffer`, at the first block. Left out: `max_mempool`, how many waiting proposals one machine
+    holds, and `ChainSpec::reward_to_faucet`, whom a producer pays. Neither decides a block or a score.
+  - `Block::prev_state_hash`: contributions in order with the time each became final, scores, finality weight,
+    coins, spent coins, the key that speaks for each identity in the next block, JUL supply, the novelty index,
+    height and clocks, as they stood BEFORE the block. Refusal: `Violation::ResultsDiffer`. This is what catches
+    a program that claims the shared rules and computes other scores, balances, supply, keys or finality weight.
+- **Why before the block.** `validate_block` is a pure check of a state and a block. A hash of the results after
+  the block would need the block run an extra time. So a wrong result in block N is refused at N + 1. To
+  close that gap in practice, `GET /blocks` also gives the producer's results at its tip, and a follower that is
+  level compares them on each poll (every 2 s) and stops if they differ. That second check is the producer's word.
+- **What it costs.** Each results hash rescores the whole chain once, as applying a block already does: 3 times
+  for a block the producer makes, 2 for a block a follower takes, 1 for a block replayed at boot. It grows with
+  the chain (release build, 60-byte posts: about 9 ms at 1,000 posts and 18 ms at 2,000, more for longer posts).
+  The proof of work is checked first, so a block with no work does not buy a rescoring.
+- **Damage is not a difference.** If the hash of the rules does not match and the block's own seal does not cover
+  its bytes, the refusal is `PowUnmet`, so a damaged log is reported as damaged and not as somebody's rule change.
+- **A field cannot be forgotten.** Both hashes take `Constitution` and `Ledger` apart field by field with no
+  `..`, so adding a field to either does not compile until someone decides whether it belongs.
+- **Rescoring history shows, except in the newest block.** A node whose rules changed refuses its own block log at
+  block 1. One whose scoring changed refuses it at the first block after one it scores differently, says why, and
+  leaves the file as it is (`store.rs`). If only the newest block is scored differently, no later block names it
+  yet: the node starts, and the difference shows at the next block or when another node compares results.
+  Rewriting an old contribution's text while keeping the later blocks is now refused by the rulebook; before, only
+  a follower's chain link caught it.
+- **Old blocks.** A block without the two hashes keeps the digest it had before (pinned against `c8737c54`). A
+  dev or testnet log written before this change is refused with that reason. The public testnet had no blocks.
+- **Honest floor.** It shows a difference; it stops nobody from running other rules. If everyone installs the
+  same changed program, all hashes agree, and only blocks made before the change disagree. It says nothing about
+  a block maker who leaves someone out, or about worthless work that scores. Changed code that decides which blocks
+  are valid shows only when a block uses the difference, and the 16 finality answers are a sample, not a proof.
+  Disputes (`Ledger::refuted`) and the missed-vote record (`Node::vote_leak`, off in both specs) are not in blocks
+  yet, so they are left out: two honest nodes can hold different ones. A wrong value in the producer's memory (a
+  hardware fault; no path in the code does it) now stops the chain until the producer cuts its last block, where
+  before it healed by itself (`docs/RUN-A-NODE.md`). Reference node only: no on-VM script reads either hash.
+- **Tests.** `node/tests/block_fingerprints.rs` (each setting changed alone is refused at the first block; each
+  part of the results moves the hash; two honest nodes agree block by block; the published rules of both specs
+  and the results of one fixed history are pinned, so a rule or scoring change has to appear in the diff),
+  `a_follower_stops_when_the_producer_runs_other_rules_or_reached_other_results` (`rpc.rs`),
+  `a_log_made_under_other_rules_is_refused_and_left_alone` and
+  `a_log_with_a_block_made_on_a_wrong_value_can_be_cut_where_the_refusal_says` (`store.rs`),
+  `a_huge_answer_from_the_producer_is_not_served_back` (`follow.rs`).
+
 ## Identity keys: a series of hot keys, and a cold key that is the root of trust (built 2026-11-18, reference node)
 
 Wallet decisions A1 ("kinda like an HD wallet") and A7 (Will 2026-11-17), conformed on 2026-11-18 to the

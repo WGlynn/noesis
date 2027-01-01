@@ -223,6 +223,17 @@ pub struct Constitution {
     /// (`ChainSpec::testnet`, reasons there). Counted in blocks, which the testnet makes on demand, so it
     /// bounds chain activity, not wall-clock time.
     pub key_change_delay_blocks: u64,
+    /// When `true`, every block must carry the fingerprint of this rulebook ([`Block::rules_hash`]) and of
+    /// the results it builds on ([`Block::prev_state_hash`]), and [`validate_block`] refuses one that
+    /// differs from this node's own ([`crate::fingerprint`], 2026-12-30). Before it, two nodes on other
+    /// settings shared every block and held different scores with no error. Default `false`: a block must
+    /// carry neither, and its header digest is unchanged. On in `ChainSpec::dev()` and `ChainSpec::testnet()`.
+    pub fingerprints: bool,
+    /// What the chain starts with ([`crate::fingerprint::genesis_hash`]): the validators, who decide what is
+    /// final, and the cells at block zero. Set by `ChainSpec::genesis_node` from what the node really uses, never
+    /// by hand; zeros in a bare spec. So check blocks against a node's rulebook (`node.constitution`), not
+    /// `spec.constitution`, which would refuse every block of its own chain.
+    pub genesis_hash: [u8; 32],
 }
 
 impl Default for Constitution {
@@ -250,6 +261,8 @@ impl Default for Constitution {
             chain_id: 0,             // the id `Block::assemble` stamps, so default-rulebook blocks match
             key_rotation: false,     // inert: identity-key txs refused ⇒ byte-identical
             key_change_delay_blocks: 0, // read only when key_rotation is on
+            fingerprints: false,     // inert: blocks carry no fingerprints ⇒ byte-identical
+            genesis_hash: [0; 32],   // set by ChainSpec::genesis_node
         }
     }
 }
@@ -789,6 +802,14 @@ pub struct Block {
     /// carried + bound, but the fork-choice path that READS it (heaviest PoS+PoM finality support,
     /// topology (ii)) is inc-2b — no consensus path reads it yet, never folded into `state_digest`.
     pub parent_hash: Option<[u8; 32]>,
+    /// The rules this block was made under ([`crate::fingerprint::rules_hash`]). Required when
+    /// [`Constitution::fingerprints`] is on, refused when it is off, bound into [`header_digest`].
+    pub rules_hash: Option<[u8; 32]>,
+    /// The results of the chain BEFORE this block ([`crate::fingerprint::state_hash`]): the scores, balances
+    /// and supply its maker had reached. Before, not after, because the rulebook is a pure check of a state and
+    /// a block: a wrong result in block N is therefore caught at block N + 1. Each check rescores the chain
+    /// once. Same rule as `rules_hash`.
+    pub prev_state_hash: Option<[u8; 32]>,
 }
 
 impl Block {
@@ -811,6 +832,8 @@ impl Block {
             bonds: Vec::new(),
             subblock_root: None,
             parent_hash: None,
+            rules_hash: None,
+            prev_state_hash: None,
         }
     }
 
@@ -873,6 +896,17 @@ impl Block {
         self.parent_hash = Some(parent);
         self
     }
+
+    /// Stamp the rules and the results this block is made on, if the rulebook asks for them (builder).
+    /// [`Node::propose`] calls it; `ledger` is the state the block extends.
+    pub fn with_fingerprints(mut self, ledger: &Ledger, c: &Constitution) -> Block {
+        (self.rules_hash, self.prev_state_hash) = if c.fingerprints {
+            (Some(crate::fingerprint::rules_hash(c)), Some(crate::fingerprint::state_hash(ledger, c)))
+        } else {
+            (None, None)
+        };
+        self
+    }
 }
 
 // ============ Cumulative-work clock — the canonical `now` ============
@@ -928,7 +962,7 @@ pub fn block_work(b: &Block, c: &Constitution) -> u64 {
 /// parent (0=none / 1+u64), timestamp, data — the exact fields `apply` writes. Every variable-length
 /// field is length-prefixed so the framing is injective. Shared by the block's own cells AND each
 /// token_tx's inputs/outputs, so the PoW binds the precise bytes consensus consumes.
-fn commit_cell_identity(buf: &mut Vec<u8>, cell: &Cell) {
+pub(crate) fn commit_cell_identity(buf: &mut Vec<u8>, cell: &Cell) {
     use noesis_core::pow::put;
     buf.extend_from_slice(&cell.id.to_le_bytes());
     buf.extend_from_slice(&cell.lock.code_hash);
@@ -1032,6 +1066,20 @@ pub fn header_digest(b: &Block) -> [u8; 32] {
             buf.extend_from_slice(&parent);
         }
     }
+    // Rules and results (2026-12-30): bound, so a solved seal cannot be moved to a block that claims other
+    // rules. Added only when present, so every block made before them keeps its digest. Still unambiguous:
+    // everything above says its own length, so nothing after it can be read as part of it.
+    if b.rules_hash.is_some() || b.prev_state_hash.is_some() {
+        for h in [b.rules_hash, b.prev_state_hash] {
+            match h {
+                None => buf.push(0),
+                Some(h) => {
+                    buf.push(1);
+                    buf.extend_from_slice(&h);
+                }
+            }
+        }
+    }
     noesis_core::pow::hash(&buf)
 }
 
@@ -1051,12 +1099,16 @@ fn pow_check(b: &Block, c: &Constitution) -> Result<(), Violation> {
     if seal.bits != c.pow_bits {
         return Err(Violation::PowBitsWrong { expected: c.pow_bits, got: seal.bits });
     }
-    let target = noesis_core::pow::compact_to_target(seal.bits).ok_or(Violation::PowUnmet)?;
-    if header_digest(b) <= target {
+    if seal_covers(b, seal.bits) {
         Ok(())
     } else {
         Err(Violation::PowUnmet)
     }
+}
+
+/// Does the block's own header meet the target `bits` names?
+fn seal_covers(b: &Block, bits: u32) -> bool {
+    noesis_core::pow::compact_to_target(bits).is_some_and(|target| header_digest(b) <= target)
 }
 
 /// Clock validity under enforcement (inc-CLK-2, `docs/DESIGN-committee-attested-clock.md`). INERT at
@@ -1202,7 +1254,9 @@ impl Node {
 
     /// Leader move: assemble the next block from the local mempool, for this node's chain.
     pub fn propose(&self) -> Block {
-        Block::assemble(self.ledger.height + 1, &self.mempool).with_chain_id(self.constitution.chain_id)
+        Block::assemble(self.ledger.height + 1, &self.mempool)
+            .with_chain_id(self.constitution.chain_id)
+            .with_fingerprints(&self.ledger, &self.constitution)
     }
 
     /// Honest-verifier at the block level: a node votes YES iff the block passes every
@@ -1329,29 +1383,7 @@ impl Node {
     /// as a SECOND gate beside the cliff, so a gamed cell refuted before it ages past `W` never
     /// contributes finality weight (forward-only — past checkpoints untouched).
     pub fn finality_pom_weight(&self) -> HashMap<Vec<u8>, u64> {
-        // clearing frontier: a cell clears iff its finalization work-time is at least `W` old.
-        // `saturating_sub` floors at 0 (pre-genesis / W > now ⇒ frontier 0 ⇒ nothing clears, since
-        // every stamp is ≥ 1: `block_work ≥ 1` so the first block advances the clock past 0).
-        let frontier = self.ledger.now().saturating_sub(self.constitution.vesting_w);
-        let cleared: Vec<Cell> = self
-            .ledger
-            .cells
-            .iter()
-            .filter(|c| {
-                // (1) vesting cliff — fail closed on the safety input: a cell with no stamp (cannot
-                // occur — `cells` and `finalized_at` are written in the same `apply` pass — but do not
-                // assume) is treated as pending, never cleared.
-                let past_cliff = self.ledger.finalized_at.get(&c.id).is_some_and(|&f| f <= frontier);
-                // (2) Phase-3 dispute gate — a cell refuted while pending is stripped from finality
-                // weight forever (forward-only). AND-ed with the cliff so a refuted cell never clears
-                // here even once it ages past `W`.
-                past_cliff && !self.ledger.refuted.contains(&c.id)
-            })
-            .cloned()
-            .collect();
-        // the genesis rule keys on the CHAIN's first cell, not the first cleared one
-        let genesis = if self.constitution.genesis_unscored { self.ledger.cells.first().map(|c| c.id) } else { None };
-        crate::pom_scores_with_oracle_unscoring(&crate::NoveltyOracleV0, &cleared, self.constitution.theta_sim_q16, genesis)
+        finality_weight(&self.ledger, &self.constitution, &self.ledger.refuted)
     }
 
     /// Phase 3 (dispute-during-`W`): record a LANDED refutation so its target cell is excluded from
@@ -1382,6 +1414,34 @@ impl Node {
     pub fn clear_mempool(&mut self) {
         self.mempool.clear();
     }
+}
+
+/// The body of [`Node::finality_pom_weight`], over a ledger and a rulebook. `refuted` is a parameter
+/// because the results fingerprint ([`crate::fingerprint::state_hash`]) needs the weight before disputes,
+/// which are not in blocks yet.
+pub(crate) fn finality_weight(ledger: &Ledger, c: &Constitution, refuted: &HashSet<u64>) -> HashMap<Vec<u8>, u64> {
+    // clearing frontier: a cell clears iff its finalization work-time is at least `W` old.
+    // `saturating_sub` floors at 0 (pre-genesis / W > now ⇒ frontier 0 ⇒ nothing clears, since
+    // every stamp is ≥ 1: `block_work ≥ 1` so the first block advances the clock past 0).
+    let frontier = ledger.now().saturating_sub(c.vesting_w);
+    let cleared: Vec<Cell> = ledger
+        .cells
+        .iter()
+        .filter(|cell| {
+            // (1) vesting cliff — fail closed on the safety input: a cell with no stamp (cannot
+            // occur — `cells` and `finalized_at` are written in the same `apply` pass — but do not
+            // assume) is treated as pending, never cleared.
+            let past_cliff = ledger.finalized_at.get(&cell.id).is_some_and(|&f| f <= frontier);
+            // (2) Phase-3 dispute gate — a cell refuted while pending is stripped from finality
+            // weight forever (forward-only). AND-ed with the cliff so a refuted cell never clears
+            // here even once it ages past `W`.
+            past_cliff && !refuted.contains(&cell.id)
+        })
+        .cloned()
+        .collect();
+    // the genesis rule keys on the CHAIN's first cell, not the first cleared one
+    let genesis = if c.genesis_unscored { ledger.cells.first().map(|cell| cell.id) } else { None };
+    crate::pom_scores_with_oracle_unscoring(&crate::NoveltyOracleV0, &cleared, c.theta_sim_q16, genesis)
 }
 
 // ============ apply_block — the single rulebook (pure, deterministic) ============
@@ -1453,6 +1513,40 @@ pub enum Violation {
     /// cell in the same block, or one not yet made. The rulebook form of the RPC door's dangling-parent
     /// refusal, so the provenance graph is acyclic on every path (2026-12-20).
     ParentNotCommitted { cell: u64, parent: u64 },
+    /// (16) the block was made under other rules: its [`Block::rules_hash`] is not this rulebook's
+    /// ([`crate::fingerprint::rules_hash`]), or it carries none on a chain that requires one, or one on a
+    /// chain that does not use them. Checked right after the chain id (2026-12-30).
+    RulesDiffer { expected: Option<[u8; 32]>, got: Option<[u8; 32]> },
+    /// (17) same rules, different answer: the results the block builds on ([`Block::prev_state_hash`]) are
+    /// not the ones this node computed from the blocks before it (2026-12-30).
+    ResultsDiffer { expected: Option<[u8; 32]>, got: Option<[u8; 32]> },
+}
+
+impl Violation {
+    /// What a person needs to hear when two nodes disagree about the rules or the results; `None` for every
+    /// other violation. One wording for the producer, a follower, a joiner and a replay.
+    pub fn disagreement(&self) -> Option<String> {
+        let short = |h: &Option<[u8; 32]>| match h {
+            None => "none".to_string(),
+            Some(h) => h[..8].iter().map(|b| format!("{b:02x}")).collect(),
+        };
+        match self {
+            Violation::RulesDiffer { expected, got } => Some(format!(
+                "it was made under other rules (its rules fingerprint is {}, this node's is {}): one side changed a \
+                 setting or runs another version",
+                short(got),
+                short(expected)
+            )),
+            Violation::ResultsDiffer { expected, got } => Some(format!(
+                "it builds on other results (its fingerprint of the scores and balances before it is {}, this node \
+                 computed {}): either the blocks before it are not the ones this node holds, or the two programs \
+                 score or count them differently",
+                short(got),
+                short(expected)
+            )),
+            _ => None,
+        }
+    }
 }
 
 /// The acceptance gate: the six conjoined checks of the old `Node::validate`, returning the typed
@@ -1461,8 +1555,25 @@ pub fn validate_block(ledger: &Ledger, b: &Block, c: &Constitution) -> Result<()
     if b.chain_id != c.chain_id {
         return Err(Violation::WrongChain { expected: c.chain_id, got: b.chain_id });
     }
+    // (16)+(17) First, because every later check reads the rules and the results: a node that differs on
+    // either should hear that, not the bad signature or missing cell it leads to.
+    let expected = c.fingerprints.then(|| crate::fingerprint::rules_hash(c));
+    if b.rules_hash != expected {
+        // A seal that does not meet the target it names was not mined over these bytes: a damaged or forged
+        // block, not somebody on other rules. Saying "other rules" would send the operator the wrong way.
+        if c.pow_enforced && b.pow.as_ref().is_some_and(|seal| !seal_covers(b, seal.bits)) {
+            return Err(Violation::PowUnmet);
+        }
+        return Err(Violation::RulesDiffer { expected, got: b.rules_hash });
+    }
     if b.height != ledger.height + 1 {
         return Err(Violation::HeightMismatch { expected: ledger.height + 1, got: b.height });
+    }
+    // Before the results, which cost a rescoring of the chain: a block with no work must not buy one.
+    pow_check(b, c)?;
+    let expected = c.fingerprints.then(|| crate::fingerprint::state_hash(ledger, c));
+    if b.prev_state_hash != expected {
+        return Err(Violation::ResultsDiffer { expected, got: b.prev_state_hash });
     }
     if b.cells.len() != b.coords.len() {
         return Err(Violation::CellCoordCountMismatch { cells: b.cells.len(), coords: b.coords.len() });
@@ -1500,7 +1611,6 @@ pub fn validate_block(ledger: &Ledger, b: &Block, c: &Constitution) -> Result<()
     // (13) identity keys (A1/A7): every key operation, and the key label of each contribution by an
     // identity with a key record. In the rulebook, so producer, follower, store replay, sync and reorg agree.
     crate::identity_key::check_block(ledger, b, c).map_err(|reason| Violation::IdentityKey { reason })?;
-    pow_check(b, c)?;
     clock_check(ledger, b, c)?; // (11)+(12) inc-CLK-2 monotone timestamp; inert when clock_enforced == false
     check_bonds(ledger, b, c)?; // (9)+(10) Bound-B commit-deposits (L5); inert when submission_deposit == 0
     Ok(())

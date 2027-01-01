@@ -24,7 +24,9 @@ use crate::runtime::{header_digest, Block, Constitution, Node, TokenTx};
 use crate::{Cell, Script};
 
 /// The genesis definition every honest node agrees on. Two nodes that boot the same `ChainSpec`
-/// produce comparable state digests; disagreeing on any field forks block zero.
+/// produce comparable state digests; a node that differs on any field is refused at the first block
+/// ([`crate::fingerprint`]), except [`Self::reward_to_faucet`] (whom a producer pays, which no check reads) and
+/// `Constitution::max_mempool` (how much one machine holds in memory).
 #[derive(Clone, Debug)]
 pub struct ChainSpec {
     /// The block-zero constitution: consensus mix, thresholds, the ratified money economics, and (since
@@ -112,6 +114,7 @@ impl ChainSpec {
             // or a recovery through in a few blocks. The testnet's delay is TESTNET_KEY_CHANGE_DELAY_BLOCKS.
             key_rotation: true,
             key_change_delay_blocks: 3,
+            fingerprints: true,
             ..Default::default()
         };
 
@@ -199,6 +202,9 @@ impl ChainSpec {
             // identity is frozen, and the cold key's immediate freeze.
             key_rotation: true,
             key_change_delay_blocks: TESTNET_KEY_CHANGE_DELAY_BLOCKS,
+            // Every block says which rules it was made under and which results it builds on, so a node that
+            // disagrees finds out from the next block (2026-12-30).
+            fingerprints: true,
             ..Default::default()
         };
 
@@ -233,7 +239,9 @@ impl ChainSpec {
     pub fn genesis_node(&self) -> (Node, Vec<Vec<u8>>) {
         let validators: Vec<Validator> = self.validators.iter().map(|(_, v)| v.clone()).collect();
         let keys: Vec<Vec<u8>> = self.validators.iter().map(|(k, _)| k.clone()).collect();
-        let mut node = Node::new(0, validators, self.constitution.clone());
+        // From what this node really uses, so a spec that was edited cannot carry an old hash.
+        let genesis_hash = crate::fingerprint::genesis_hash(&self.validators, &self.genesis_token_cells);
+        let mut node = Node::new(0, validators, Constitution { genesis_hash, ..self.constitution.clone() });
         node.ledger.token_cells.extend(self.genesis_token_cells.iter().cloned());
         (node, keys)
     }
@@ -314,7 +322,10 @@ impl ChainSpec {
                 Violation::PowBitsWrong { expected, got } => format!(
                     "block {h} fails the rulebook: PowBitsWrong (its seal claims bits {got:#010x}; this chain requires {expected:#010x})"
                 ),
-                v => format!("block {h} fails the rulebook: {v:?}"),
+                v => match v.disagreement() {
+                    Some(why) => format!("block {h} fails the rulebook: {why}"),
+                    None => format!("block {h} fails the rulebook: {v:?}"),
+                },
             }
         })?;
         if !self.finality_gate(node) {
@@ -566,8 +577,9 @@ mod tests {
         assert_eq!((on_b.ledger.height, on_b.ledger.state_digest()), (0, before), "nothing applied");
         // Relabel it for chain B without re-mining: the id is in the header digest, so the seal no longer
         // proves this block. At dev's bits 1 hash in 256 meets the target, so whether the relabeled digest
-        // misses it is a property of these exact bytes; it is asserted here, not left to chance.
-        let relabeled = block.clone().with_chain_id(b.chain_id());
+        // misses it is a property of these exact bytes; it is asserted here, not left to chance. The rules
+        // fingerprint covers the chain id, so an honest relabel restamps that too.
+        let relabeled = block.clone().with_chain_id(b.chain_id()).with_fingerprints(&on_b.ledger, &on_b.constitution);
         assert_ne!(header_digest(&relabeled), header_digest(&block), "the chain id is bound into the header digest");
         assert_eq!(validate_block(&on_b.ledger, &relabeled, &on_b.constitution), Err(Violation::PowUnmet));
         assert_eq!(a.accept_block(&mut on_a, &block), Ok(()), "its own chain accepts it");
