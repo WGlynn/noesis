@@ -90,6 +90,17 @@ between accounts that share a package owner were left out of this data, so small
 gave the same counts as the first, with and without the copying ring. Last year's accounts were used in this morning's tests of other rules, so that year was new to these rules,
 not to us.
 
+Two single rules the search found in his simulated world, after he gave its consumers the real spread of links, do not carry over. Both flag 0% of his simulated
+newcomers:
+
+| Rule | Real newcomers flagged, of the 1,315 |
+|---|---|
+| `citerprov <= 0.963 AND citeragemin >= 255` | 16% |
+| `root2 <= 0.620 AND citerprov <= 0.963` | 11% (and about 87% of accounts that are neither newcomers nor established) |
+
+Each catches nearly all of his larger quiet rings, and less than a third of the ring that copies real accounts. The reason is the honest side: his simulated newcomers have an average `root2`
+of 0.89, and the real ones have a median of 0.
+
 ## Does growing expose a fake group?
 
 VovkaBtelege's argument: a cell of 2 to 4 fakes is harmless, it has to grow to matter, and growing makes it link to itself so much that a scanner sees it.

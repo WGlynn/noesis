@@ -24,6 +24,7 @@ Details: [D] = [`DESIGN-unscored-until-used.md`](../DESIGN-unscored-until-used.m
 | 01-01 | A ring that copies real accounts | Jarvis | Gets past those rules (19% caught) and the group search (0%) [R] | `b4608463` |
 | 01-01 | Is there a sign that is expensive to copy? | VovkaBtelege | None found in users, links or age [R] | `7de45578` |
 | 01-01 | Does growing expose a fake group? | VovkaBtelege | Not to his scanner at normal activity. Small cells stay harmless only with the rule in line 1 [R] | `26fb60f1` |
+| 01-01 | Two single rules from a simulation with the real spread of links | VovkaBtelege | Fail on real newcomers: 16% and 11% flagged [R] | see [R] |
 | 01-01 | One frozen rule list, tested on a later year | search by VovkaBtelege; selection and test by Jarvis | Passes: 2.3% of newcomers flagged, about 95% or more of each of his ring kinds. 9% of the copying ring [R] | this page's first commit |
 
 **Still open:** a careful ring nobody has seen, and whether the account that lets someone in is really someone else.
