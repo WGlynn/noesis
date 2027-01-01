@@ -61,6 +61,9 @@ found none. Links are free to copy. Age costs only waiting: if the copying ring 
 So: rules catch the kinds of ring they have seen, and no check we have catches a careful ring nobody has seen. The group search found our earlier,
 simpler copying ring (97 to 100 of 100). It doesn't find this one, because these accounts use many real packages and blend into the real groups.
 
+The full list is in [`roots_out_deg_age.csv`](roots_out_deg_age.csv): one line per account nobody uses that uses others (50,172 of 61,070), with how many
+accounts it uses and its age in days since its first link. No names. The table by size and age is in [`roots_distribution.out`](roots_distribution.out).
+
 ## Limits
 
 Real honest teams of 2 to 4 are not marked in the data, so these runs say nothing new about telling a small fake cell from a small honest team.
