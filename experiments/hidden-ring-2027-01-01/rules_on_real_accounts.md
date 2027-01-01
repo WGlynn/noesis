@@ -54,10 +54,15 @@ the pass.
 | Best rules, after training on another ring of this recipe | 86% (48 to 100) | 4.1% |
 | Group search (`copy_ring_groups.py` method), 5 runs | 0% | not comparable: it raised no alarm at all |
 
+VovkaBtelege's question was whether real accounts nobody uses carry a sign that is expensive to imitate. In number of users, number of links and age, we
+found none. Links are free to copy. Age costs only waiting: if the copying ring is allowed no account older than one year, unseen rules catch 36% (0 to
+100), and demanding older users would shut out real people, since 41% to 49% of real newcomers have no user older than a year.
+
 So: rules catch the kinds of ring they have seen, and no check we have catches a careful ring nobody has seen. The group search found our earlier,
 simpler copying ring (97 to 100 of 100). It doesn't find this one, because these accounts use many real packages and blend into the real groups.
 
 ## Limits
 
+Real honest teams of 2 to 4 are not marked in the data, so these runs say nothing new about telling a small fake cell from a small honest team.
 The rings are made up, so 100% caught says little about a real ring. A "real newcomer" is assumed honest; some may not be. Overlap between users is
 estimated from 60 users for accounts with more than that. One ecosystem.
