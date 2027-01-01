@@ -121,6 +121,10 @@ Vovka took on the fake-work problem and found what condition 3 depends on. Statu
   up accepting 92% of honest newcomers and 14% of fakes. With 20 partner accounts behind the fakes instead of 3, they accept 46% of them. When no
   stranger uses the newcomers, which is the normal case, only 55% of the honest ones get in. A ring's own vouchers aren't driven out: the reward
   for vouching for honest newcomers pays for their fakes, and on average 4.5 of 5 are still there after 100 rounds.
+- **Counting a newcomer's outside users isn't enough, because anyone can be an outside user** (2027-01-01). His next version learned to accept 89% of
+  honest newcomers and 9% of fakes, and 100 decoy accounts only raised that to 25%. But a ring of the same 17 accounts gets 94% of its fakes accepted,
+  more than the honest newcomers (90%), if each account cites the fake once and the fake never cites back. So it matters who the users are. This
+  rule already counts only users with standing. Vouchers who count only those haven't been tested.
 - **"The code runs" is not that check.** Trivial working code passes it.
 - **Signs in the record of who used whose work, and when.** He simulated 240 authors over 60 months and compared a ring of 12 with an honest
   team of 12. The useful sign was density: too many of the group's uses come from inside the group. "Used once or never" pointed the wrong
