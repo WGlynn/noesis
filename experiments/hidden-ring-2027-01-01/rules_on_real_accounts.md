@@ -75,8 +75,8 @@ per ring kind: the one with the best worst-case catch that flags at most 1% of e
 
 | Last year, 529 real newcomers | |
 |---|---|
-| Real newcomers flagged | 2.3% (2.1 to 2.5) |
-| Established accounts / everyone else flagged | 0.2% / 0.1% |
+| Real newcomers flagged | 2.3% (2.3 to 2.6) |
+| Established accounts / everyone else flagged | 0.25% / 0.05% |
 | His quiet ring | 99.7% caught |
 | His other seven larger ring kinds | 100% caught |
 | His cells of 4 | 94.6% caught, see below |
