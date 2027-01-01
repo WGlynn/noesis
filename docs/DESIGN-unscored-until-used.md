@@ -116,7 +116,8 @@ Vovka took on the fake-work problem and found what condition 3 depends on. Statu
 - **A penalty for vouching for a fake beats a cost that is simply spent** (2027-01-01), because it lands on fakes that are caught. It still needs the
   check. In his model (gain 15 per honest newcomer, lose 50 per caught fake) a voucher who can't tell them apart does best by vouching for nobody
   once 27% of newcomers are fake. A ring's own voucher who mixes two honest newcomers with each fake is gone after about 8 rounds if 80% of fakes
-  are caught. At 50% it's still there after 200 rounds in 82% of runs. Whether vouching should pay standing at all is not decided.
+  are caught. At 50% it's still there after 200 rounds in 82% of runs. Will decided on 2027-01-01 that vouching never
+  earns standing. It may let a newcomer's work start being scored.
 - **Vouchers who see only the record can learn to tell small rings from newcomers who already have users** (2027-01-01, his simulation, 20 seeds). They end
   up accepting 92% of honest newcomers and 14% of fakes. With 20 partner accounts behind the fakes instead of 3, they accept 46% of them. When no
   stranger uses the newcomers, which is the normal case, only 55% of the honest ones get in. A ring's own vouchers aren't driven out: the reward
@@ -139,7 +140,9 @@ Vovka took on the fake-work problem and found what condition 3 depends on. Statu
   accounts with 5 standing each, locking 2 per attempt, gets about 2 fakes in if 95% are caught, 4 to 5 at 90%, 40 at 50% and 160 at 20%. Those rates are assumed.
   With his own gate (the bullet above) as the check, every fake passes and nothing is lost, because the standing a ring needs for the bond is
   also what gets its fakes past the gate. Honest vouchers pay for mistakes too: if 11% of honest newcomers are flagged, someone with 5 standing
-  lets in about 16 before being locked out. Whether standing may be locked or taken this way is not decided.
+  lets in about 16 before being locked out. Will leans towards this: losing standing for
+  vouching for a fake "seems pretty reasonable. that way the vouching can cut both ways, helping honest while punishing dishonest"
+  (2027-01-01). Not decided: who says what is fake, how much is lost, who may vouch, and why anyone would vouch if it earns nothing.
 - **Limiting how fast one account may let others in is a speed limit, not a wall** (2027-01-01). Vovka measured his own check against a quiet ring whose
   accounts have standing: 0 of 2,000 fakes caught. He then proposed watching for accounts that suddenly vouch for many empty ones. That is cheap for
   honest accounts: of 2,801 crates.io accounts with 10 or more users, 1.1% were the first user of 3 or more newcomers within some 30 days
