@@ -64,6 +64,9 @@ simpler copying ring (97 to 100 of 100). It doesn't find this one, because these
 The full list is in [`roots_out_deg_age.csv`](roots_out_deg_age.csv): one line per account nobody uses that uses others (50,172 of 61,070), with how many
 accounts it uses and its age in days since its first link. No names. The table by size and age is in [`roots_distribution.out`](roots_distribution.out).
 
+[`real_newcomers_20_signs.csv`](real_newcomers_20_signs.csv) has the 1,315 real newcomers from the four dates with the value of each of VovkaBtelege's 20 signs, in his order, so a rule
+can be checked against real people. No names. Three signs (`cit_S`, `citerSsum`, `Sconc`) rest on our assumption that accounts with 10 or more users have standing.
+
 ## Does growing expose a fake group?
 
 VovkaBtelege's argument: a cell of 2 to 4 fakes is harmless, it has to grow to matter, and growing makes it link to itself so much that a scanner sees it.
