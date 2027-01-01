@@ -64,7 +64,7 @@ Noesis's immune response is its dispute-and-slashing layer, and it has one prope
 
 The recognition half is where this organ is strongest today. Collusion that manufactures fake mutual contribution — rings citing each other, cycles pumping value around a closed loop — is detectable on *topology alone*: honest provenance is acyclic and flows outward, while manufactured value circulates, and that circulation has a mathematical signature (a harmonic residual in the graph's Hodge decomposition) that can be measured without knowing anything about the content. The reference node detects these rings and routes them to slashing, and this is demonstrated and tested. The immune system can already see one important class of foreign pattern by its shape.
 
-*Update, 2027-01-01: that covers loops of accounts citing each other. It does not cover a careful ring. In later tests on real crates.io accounts, a ring that copies the ages, users and links of real accounts got past every check we tried (see [the results](../../experiments/hidden-ring-2027-01-01/rules_on_real_accounts.md)). Seeing harm by its shape alone is still an open problem.*
+*Update, 2027-01-01: that covers loops of accounts citing each other. It does not cover a careful ring. In later tests on real crates.io accounts, a ring that copies the ages, users and links of real accounts mostly got past rules that had never seen that kind of ring (19% caught) and fully past our group search (see [the results](../../experiments/hidden-ring-2027-01-01/rules_on_real_accounts.md)). Seeing harm by its shape alone is still an open problem.*
 
 ### 3.5 Metabolism — the body needs energy, and energy must not vote
 
