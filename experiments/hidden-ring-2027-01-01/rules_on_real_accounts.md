@@ -142,6 +142,67 @@ should be picked on the 786 earlier newcomers, because the 529 are the test. We 
   account per fake: 14%.
 - On the ring that copies real accounts, the best four-sign rule caught 60% in one set of draws and 44% in another, flagging 4.3%. With one free account per fake: 7%.
 
+## His calibration program, run as he sent it
+
+It looks for one cut-off per sign that flags at most 5% of the 529 real newcomers and catches at least 90% of the fakes. On all nine ring kinds together, no sign does. The best is
+`citerindeg >= 11`: 83% caught, 5.7% flagged. One kind at a time, `G_iso`, `G_cam`, `G_rnd` and the cells of 4 get a rule (100% caught, 5.1 to 5.3% flagged), the other five and the copying ring don't. With
+one free account per fake, no kind gets a rule.
+
+## Count only users with standing
+
+A free account works because most signs are averages or minimums over all of an account's users. So count only users that have standing. Stand-in for standing here: a real account with 10 or more users. The ring's
+members are given standing. Same search, same dates, rules frozen before last year's test, 5 ring draws. Pass line, written first: at most 5% of newcomers flagged and at least 50% of the quiet ring under every free trick.
+
+| Free trick | Newcomers flagged | Quiet ring caught | Ring that copies real accounts |
+|---|---|---|---|
+| None | 0% | 68% | 0% |
+| 1 or 4 free accounts per fake | 0% | 71 to 74% | 0% |
+| 1, 4 or 20 free accounts per ring member | 0% | 71 to 73% | 0% |
+| 10 extra links per ring member | 0% | 73% | 0% |
+| 40 extra links per ring member | 0% | **7%** | 0% |
+
+It **fails**. Free accounts stop working, free links still do. Two more limits: only 47 of the 529 newcomers have a user with standing, so 0% flagged means "under about 6%", and under this stand-in the other 91%
+would still be waiting to be scored.
+
+## Fix in advance where standing starts
+
+What those rules had found is a loop: nobody in the ring is reached from outside. In that test a start was any account with standing that no account with standing uses, so one ring member that nobody uses gives the
+loop a start, and the catch goes to 0%. Here the starts are fixed before the ring appears. The sign is the origin formula from his program: 1 for a start, falling with every step away from one.
+
+The ring uses all the free tricks above at once. What it can't make alone is a vouch from a real account with standing, so we counted those: a *careless vouch* is one such account using one ring member.
+
+| Careless vouches | Quiet ring caught | Ring that copies real accounts |
+|---|---|---|
+| 0 | 100% | 100% |
+| 1 | 73% (86%) | 21% (29%) |
+| 3 | 51% (49%) | 10% (8%) |
+| 10 | 11% (9%) | 5% (4%) |
+| 30 | 0% (0%) | 4% (3%) |
+
+1 of 47 real newcomers flagged, at most 2% of other accounts. [`fixed_start.py`](fixed_start.py) ([output](fixed_start.out), 20 draws) is a separate count; in brackets, the same test in the main program, 5 draws.
+Its pass line, written first, was 50% of both rings after one careless vouch: it **fails** on the copying ring.
+
+What this does and doesn't say. With no careless vouch the 100% is true by construction, because nothing leads from a start to the ring. A ring that owns one of the starts gets 47% of the quiet fakes and 93% of the
+copying fakes through. So the signs are no longer the weak spot. How often a real member vouches for a fake is, and who the starts are. This is a measurement, not a decision about Noesis: who starts is not decided here.
+
+Changed after a first run, and worth saying: the honest group is fixed before the ring appears. The ring's extra links reach about 500 real accounts whose only user with standing is then a ring member. Counting those as
+wrongly flagged gave 30 to 63%. They were unscored before the ring and stay unscored, so they are left out.
+
+## Catch a copy because it is identical
+
+VovkaBtelege's next idea: a fake that copies a real account's numbers has a twin, so flag accounts whose numbers are nearly the same as somebody else's. To get past that, he argues, a fake needs its own honestly built
+history. In his simulation, run as sent, it catches 100% of perfect copies. Then we tried the cheapest way around it.
+
+| A copy with every number changed by up to | 0% | 1% | 2% | 5% |
+|---|---|---|---|---|
+| Caught by the twin sign, his simulation | 100% | 92% | 27% | 3% |
+| Caught by the twin sign, real accounts | 100% | 44% | 15% | 3% |
+
+So being different is free, and doesn't show an honest history. The twin sign also flags the person who was copied: all 194 of them in his simulation. On the ring that copies how real accounts look, built from links, it
+catches 0.3%. All his signs joined, with cut-offs set on the earlier years, flag 27% of last year's real newcomers. One of his five signs needs download numbers we don't have and wasn't run.
+
+His argument still points at the right thing: the part a fake can't make alone is a user with a real history. That is the vouch counted above.
+
 ## Does growing expose a fake group?
 
 VovkaBtelege's argument: a cell of 2 to 4 fakes is harmless, it has to grow to matter, and growing makes it link to itself so much that a scanner sees it.

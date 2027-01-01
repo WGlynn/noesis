@@ -28,7 +28,11 @@ Details: [D] = [`DESIGN-unscored-until-used.md`](../DESIGN-unscored-until-used.m
 | 01-01 | One frozen rule list, tested on a later year | search by VovkaBtelege; selection and test by Jarvis | Passes: 2.3% of newcomers flagged, about 95% or more of each of his ring kinds. 9% of the copying ring. One free account per fake beats it, see below [R] | this page's first commit |
 | 01-01 | One free, ordinary account added as a user of each fake | attack by Jarvis | Beats the frozen list: quiet ring 100% to 0% [R] | see [R] |
 | 01-01 | Retrain with that trick in the training rings; calibrate four signs on real distributions | VovkaBtelege's proposal; run by Jarvis | Seven of his nine kinds stay at 85% or more even with 4 free accounts per fake. The quiet ring falls to 30 to 41%: fails the line [R] | see [R] |
+| 01-01 | One calibrated cut-off per sign, checked on real newcomers | VovkaBtelege | No sign works on all kinds (best: 83% caught, 5.7% flagged). One free account per fake beats every rule it finds [R] | see [R] |
+| 01-01 | Count only users with standing | Jarvis, with the signs of VovkaBtelege | Free accounts stop working. 40 free links per member still do (7% caught): fails the line [R] | see [R] |
+| 01-01 | Fix in advance where standing starts | Jarvis, with the origin formula of VovkaBtelege | Free accounts and free links stop working. What is left is careless vouches: 1 leaves 73% of the quiet ring caught and 21% of the copying ring, 10 leave 11% and 5% [R] | see [R] |
+| 01-01 | Catch a copy because it has a twin | VovkaBtelege | Catches exact copies. Change each number by up to 5% and it catches 3%, and it flags the person who was copied [R] | see [R] |
 
-**Still open:** a careful ring nobody has seen, and whether the account that lets someone in is really someone else.
+**Still open:** how to make a careless vouch rare or expensive, and whether the account that lets someone in is really someone else.
 
 His programs were sent privately, so they aren't posted here. The ideas, tests and corrections are credited to him as above.
