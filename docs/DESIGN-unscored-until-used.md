@@ -151,11 +151,19 @@ Vovka took on the fake-work problem and found what condition 3 depends on. Statu
   growing once its fakes can let others in.
 - **Rules learned on some rings catch part of a ring they never saw, and the group search catches a ring that fools the rules** (2027-01-01). Vovka let a
   program try 400,000 random rules built from 20 signs on nine kinds of made-up ring, and kept those that flag at most 1% of honest accounts. Used
-  together on his quiet ring, which those rules had not seen, they catch 53% of its fakes and flag 3.8% of honest newcomers (20 worlds). Cells of 4
-  stay invisible (1.6%). A ring that copies honest accounts closely gets past them: 0 to 5% caught, 6 to 8% of honest newcomers flagged, once the
-  honest accounts differ from each other. The group search described below still finds that copy among real crates.io links: 97 to 100 of its 100
-  fakes in every run (`../experiments/hidden-ring-2027-01-01/copy_ring_groups.py`). Not tested: his rules with real accounts as the honest side, and
-  a copy that also gets real users from outside.
+  together on his quiet ring, which those rules had not seen, they catch 53% of its fakes and flag 3.8% of honest newcomers (20 worlds).
+  **Corrected the same day:** that 3.8% was too low. Our test dropped rules that did badly on the same honest newcomers it then counted. With rules
+  picked only on the others, 20 new worlds give 57% caught and 7.6% flagged (the old way gives 50% and 4.1% on those worlds). Cells of 4 stay
+  invisible (about 4%). A ring that copies honest accounts closely gets past them: 0 to 5% caught, 6 to 8% of honest newcomers flagged, once the
+  honest accounts differ from each other (measured the old way, so the honest figure is probably too low). The group search described below still finds that copy among real crates.io links: 97 to 100 of its 100
+  fakes in every run (`../experiments/hidden-ring-2027-01-01/copy_ring_groups.py`). Not tested: a copy
+  that also gets real users from outside.
+- **With real accounts as the honest side, his rules catch every quiet ring but flag 1 in 4 honest newcomers: FAIL** (2027-01-01). Pass lines were
+  written first: at least 50% of the quiet ring caught and at most 5% of real newcomers flagged. His rings were placed among real crates.io accounts
+  at four dates, five runs each. Result: 100% caught, 24% of real newcomers flagged (13% to 40%). Tried afterwards, so not a pass: let the rules
+  vote and flag only accounts many rules agree on. That averages 51% caught and 4.3% flagged, but it swings from 4% to 100% between runs, and a ring
+  that copies honest accounts drops to 7% caught. The rings are still made up; only the honest side is real
+  (`../experiments/hidden-ring-2027-01-01/rules_on_real_accounts.md`).
 - **"The code runs" is not that check.** Trivial working code passes it.
 - **Signs in the record of who used whose work, and when.** He simulated 240 authors over 60 months and compared a ring of 12 with an honest
   team of 12. The useful sign was density: too many of the group's uses come from inside the group. "Used once or never" pointed the wrong
