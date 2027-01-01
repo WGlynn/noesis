@@ -45,7 +45,7 @@ The best rules together **pass**. The single sign works in his made-up world (87
 ## Then we attacked the pass: a ring that copies real accounts
 
 The quiet ring's ages and link counts were made up, so rules can learn those. We built one whose openers, helpers and fakes copy the ages, numbers of
-users and numbers of links of real crates.io accounts, with the same kinds of users. It needs 8 to 9 extra accounts per fake. 20 runs, added after
+users and numbers of links of real crates.io accounts, with the same kinds of users. It needs 7 to 11 extra accounts per fake. 20 runs, added after
 the pass.
 
 | | Copying ring caught | Real newcomers flagged |
