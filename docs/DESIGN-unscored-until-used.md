@@ -163,15 +163,39 @@ group: of the uses it *receives*, what share comes from inside it? A group can't
 
 Where it fails:
 
-- **Small cells.** About two thirds of the real groups of 2 to 4 accounts that get used at all would raise the same alarm.
+- **Small cells.** About two thirds of the real groups of 2 to 4 accounts that get used at all would raise the same alarm. See the next
+  section.
 - **Helpers with real users.** In the simulation, when half the helpers also do work honest people use, the share drops to about 80%, and honest
   groups reach 67%.
 - **It shows that nobody outside uses the work, not that the work is fake.** An honest newcomer looks the same. We also don't know who is honest
   in the crates.io record, and no known real ring was tested.
 
+### Small cells: look at who let them in (2027-01-01)
+
+Vovka's point: a cell of three fakes and an honest team of three newcomers look the same, so the rule has to treat them the same. Both stay at
+zero until an outsider with standing uses their work. He also expected that to force a ring into the open. That part holds only partly, because a
+cell doesn't need helpers. It needs one account with standing to use its work, and accounts can be sold.
+
+We put 60 made-up accounts in 20 cells of 3 into the crates.io record, let in by one real account picked at random. The group search above caught
+them in 8 of 10 runs when each fake made 9 links inside its cell, and in 3 of 10 when it made 2 (that script isn't included here).
+
+The account that lets them in is easier to see. Count, for each account, how many others are let in *only* through it. Among 2,745 real accounts with
+10 or more users, 99% have a count of 12 or less, and the largest is 53 (`../experiments/hidden-ring-2027-01-01/opener_count.py`):
+
+| Bought accounts that share the work | Typical count of each | Real accounts with that count or higher |
+|---|---|---|
+| 1 | 60 | none |
+| 3 | 21 | 0.3% |
+| 6 | 10 | 1.6% |
+| 10 | 6 | 3.6% |
+| 20 | 3 | 8.2% |
+
+So this is a sign, not a wall. It says how many accounts with standing a ring must own before it looks ordinary, and some honest accounts would be
+flagged with it. Not tested: openers with more than 100 users, a ring that grows slowly (the test ignores time), and any real ring.
+
 ## Credit
 
 Boardy proposed scoring a post only once someone with standing depends on it (2026-12-28). `value_v6`, already in the code for pay, is a sliding version
 of the idea. Vovka tested the rule (2026-12-30), showed that setting standing aside separates nobody without a check, and proposed and tested
-the signs above (2026-12-31) and the scanner whose measure the group search uses (2027-01-01). Will made the proposal the rule. A devil's advocate agent found the free pointer, the stolen work, the node disagreement and the list
+the signs above (2026-12-31) and the scanner whose measure the group search uses (2027-01-01), and saw that small cells have to be treated like newcomers. Will made the proposal the rule. A devil's advocate agent found the free pointer, the stolen work, the node disagreement and the list
 problem in draft 1.
