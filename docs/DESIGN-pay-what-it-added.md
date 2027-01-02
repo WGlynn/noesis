@@ -8,6 +8,9 @@ Status: ruled 2027-01-02, designed, not built. The live node still scores the ne
    the new work, and compare the two on a test the author didn't choose. Where work can't be tested yet, being original opens the door and use sets the amount.
 2. **One pot per discovery.** It is split between everybody who locked in their work before it was public. Being first earns no premium. A copy made later gets nothing.
 
+3. **Works that only pay off together split what they make together** (the Shapley split). Copies are taken out by date first, because
+   Shapley on its own gives a late copy half. The earlier work is topped up when the later one arrives, so nobody's earlier pay falls.
+
 Part 2 rules the proposal in [DESIGN-layer-map](DESIGN-layer-map.md), section 4, which came out of Boardy's objection that paying only the first rewards racing.
 
 ## Why "added", and not "remove it and see"
@@ -38,13 +41,16 @@ Exact arithmetic on small cases (`split_rules.py`), except where a brain measure
 | Cut one work into pieces | the same total |
 | A real second finder locks in under nine names | **the honest finder is left with 10%** |
 | Steal it before it is published, and publish first | **the thief is paid**; only a dispute can fix it |
-| Two pieces that only work together | **the last one posted gets about 85%** (0.438 of 0.521 and 0.459 of 0.521, measured on brains in the lab's EXP-18) |
+| Two pieces that only work together | under part 1 alone the last one posted gets about 85% (0.438 of 0.521 and 0.459 of 0.521, measured on brains in the lab's EXP-18). Part 3 fixes it |
+| Post a trivial first step that everybody needs | **it collects half of what each later work makes** |
 | Supply the test tasks | **whoever supplies them decides**; see ARCHITECTURE.md, value measure |
 
-## Open: a gain that two works make together
+## The price of part 3, and an idea for it
 
-Splitting the joint gain in half fixes the last row but one: 0.271 and 0.250 instead of 0.083 and 0.438. It can be done by topping up the earlier work, so nobody's
-earlier pay falls. But it has a price. If a trivial first step is needed by 100 later works, it collects half of what each of them makes. Paying only what was added
-gives the first step nothing, and that is how open-source foundations go unpaid today. Not ruled.
+On the brains of the lab's EXP-18, part 3 pays the two pieces 0.271 and 0.250 instead of 0.083 and 0.438. That also pays foundations, which paying only for
+what was added does not. But if a trivial first step is needed by 100 later works, it collects half of what each of them makes.
+
+An idea, not tested: an obvious step is one a capable learner fills in by itself. If the learner can already use the later work without being taught the first step,
+the two make nothing extra together, and the first step collects nothing. That would depend on how capable the learner is.
 
 Also open: telling when many names are one person, and how long a locked-in work may wait before it is published.
