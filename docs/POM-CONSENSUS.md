@@ -170,6 +170,8 @@ A standing adversary (`adversarial-game.py`) found a real hole and we fixed it:
   not just authorship* — it supplies the canonical order that makes the value rule
   strategyproof. Shapley is for unordered contributions; a chain has a commit order, so
   temporal-novelty is the correct rule.
+  *(2027-01-02: still true for what a work adds. For works that only pay off together, the new money is split by the Shapley value among those it still owes, so
+  padding that adds nothing brings in no money. See `DESIGN-pay-what-it-added.md`. Ruled, not built.)*
 
 ## Fallback: Nakamoto-Infinity as a backup consensus (Will, 2026-06-11)
 

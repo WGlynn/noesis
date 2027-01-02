@@ -22,7 +22,8 @@ def rounds(groups,v):
     for g in groups: out.update(shapley(g,v,base)); base|=frozenset(g)
     return out
 def topup(groups,v):
-    """As rounds, but a later work that only pays off TOGETHER with an earlier one is split with it. Earlier pay never falls; late copies get nothing."""
+    """ONLY RIGHT FOR TWO WORKS: three that all need each other have no pairwise gain, so the last one gets everything. See split_many.py.
+    As rounds, but a later work that only pays off TOGETHER with an earlier one is split with it. Earlier pay never falls; late copies get nothing."""
     out=rounds(groups,v); allw=[w for g in groups for w in g]; 
     for i,a in enumerate(allw):
         for b in allw[i+1:]:

@@ -1,0 +1,46 @@
+
+1. three pieces, worth 1 only when all three are there
+  pairs  a 0.000  b 0.000  c 1.000   sum 1.000 of 1.000
+  plain  a 0.333  b 0.333  c 0.333   sum 1.000 of 1.000
+  owed   a 0.333  b 0.333  c 0.333   sum 1.000 of 1.000
+
+2. five pieces, all needed
+  pairs  a 0.000  b 0.000  c 0.000  d 0.000  e 1.000   sum 1.000 of 1.000
+  plain  a 0.200  b 0.200  c 0.200  d 0.200  e 0.200   sum 1.000 of 1.000
+  owed   a 0.200  b 0.200  c 0.200  d 0.200  e 0.200   sum 1.000 of 1.000
+
+3. a and b work together; later c does the same job as b
+  pairs  a 1.000  b 0.500  c -0.500   sum 1.000 of 1.000
+  plain  a 0.667  b 0.167  c 0.167   sum 1.000 of 1.000
+  owed   a 0.500  b 0.500  c 0.000   sum 1.000 of 1.000
+
+4. a late exact copy c of a, after a already paid off alone
+  pairs  a 1.000  c 0.000   sum 1.000 of 1.000
+  plain  a 0.500  c 0.500   sum 1.000 of 1.000
+  owed   a 1.000  c 0.000   sum 1.000 of 1.000
+
+5. two independent works
+  pairs  a 1.000  b 1.000   sum 2.000 of 2.000
+  plain  a 1.000  b 1.000   sum 2.000 of 2.000
+  owed   a 1.000  b 1.000   sum 2.000 of 2.000
+
+6. random cases: does any earlier pay fall, does the total match, does a late copy get anything
+   of 1500: earlier pay falls  plain 689, owed 0.  total wrong  owed 0.  copy posted last is paid  plain 1299, owed 0
+
+7. ATTACK, cutting: a and b need each other, b is posted as k pieces that are all needed. Share of whoever cut b
+   k=1  cutter 0.500  honest a 0.500   |  one share per person: honest a 0.500
+   k=2  cutter 0.667  honest a 0.333   |  one share per person: honest a 0.500
+   k=4  cutter 0.800  honest a 0.200   |  one share per person: honest a 0.500
+   k=9  cutter 0.900  honest a 0.100   |  one share per person: honest a 0.500
+
+8. ATTACK, copies before the payoff: a is public, whoever holds b posts m copies of a first, then b
+   m=0  honest a 0.500  attacker 0.500   |  copies taken out by date first: honest a 0.500
+   m=1  honest a 0.167  attacker 0.833   |  copies taken out by date first: honest a 0.500
+   m=4  honest a 0.033  attacker 0.967   |  copies taken out by date first: honest a 0.500
+   m=9  honest a 0.009  attacker 0.991   |  copies taken out by date first: honest a 0.500
+
+9. price: sets a learner has to be taught, exact against 400 random orders; worst error seen on the all-needed case
+   n= 3  exact         8   sampled at most  1200   worst error 0.061 of the gain
+   n= 5  exact        32   sampled at most  2000   worst error 0.045 of the gain
+   n=10  exact      1024   sampled at most  4000   worst error 0.038 of the gain
+   n=20  exact   1048576   sampled at most  8000   worst error 0.033 of the gain
