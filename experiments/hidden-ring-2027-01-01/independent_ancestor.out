@@ -1,0 +1,39 @@
+last year's newcomers with a user that has standing: 47
+   A (his text: an account nobody vouched for counts), from the vouch on: within 90 days 90 days old: 28%, 180 days old: 21%, 365 days old: 17%
+   A (his text: an account nobody vouched for counts), earlier users count too: within 90 days 90 days old: 51%, 180 days old: 43%, 365 days old: 36%
+   B (the account must have standing itself), from the vouch on: within 90 days 90 days old: 6%, 180 days old: 6%, 365 days old: 6%
+   B (the account must have standing itself), earlier users count too: within 90 days 90 days old: 6%, 180 days old: 6%, 365 days old: 6%
+   C (the account must have a voucher itself), from the vouch on: within 90 days 90 days old: 4%, 180 days old: 4%, 365 days old: 2%
+   C (the account must have a voucher itself), earlier users count too: within 90 days 90 days old: 6%, 180 days old: 6%, 365 days old: 4%
+  of them with 90 days of record after the vouch: 29
+   A (his text: an account nobody vouched for counts), from the vouch on: within 90 days 90 days old: 31%, 180 days old: 24%, 365 days old: 17%
+   A (his text: an account nobody vouched for counts), earlier users count too: within 90 days 90 days old: 48%, 180 days old: 45%, 365 days old: 34%
+   B (the account must have standing itself), from the vouch on: within 90 days 90 days old: 3%, 180 days old: 3%, 365 days old: 3%
+   B (the account must have standing itself), earlier users count too: within 90 days 90 days old: 3%, 180 days old: 3%, 365 days old: 3%
+   C (the account must have a voucher itself), from the vouch on: within 90 days 90 days old: 3%, 180 days old: 3%, 365 days old: 3%
+   C (the account must have a voucher itself), earlier users count too: within 90 days 90 days old: 3%, 180 days old: 3%, 365 days old: 3%
+whole record, vouched for at least 90 days before the end: 1557
+   A (his text: an account nobody vouched for counts), from the vouch on: within 90 days 90 days old: 37%, 180 days old: 34%, 365 days old: 29%
+   A (his text: an account nobody vouched for counts), earlier users count too: within 90 days 90 days old: 79%, 180 days old: 77%, 365 days old: 72%
+   B (the account must have standing itself), from the vouch on: within 90 days 90 days old: 7%, 180 days old: 7%, 365 days old: 7%
+   B (the account must have standing itself), earlier users count too: within 90 days 90 days old: 20%, 180 days old: 20%, 365 days old: 19%
+   C (the account must have a voucher itself), from the vouch on: within 90 days 90 days old: 5%, 180 days old: 4%, 365 days old: 4%
+   C (the account must have a voucher itself), earlier users count too: within 90 days 90 days old: 16%, 180 days old: 16%, 365 days old: 15%
+whole record, at least a year before the end: 1337
+   A (his text: an account nobody vouched for counts), from the vouch on: within 90 days 90 days old: 38%, 180 days old: 35%, 365 days old: 29%; 180 days old, within a year 73%
+   A (his text: an account nobody vouched for counts), earlier users count too: within 90 days 90 days old: 78%, 180 days old: 76%, 365 days old: 71%; 180 days old, within a year 86%
+   B (the account must have standing itself), from the vouch on: within 90 days 90 days old: 8%, 180 days old: 7%, 365 days old: 7%; 180 days old, within a year 26%
+   B (the account must have standing itself), earlier users count too: within 90 days 90 days old: 20%, 180 days old: 20%, 365 days old: 19%; 180 days old, within a year 40%
+   C (the account must have a voucher itself), from the vouch on: within 90 days 90 days old: 5%, 180 days old: 5%, 365 days old: 4%; 180 days old, within a year 20%
+   C (the account must have a voucher itself), earlier users count too: within 90 days 90 days old: 16%, 180 days old: 16%, 365 days old: 15%; 180 days old, within a year 31%
+of the 47: 28 have any second user at all by the end; 26 by 90 days after the vouch
+what the ancestry test itself removes: of 7099 second users within 90 days over the whole record, 0.4% share an ancestor with the voucher; 96% have no voucher at all
+delay or loss: of 1557 accounts over the whole record, 309 (20%) have no second user 90 days after the vouch; 193 of them get one later, half of those within 323 days of the vouch
+last year's newcomers with 90 days of record after the vouch: 29, with a second user by then, earlier ones included: 15
+RING of 160: accounts that get through
+  A, accounts on hold may not vouch and confirm: one careless vouch 0; plus one free old account 160; the free account also has ten free users, and that is enough for standing 160; ONE careless account, two slips (lets in the first member, later uses one four steps further down) 0; two careless accounts on one member 1; and the second also lets in another member 160
+  A, accounts on hold may vouch and confirm: one careless vouch 160; plus one free old account 160; the free account also has ten free users, and that is enough for standing 160; ONE careless account, two slips (lets in the first member, later uses one four steps further down) 160; two careless accounts on one member 160; and the second also lets in another member 160
+  B, accounts on hold may not vouch and confirm: one careless vouch 0; plus one free old account 0; the free account also has ten free users, and that is enough for standing 160; ONE careless account, two slips (lets in the first member, later uses one four steps further down) 0; two careless accounts on one member 1; and the second also lets in another member 160
+  B, accounts on hold may vouch and confirm: one careless vouch 0; plus one free old account 0; the free account also has ten free users, and that is enough for standing 160; ONE careless account, two slips (lets in the first member, later uses one four steps further down) 160; two careless accounts on one member 1; and the second also lets in another member 160
+  C, accounts on hold may not vouch and confirm: one careless vouch 0; plus one free old account 0; the free account also has ten free users, and that is enough for standing 0; ONE careless account, two slips (lets in the first member, later uses one four steps further down) 0; two careless accounts on one member 1; and the second also lets in another member 160
+  C, accounts on hold may vouch and confirm: one careless vouch 160; plus one free old account 160; the free account also has ten free users, and that is enough for standing 160; ONE careless account, two slips (lets in the first member, later uses one four steps further down) 160; two careless accounts on one member 160; and the second also lets in another member 160

@@ -353,6 +353,29 @@ VovkaBtelege also proposed looking at the package instead of its links: release 
 
 None of this looks at the code itself. That it works proves little, because working code can be copied too. The open question is whether it adds something that wasn't there before and that somebody else needs. We haven't tested that.
 
+## Wait for an old account from another branch
+
+VovkaBtelege's next rule, "the Independent Ancestor Rule": a vouched newcomer stays on hold until an account at least 180 days old uses its work and shares no vouching ancestor, two levels up, with the voucher. Pass lines, written first: at least 80% of last year's 47 newcomers get through within 90 days (80% is his target from an earlier rule), and a ring with one careless vouch and free accounts made 180 days ahead gets nobody through. **No reading meets both** ([`independent_ancestor.py`](independent_ancestor.py), [output](independent_ancestor.out)).
+
+His text leaves open what an account counts as when nobody vouched for it, and whether an account on hold can vouch. Share that gets through within 90 days:
+
+| Who may confirm | Last year's 47, uses after the vouch | Earlier users count too | Whole record (1,557), earlier users count too | What a ring of 160 needs |
+|---|---|---|---|---|
+| Any old account from another branch, also one nobody vouched for | 21% | 43% | 77% | One careless vouch and **one** free account made 180 days ahead |
+| Only an account with standing itself | 6% | 6% | 20% | If accounts on hold can't vouch: two careless accounts and three slips. If they can: one careless account and two slips |
+| Only an account that has a voucher itself | 4% | 6% | 16% | The same three slips, or one careless vouch alone if accounts on hold can vouch and confirm |
+
+- **The ancestry test does little on either side.** Of 7,099 second users over the whole record, fewer than 1 in 200 share an ancestor with the voucher, and 96% have no voucher at all. crates.io has no vouching, so we read a vouch from who uses whom.
+- **The loose reading falls to one free account.** Nobody vouched for it, so it has no ancestors and shares none. With a year instead of 90 days this reading does pass 80% on the whole record (86%), but the free account still opens it.
+- **The strict reading holds a ring longer,** at the same price as the lapsing vouch above. That is only true if free accounts can't give each other standing. If any ten users were enough, one careless vouch and a few free accounts would open everything.
+- **What takes long is the second user.** Of the 29 newcomers we could follow for a full 90 days, 15 had any second user by then. Over the whole record it is 80%.
+- **For most it is a delay, often a long one.** 309 of the 1,557 accounts had no second user after 90 days. 193 of them got one later, half of those within 323 days of the vouch. The others may simply have made something nobody else needs yet. Then waiting is the right answer and not a mistake of the rule. The record can't tell us which.
+- **Not run:** small standing instead of none while waiting, which his text also allows. It is close to "In right away, but small until a second person confirms" above, which three slips open.
+
+That leaves a choice for rules that let somebody in fully or not at all, and decide only by who uses or vouches for them. If one person's word is enough, one careless person is enough to let a fake in. If a second person is needed, many honest newcomers wait: after 90 days 14 of 29 last year, and 1 in 5 over the whole record. If that second person must have standing, it is 28 of 29, and 4 in 5.
+
+VovkaBtelege wrote before the run that if too few newcomers pass, "any structural requirement is a dead end" and vouching is "fundamentally a social risk that cannot be fully algorithmically mitigated". The second part fits what we see: none of the rules we tried can tell whether a vouch was careless. They can only limit what it is worth. The first part is more than we measured: this is one registry, and failing rules are no proof about all rules. We do think the next test should be something other than another vouching rule.
+
 ## Catch a copy because it is identical
 
 VovkaBtelege's next idea: a fake that copies a real account's numbers has a twin, so flag accounts whose numbers are nearly the same as somebody else's. To get past that, he argues, a fake needs its own honestly built
