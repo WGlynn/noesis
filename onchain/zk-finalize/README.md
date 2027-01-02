@@ -38,8 +38,10 @@ cd parity && cargo run --release      # host stable, no risc0 tooling
 
 RISC Zero's prover does not run natively on Windows — it needs Linux or WSL2. The dev box has neither
 a WSL distro nor Docker, so the receipt is produced in **CI** on the free public-repo Linux runner
-(`.github/workflows/zk-receipt.yml`) — ✅ GREEN 2026-07-15 (run 29416024770): all three fixtures proven
-with a real STARK (`RISC0_DEV_MODE=0`) and `receipt.verify(ZK_FINALIZE_ID)` passing.
+(`.github/workflows/zk-receipt.yml`).
+
+**Correction, 2027-01-02: no proof has been produced.** From 2026-07-15 until today this file said CI had made one. The prover never compiled. The job piped it into `tee`,
+which hid the failure and turned the run green. Every run whose log still exists (7 of 10) shows a build failure, run 29416024770 included.
 
 ```
 # one-time, on Linux / WSL2:
@@ -54,9 +56,5 @@ confirm the guest logic + journal shape match `parity/` before paying for a real
 ## Status (honest)
 
 - ✅ Guest wraps the real core via the existing wire format; parity harness GREEN on host stable.
-- ✅ Guest/host risc0 **1.2** code COMPILES and PROVES in CI — the `rzup` toolchain installed clean
-  (no version bump needed) and the guest built + proved on the first run.
-- ✅ A verifying receipt HAS been produced (CI run 29416024770, 2026-07-15): all three fixtures
-  proven with a real STARK and `receipt.verify` passing, verdicts equal to the parity ground truth.
-  Fit 1 is ✅. Next: Fit 2 (private-input scoring), Fit 3 (Noir novelty non-membership), per
+- 🟡 The proving code has never compiled in CI, and no receipt exists. See the correction above. Next: Fit 2 (private-input scoring), Fit 3 (Noir novelty non-membership), per
   `docs/ZK-INTEGRATION.md`.

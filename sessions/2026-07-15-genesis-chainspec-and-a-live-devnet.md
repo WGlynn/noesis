@@ -17,6 +17,8 @@ difficulty retarget already uses, so there's one shared piece of math, not two t
 switched OFF by default — turning it on with a real rate is a later, deliberate step.
 
 ## 3. Produced our first real zero-knowledge receipt — on infrastructure that cost nothing
+
+> **Correction, 2027-01-02: this did not happen.** The CI job was green, but the prover had failed to compile and a pipe hid it. No receipt was made.
 The fairness check (capital can't finalize without contribution) used to run off to the side and say
 "trust me, I ran it." Now the exact same code runs inside a zero-knowledge VM and emits a cryptographic
 proof anyone can verify. The catch was that the prover only runs on Linux and this is a Windows box with

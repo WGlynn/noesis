@@ -97,6 +97,11 @@ What it costs, and what it leaves open:
   `(public_digest, nullifier, accepted, value>=V_FLOOR)`. *Axis-B privacy pole.* Parity harness GREEN
   incl. forgery-caught fixtures; risc0 guest/host written; **no receipt yet**.
 
+**How much RISC Zero hides.** Its own [security page](https://dev.risczero.com/api/security-model) says the system aims for perfect zero-knowledge but has no written
+proof of it, and asks people with critical privacy needs to take caution (read 2027-01-02). Whoever makes the proof sees the secret data. A receipt that skips the
+recursion step leaks how long the program ran. The smallest receipt type rests on pairings over BN254, which our 2027-01-01 rule keeps out of new designs, and so do
+the usual setups of the Noir and Circom tools named for Fits 3 and 4. Those need a hash-based choice.
+
 **The privacy pole carries a verifier obligation** (do not skip it when reasoning about Axis B). A
 Fit-2 receipt proves "some hidden content scored `>= V_FLOOR` against root R" — it does **not** prove R
 is the real corpus. `root` is a prover-chosen public input, so the consumer MUST reject any receipt

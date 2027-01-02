@@ -3,7 +3,7 @@ name: zk-finalize receipt
 # The public repo's free Linux runner IS our zkVM box — RISC Zero's prover does not run on Windows
 # (this project's dev machine), so the real receipt for Fit 1 of docs/ZK-INTEGRATION.md is produced
 # here. A green run proves `finalizes_pos_pom_fixed` in the RISC Zero zkVM and verifies each receipt
-# against the guest image id ⇒ flips the Fit-1 PoC from 🟡 (receipt not yet produced) to ✅.
+# against the guest image id.
 #
 # Runs on demand (workflow_dispatch) and when the proven code or this workflow changes. Kept OUT of
 # the fast ci.yml because installing the RISC Zero toolchain + real proving is minutes-heavy.
@@ -53,7 +53,12 @@ jobs:
 
       - name: Prove + verify the canonical fixtures (real receipt)
         working-directory: onchain/zk-finalize/host
-        run: cargo run --release --bin prove-finalize | tee "$GITHUB_WORKSPACE/zk-finalize-receipt.log"
+        # Without pipefail, `tee` hides a failed prover and the job turns green. That happened on every run from
+        # 2026-07-15 to 2027-01-02. The count makes sure three proofs were really made and checked.
+        run: |
+          set -o pipefail
+          cargo run --release --bin prove-finalize | tee "$GITHUB_WORKSPACE/zk-finalize-receipt.log"
+          test "$(grep -c 'proven+verified' "$GITHUB_WORKSPACE/zk-finalize-receipt.log")" -eq 3
 
       - name: Upload the proof log
         if: always()
