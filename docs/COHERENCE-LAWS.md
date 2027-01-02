@@ -20,6 +20,8 @@ Consensus weight (the franchise) is **soulbound / non-transferable**. Anything t
 (state-bytes, money) MUST NOT buy consensus weight. Enforced as a type-script invariant
 on the consume→produce transition (no owner/contributor reassignment), and consensus
 reads the **contributor** key, never the owner lock. Violation ⇒ collapse to PoS.
+*Note, 2027-01-02:* read "consensus weight" here as standing. Stake is tradable and holds a third of the finality vote
+by design; L12 is what keeps it from finalizing alone.
 
 ## L3 — Conservation of proof (GEV)
 Proofs are **conserved, relocated** — never eliminated by fiat. PoW is not deleted; it
@@ -35,6 +37,8 @@ state. No unbounded mint without a conserving burn.
 Minting is gated on **temporal-novelty**: sybil, padding, and collusion-ring strategies
 earn **0** by construction. Any new value rule MUST preserve this floor (the learned
 `v(S)` included) or it is incoherent.
+*Note, 2027-01-02:* the floor is not met today for new but pointless text, which earns in full. That is the open wash
+problem (`docs/research/WASH-PROBLEM-INDEX.md`), not a property the code already has.
 
 ## L6 — Closed value-provenance
 Value flows only along the provenance DAG (Myerson / graph-restricted). A coalition

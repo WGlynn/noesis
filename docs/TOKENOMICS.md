@@ -68,6 +68,8 @@ Your accumulated PoM is your standing. It decides consensus weight and grants th
 to mint* state-bytes. It is keyed to the contributor and cannot be moved. Sybil, padding,
 and collusion mint **zero** standing (temporal-novelty gates them), so you cannot fake or
 purchase your way to weight. This is the anti-plutocracy core.
+(Corrected 2027-01-02: free names, copies and closed rings earn nothing extra. New but pointless text does earn
+standing today; see `SECURITY.md` and `docs/research/WASH-PROBLEM-INDEX.md`.)
 
 ### State-bytes — the capital layer (1 PoM = 1 byte)
 
@@ -131,6 +133,12 @@ This is the sentence the whole tokenomics exists to protect:
 This is what separates Noesis from proof-of-stake, where influence simply *is* wealth.
 It is also the answer to "isn't this gameable by paying?": on-chain, money never converts into
 recognition, nor into weight over the measure.
+
+> **Correction, 2027-01-02.** The box above overstates it. Stake can be bought, and stake holds a third of the finality
+> vote once anyone has standing (all of it before that, `FINALITY_MIX` and `side_shares` in `node/src/runtime.rs`). What holds: after that point money
+> never finalizes alone, and no on-chain payment gives standing. Money can still pay for real work that earns it. And the
+> reference appeal court, which is not live, gives stake and mining a say over what counts
+> (`SECURITY.md`, "Money can convict a newcomer in the appeal court").
 
 "Unpurchasable" means on-chain. Nothing stops a holder selling the keys or renting the vote off-chain; the
 adopted direction is to make that sale buy nothing; a same-day review found the current parts only raise the cost

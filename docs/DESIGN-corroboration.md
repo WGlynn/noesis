@@ -6,6 +6,10 @@
 > read-only half is already live: `GET /contributions` + the DAG view (provenance + downstream) shipped
 > (`6109393`, `f0b1df6`). This designs the *action*.
 
+> **Later ruling, 2027-01-01 (Will):** vouching never earns standing; it may let a newcomer's work start being scored. So
+> the reward for the corroborator in section 2 cannot be standing, and question 1 in section 4 is answered for standing.
+> Whether money may be paid for it is open.
+
 ## 0. What corroboration is (and why it matters)
 Downstream-build already connects a contribution to an event ("someone built on it"). Corroboration is
 the *lighter, faster* connection: a second party **stakes their standing to attest** a contribution is
