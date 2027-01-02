@@ -153,6 +153,10 @@ standing cells directly.
 
 ## 7. Judge-cartel structural counter — escalation court + juror accountability
 
+> **Ruled 2027-01-02, not built:** stake and mining may ask for one new hearing and never convict. Contributors drawn at
+> random decide it by simple majority ([`DESIGN-appeal-rehearing.md`](DESIGN-appeal-rehearing.md)). The code still does
+> what this section describes, where stake and mining can convict a newcomer whom every contributor defends.
+
 Closes §5.3's pinned residual (`judge_cartel_protects_its_own_garbage_open_gap`): a >1/3
 vested-standing bloc vetoing refutation of its own ring.
 

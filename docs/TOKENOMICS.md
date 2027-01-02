@@ -138,7 +138,8 @@ recognition, nor into weight over the measure.
 > vote once anyone has standing (all of it before that, `FINALITY_MIX` and `side_shares` in `node/src/runtime.rs`). What holds: after that point money
 > never finalizes alone, and no on-chain payment gives standing. Money can still pay for real work that earns it. And the
 > reference appeal court, which is not live, gives stake and mining a say over what counts
-> (`SECURITY.md`, "Money can convict a newcomer in the appeal court").
+> (`SECURITY.md`, "Money can convict a newcomer in the appeal court"). Ruled the same day, not built: money may ask for a
+> new hearing and never convict ([`DESIGN-appeal-rehearing.md`](DESIGN-appeal-rehearing.md)).
 
 "Unpurchasable" means on-chain. Nothing stops a holder selling the keys or renting the vote off-chain; the
 adopted direction is to make that sale buy nothing; a same-day review found the current parts only raise the cost

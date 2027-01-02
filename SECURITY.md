@@ -351,6 +351,8 @@ gap blocks the merge thesis, not exit.
   own standing defends them. The courts also still add raw units, which the finality vote stopped doing on 2026-10-21, so
   the real weights depend on how stake is counted. This breaks the rule that money never buys a say in what counts as
   contribution. Not live: disputes are not carried in blocks. Pinned in `node/tests/appeal_court_lets_stake_convict.rs`.
+  Ruled the same day, not built: money may ask for one new hearing and never convict; contributors drawn at random
+  decide (`docs/DESIGN-appeal-rehearing.md`).
 - Monoculture is not closed. A majority that shares a prior can be honestly wrong together and slash
   dissenters. Partial guards: PoS must co-sign, and the reference dispute layer's appeal court
   down-weights the captured PoM axis (`Tribunal::AppealCourt`, `lib.rs:5172`).
