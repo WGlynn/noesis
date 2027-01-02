@@ -231,6 +231,12 @@ public work, the cheap and common case. Copying with private access needs the di
 evidence, and what is left gets priced rather than excluded, the same treatment as wash. A narrow reveal
 window also limits committing early and waiting to see.
 
+**"Independent authors split equally."** Counter (tested 2027-01-02,
+`experiments/shared-wording-2027-01-02/`): an equal split counts names, and names are free. A rival who commits the same
+unseen work under nine names leaves the honest author 10%. Splitting shared phrases (four-byte pieces) is worse: it
+pays one person more for posting the same work twice. Answer: split whole works only. One share per person has no answer
+yet; it is the same open problem as fake accounts.
+
 **"Governance imposes the split when someone refuses."** Counter: imposing a split needs v(S), which is
 the open problem. Until then governance prices by hand, which is Sensorica's social valuation, and that
 can be captured. Answer: for exact duplicates, the only case the code surfaces today, the split is

@@ -1,0 +1,23 @@
+== same document (ARCHITECTURE)
+  4 bytes (Noesis today): first takes it: A keeps 76%, B keeps 69% | split: A keeps 76%, B keeps 69%
+  5 words in a row: first takes it: A keeps 100%, B keeps 100% | split: A keeps 100%, B keeps 100%
+== same document (SECURITY)
+  4 bytes (Noesis today): first takes it: A keeps 58%, B keeps 88% | split: A keeps 70%, B keeps 80%
+  5 words in a row: first takes it: A keeps 99%, B keeps 100% | split: A keeps 99%, B keeps 100%
+== two documents
+  4 bytes (Noesis today): first takes it: A keeps 94%, B keeps 45% | split: A keeps 86%, B keeps 61%
+  5 words in a row: first takes it: A keeps 100%, B keeps 96% | split: A keeps 99%, B keeps 98%
+same work by a3 and b2, first takes it: a3 0, b2 393 (a3 without the twin: 393)
+same work by a3 and b2, split: a3 250, b2 250 (a3 without the twin: 397)
+1. one person posts the SAME work under more names (everyone else unchanged), total for that person
+   4 bytes (names, split per phrase, first takes it): [(1, 144, 280), (2, 181, 280), (5, 238, 280), (10, 279, 280)]
+   5 words (names, split per phrase, first takes it): [(1, 63, 63), (2, 63, 63), (5, 63, 63), (10, 63, 63)]
+2. whole-work split by head: honest person + one rival with k names, all committed the same work unseen
+   rival uses 1 names: honest person gets 50%
+   rival uses 2 names: honest person gets 33%
+   rival uses 9 names: honest person gets 10%
+3. copy an existing work, changing every n-th word; share of a full new score the copy earns
+   every 20th word changed: 4 bytes 12%, 5 words 24%
+   every 10th word changed: 4 bytes 23%, 5 words 50%
+   every 5th word changed: 4 bytes 42%, 5 words 100%
+   every 3th word changed: 4 bytes 61%, 5 words 100%
