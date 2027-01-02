@@ -52,8 +52,16 @@ to genuinely contribute.
   (height, then XOR-seeded in-block slot), invariant to presentation order. `novelty_in_commit_order`.
 - **Collusion / citation rings → detected + slashed.** Mutual cross-citation = circulation
   (`attribution_circulation`); directed k-cycles = Helmholtz–Hodge harmonic energy
-  (`attribution_cycle_energy`); both feed a bounded `collusion_slash` that burns ring standing
-  while sparing honest builders (griefing-resistant — inbound-only edges can't frame a victim).
+  (`attribution_cycle_energy`); both feed a bounded `collusion_slash` that burns ring standing.
+  Inbound-only edges can't frame a victim. Built and tested; the running node doesn't call it.
+- **🔬 Open: the ring alarm also flags honest people (found 2027-01-02).** If Bob builds on Alice and Carol
+  builds on both, there is no cycle, yet the cycle energy is 1/3 and `collusion_slash` charges all three. Two
+  people who take turns building on each other are charged too. Only one-way trees are sure to stay silent. So the
+  alarm is a reason to look, not a verdict, and the penalty must not go live as it is. Pinned in
+  `node/tests/ring_alarm_flags_honest_work.rs`. This page said before that honest builders are spared; that was wrong.
+- **🔬 Open: the on-chain finality rule can pass a vote the node refuses (found 2027-01-02).** The fixed-point rule
+  rounds the total weight down, which lowers the bar by a hair. It matters only within rounding distance of the bar, and
+  the on-chain scripts are not live. Pinned in `node/tests/fixed_point_finality_gap.rs`; fix (round the total up) not built.
 - **🔬 Open: repeats inside one submission are paid (found 2026-12-26).** Novelty compares a cell with earlier
   cells only, so one cell of a single repeated letter earns full standing per byte. Pinned in
   `node/tests/semantic_floor_gaps.rs`; fix designed, not built, in `docs/DESIGN-count-once.md`. The fix does not
@@ -334,6 +342,13 @@ gap blocks the merge thesis, not exit.
 - "Honest users will be the majority" has to be shown, not assumed. The evidence is adversarial: plant
   dishonest participants on an incentivized testnet (outside operators, real rewards), let them try to earn standing cheaply, and measure whether the
   mechanism catches them. Not yet run.
+- **Money can convict a newcomer in the appeal court (found 2027-01-02).** The appeal mix gives contributors 0.10, stake
+  0.675 and mining 0.225, so that honest stake and mining can overturn contributors who protect their own junk. It also
+  works the other way. Three quarters of the stake and the mining can refute a newcomer's work that every contributor
+  calls genuine, and nearly all the stake (98.8%) can do it alone. The guard from June protects only a defendant whose
+  own standing defends them. The courts also still add raw units, which the finality vote stopped doing on 2026-10-21, so
+  the real weights depend on how stake is counted. This breaks the rule that money never buys a say in what counts as
+  contribution. Not live: disputes are not carried in blocks. Pinned in `node/tests/appeal_court_lets_stake_convict.rs`.
 - Monoculture is not closed. A majority that shares a prior can be honestly wrong together and slash
   dissenters. Partial guards: PoS must co-sign, and the reference dispute layer's appeal court
   down-weights the captured PoM axis (`Tribunal::AppealCourt`, `lib.rs:5172`).

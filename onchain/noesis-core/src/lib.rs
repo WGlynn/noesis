@@ -619,7 +619,7 @@ pub mod commit_order {
 // and the node carries the drift-guard `finalizes_fixed ≡ finalizes_hybrid` over an f64 sweep.
 // The arithmetic mirrors `value_fixed`/`settlement_fixed`: saturating, divu-deterministic, and
 // the threshold/quorum-floor are evaluated with ONE ceil (`bps_of_ceil`) so a boundary tie
-// rounds AGAINST finalization — the fixed rule never finalizes a case the real rule rejects.
+// rounds AGAINST finalization. OPEN GAP: `mul` floors the basis too (`fixed_point_finality_gap.rs`).
 pub mod finalization {
     use alloc::vec::Vec;
     use core::convert::TryInto;
@@ -738,7 +738,7 @@ pub mod finalization {
     /// A dimension clears the anti-concentration floor. Mirrors `runtime::finality::dim_ok`: a
     /// dimension absent from the whole set can't gate (avoids /0); else the voting weight in that
     /// dimension must clear `MIN_DIM_BPS` of the dimension total. The floor rounds UP (against
-    /// finalization) so the fixed gate is NEVER more permissive than the f64 one.
+    /// finalization) so this one gate is never more permissive than the f64 one.
     fn dim_ok_q(weight_for: u128, weight_all: u128) -> bool {
         weight_all == 0 || weight_for >= bps_of_ceil(weight_all, MIN_DIM_BPS)
     }
@@ -782,8 +782,8 @@ pub mod finalization {
     /// Per-side normalization (2026-10-21, mirrors `runtime::finality::side_shares`): the 2/3 bar
     /// weighs each validator's SHARE of its side's total over `all`, so capital holds 1/3 of the
     /// finality vote once contribution weight exists, at any denomination. Conservative rounding:
-    /// voters' shares round DOWN and the basis (`all`) rounds UP, so this never finalizes a case the
-    /// f64 rule rejects.
+    /// voters' shares round DOWN and the basis (`all`) rounds UP, but `mul` then floors both, so near
+    /// the bar this can finalize a case the f64 rule rejects (`fixed_point_finality_gap.rs`).
     pub fn finalizes_pos_pom_fixed(
         voters_for: &[ValidatorQ],
         all: &[ValidatorQ],

@@ -104,7 +104,7 @@ names the union.
 | Sybil split (1→K identities) | `v(split·S) ≤ v(S)` (monotone quasi-inv.) | cross-identity μ^m damping | ✅ built (r), saturates |
 | Volume pad (1→M children) | `v(pad·S) ≤ v(S)` | within-identity λ^r damping | ✅ built (q) |
 | Hybrid split×pad (diagonal) | joint bound, not product of tails | single joint ρ^j geometric decay | ✅ built (u) |
-| Cyclic re-attribution (citation ring) | harmonic energy = 0 for honest | `attribution_cycle_energy` + circulation → `collusion_slash` | ✅ built (aa/bb/dd) |
+| Cyclic re-attribution (citation ring) | harmonic energy = 0 for one-way trees (not for all honest work, `node/tests/ring_alarm_flags_honest_work.rs`) | `attribution_cycle_energy` + circulation → `collusion_slash` | built (aa/bb/dd), not live |
 | Near-duplicate content relabel | content-metric quotient | θ_sim similarity floor | ✅ built (xx) |
 | **Linear self-flow laundering (DEPTH split)** | **`v(σ·S) ≤ v(S)` for a vertical-edge relabel** | **— breadth dampers blind (μ⁰=1, one child/parent)** | **🔬 open — measured by I-1, see below** |
 | **General structure-preserving relabel** | **`v(σ·S) = v(S)` over the full orbit** | **— (this gate)** | **🔬 open** |

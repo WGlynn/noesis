@@ -68,7 +68,8 @@ game is built; what it multiplies is `v(S)` — and a *learned* `v(S)` that scor
 Per‑identity **collusion attribution** (`lib.rs:498‑515`) detects a ring and returns a *bounded* slash
 share per colluding identity (`Σ slash ≤ manufactured value`), keyed on the soulbound identity. Crucially,
 **"honest provenance (acyclic, diverse certification) attributes 0 to every identity — no false slash"**
-(`:510`): a genuine tight collaboration is not punished; only a self‑certifying cycle is. This is the
+(`:510`): a genuine tight collaboration is not punished; only a self‑certifying cycle is. (Correction 2027-01-02: that
+is true of one-way trees only. Other honest work can be charged, pinned in `node/tests/ring_alarm_flags_honest_work.rs`.) This is the
 authority‑free analog of "the maintainer noticed the ring" — except it is a deterministic graph property,
 not a human's attention. **Computed; wiring the shares into the dispute‑settlement slash path (composing
 with the refutation slash, never double‑slashing) is the deploy‑coupled (dd) step, deferred** (`:513`).

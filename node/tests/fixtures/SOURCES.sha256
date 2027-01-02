@@ -1,7 +1,7 @@
 # Source hashes of the on-VM ELF fixtures (scripts/fixture-freshness.py). Stamp only after
 # rebuilding: `make elf`, or build each crate and copy it here, then --stamp.
-f10c943b65fe1121e9ec649eb0a8af030ecaae93542e9efc3297a03965dc37d8  pom-typescript
-1e1e2d1e22711b3cef1252f0586dc8d6f93e1dd84ee041f0374721bd53fe81d9  finalization-typescript
-79062c1b67425f9ca0e3abc0d3c432d0dcd83f11f3cf707941d65370ae84a202  commit-order-typescript
-d211e7f80ddcbf31c86956603b8a6a532b3820fa01abca4c3dc4b66637065941  locksig-typescript
-86ab1519be887f023158c10acb98df83d369b98655cba8b5d9288b220ed379bf  index-typescript
+b202b1bc6acbd6c936233059ebc06060e796b4d8b4aca5922ebdda29204285ef  pom-typescript
+563282ce91c86cf0639f701964eb6bc09eb6c99cb96879934d978ff7e3534b80  finalization-typescript
+34b5eb06138f4ff01efb95535088360dea2a7ca4586fa69c6cc3b17fd8a771cb  commit-order-typescript
+00aa5ae528e179d4725eae3548fa9af99644623f55797aab94b4a6c13873577b  locksig-typescript
+6757c4da49b2dbf52d69d299c2913b60485a48fa6b87b43e75f773510507a770  index-typescript

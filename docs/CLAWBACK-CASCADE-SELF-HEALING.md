@@ -37,7 +37,8 @@
    burned (`:4424-4431`). Per-certifier appeal guard: `resolve_refuted_guarded`
    (`:4454-4507`). No descendant/ancestor iteration exists anywhere on this path.
 3. **`collusion_slash`** (`lib.rs:4583-4604`): ring standing burned per Hodge residual
-   share (`collusion_residual_by_identity` `:379+`; honest acyclic identities attribute 0,
+   share (`collusion_residual_by_identity` `:379+`; one-way trees attribute 0, other
+   honest work may not, see `node/tests/ring_alarm_flags_honest_work.rs`;
    doc `:373-374`), Σ ≤ manufactured_value, burn-only (no bounty, rationale `:4570-4572`).
    Wiring into the settlement path is the deferred deploy-coupled (dd) step (`:376-378`).
 4. **Juror accountability** (`juror_slash_on_overturn` `lib.rs:4805-4811`) — point-scoped.

@@ -35,6 +35,7 @@ mint-then-slash-on-refutation + Hodge-ring-detection rails.
   (endorsement-slashing, existing) ⇒ vouching for garbage is negative-EV.
 - **Anti-ring:** the corroboration graph is fed through the SAME Hodge residual → `collusion_slash`, so a
   mutual back-scratching ring shows circulation and is slashed; an honest one-way attestation shows ~0.
+  (Honest people who take turns attesting to each other also show it: `node/tests/ring_alarm_flags_honest_work.rs`.)
 
 ## 3. The Sybil surface — the load-bearing risk (Boardy edge #2, and OUR open gaps)
 Corroboration that feeds value is a new gaming surface. The KNOWN open gaps it touches (named in

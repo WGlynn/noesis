@@ -394,10 +394,10 @@ pub fn shard_of(cell: &Cell, n: u64) -> u64 {
 ///
 /// A block whose parent is owned by a DIFFERENT identity is a cross-identity attribution edge
 /// `builder -> cited`. A collusion ring cross-builds in BOTH directions between members, so every
-/// colluding pair carries flow each way; an honest provenance DAG (you build on prior work, it does
-/// not build back on you) carries flow one way only. Circulation is the bidirectional (2-cycle)
-/// component, `Σ over unordered pairs of min(flow[i->j], flow[j->i])`, which is provably 0 for any
-/// one-directional (acyclic mutual-citation) pattern and rises with ring participation.
+/// colluding pair carries flow each way. One-way building carries none, but two honest people who take
+/// turns building on each other do (`node/tests/ring_alarm_flags_honest_work.rs`). Circulation is the
+/// 2-cycle component, `Σ over unordered pairs of min(flow[i->j], flow[j->i])`, which is provably 0 for any
+/// one-directional pattern and rises with ring participation.
 ///
 /// HONEST SCOPE: this catches MUTUAL (2-cycle) collusion — the (aa) ring, where every pair cites both
 /// ways. A purely DIRECTED k-cycle (`1->2->3->1`, no back-edges) carries no bidirectional pair and
@@ -441,8 +441,8 @@ pub fn attribution_circulation(cells: &[Cell]) -> u64 {
 /// [`attribution_circulation`] sums `min(flow[i->j], flow[j->i])` and so only fires on MUTUAL (balanced
 /// 2-cycle) collusion, where the NET flow `flow[i->j] - flow[j->i]` cancels. A purely DIRECTED ring
 /// (`7 cites 8`, `8 cites 9`, `9 cites 7`, NO back-edges — ROADMAP (aa)/(bb) residual) carries `min = 0`
-/// on every pair and evades it entirely, yet is exactly as collusive: a citation cycle no honest
-/// provenance order can produce.
+/// on every pair and evades it entirely. Honest people can make such a cycle too, over time, since each
+/// new cell may build on any earlier one. It is a sign, not proof.
 ///
 /// A directed cycle is the signature of a flow with ZERO divergence (citations in = citations out at
 /// every node) that is NOT a gradient: no node-potential `s` (an honest global "builds-upon" ranking)
@@ -451,8 +451,8 @@ pub fn attribution_circulation(cells: &[Cell]) -> u64 {
 /// splits the net edge-flow `Y` into a GRADIENT part (the honest acyclic ranking, `grad s` fit by
 /// weighted least squares `L s = b` on the identity graph Laplacian `L`, divergence `b`) plus a
 /// divergence-free RESIDUAL `Y - grad s` spanning the graph's cycle space. The residual energy
-/// `||Y - grad s||^2 = ||Y||^2 - b·s` is provably 0 iff `Y` is acyclic-consistent, and equals the cycle
-/// length `k` for a clean directed `k`-cycle — of ANY length, so it catches chordless harmonic loops
+/// `||Y - grad s||^2 = ||Y||^2 - b·s` is 0 iff one ranking fits `Y` exactly (no cycles is NOT enough: B on
+/// A and C on both gives 1/3). It is `k` for a clean directed `k`-cycle of ANY length, so it catches loops
 /// a triangle-curl proxy would miss. Moat-INDEPENDENT: pure citation topology, no real-label data.
 ///
 /// Together the two alarms cover both regimes disjointly: circulation catches the balanced mutual ring
@@ -555,12 +555,12 @@ fn solve_psd_cg(l: &[Vec<f64>], b: &[f64]) -> Vec<f64> {
 /// and attributes the total to BOTH incident identities:
 ///   - DIRECTED (cyclic): the per-edge Helmholtz–Hodge harmonic residual `|y - (s_i - s_j)|`, where `y`
 ///     is the net flow and `s` the least-squares gradient potential (the same `r` whose `Σ y·r` is the
-///     [`attribution_cycle_energy`]). Nonzero only on net-circulating directed-cycle edges; an honest
-///     gradient (acyclic) edge fits exactly ⇒ `r = 0`.
+///     [`attribution_cycle_energy`]). Zero on trees. Nonzero wherever no single ranking fits, which
+///     includes some honest work with no cycle in it (B builds on A, C builds on both).
 ///   - MUTUAL (balanced): `min(flow[i->j], flow[j->i])`, the bidirectional component
 ///     [`attribution_circulation`] sums; catches the balanced ring the residual is blind to (`y = 0`).
 ///
-/// Honest provenance (acyclic, diverse certification) attributes 0 to every identity — no false slash;
+/// A one-way tree attributes 0. OPEN GAP: other honest work can get a share (`ring_alarm_flags_honest_work.rs`);
 /// a directed or mutual k-ring attributes equal nonzero shares to its members. The share is the causal
 /// weight a BOUNDED topological-collusion slash spends (`Σ ≤ manufactured value`), keyed on the
 /// consensus-derived soulbound identity. HONEST SCOPE: this computes the slash TARGETS + shares; wiring
@@ -5024,9 +5024,9 @@ pub mod dispute {
     /// 2. **Consensus-keyed identity** — the share map keys on each cell's
     ///    `type_script.args`, derived from finalized cells, never producer-asserted
     ///    ([P.dont-let-attacker-choose-critical-input]).
-    /// 3. **Honest minds spared** — an identity with zero collusion share (an honest
-    ///    leaf-builder, a one-way DAG) is never slashed; the discrimination is the
-    ///    residual's, proven in `collusion_residual_by_identity`'s test.
+    /// 3. **No share, no slash** — a leaf-builder or anyone in a one-way tree is never
+    ///    slashed. OPEN GAP: honest work that is not a tree can carry a share and be
+    ///    charged (`node/tests/ring_alarm_flags_honest_work.rs`). Nothing live calls this.
     ///
     /// The slashed standing is **burned** (no payout target: a topological alarm has
     /// no challenger to bounty, unlike `resolve_refuted`), keeping mint<->sink
