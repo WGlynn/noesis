@@ -1,0 +1,33 @@
+== real_projects.py
+{'noesis': 33, 'oph': 2327, 'crates': 396}
+4 letters (today)                  honest keeps  43 to  57% | edited copy earns, 1 word in 20/10/5/3 changed:   5%  11%  23%  38%
+8 letters                          honest keeps  94 to  96% | edited copy earns, 1 word in 20/10/5/3 changed:   8%  18%  36%  62%
+12 letters                         honest keeps  99 to 100% | edited copy earns, 1 word in 20/10/5/3 changed:  11%  23%  49%  82%
+2 words                            honest keeps  93 to  97% | edited copy earns, 1 word in 20/10/5/3 changed:   9%  19%  39%  65%
+3 words                            honest keeps 100 to 100% | edited copy earns, 1 word in 20/10/5/3 changed:  13%  28%  58%  99%
+5 words                            honest keeps 100 to 100% | edited copy earns, 1 word in 20/10/5/3 changed:  22%  47% 100% 100%
+4 letters, skip common ones >2.0%  honest keeps  79 to  91% | edited copy earns, 1 word in 20/10/5/3 changed:   6%  11%  23%  39%
+4 letters, skip common ones >1.0%  honest keeps  86 to  95% | edited copy earns, 1 word in 20/10/5/3 changed:   5%  12%  24%  40%
+4 letters, skip common ones >0.5%  honest keeps  90 to  98% | edited copy earns, 1 word in 20/10/5/3 changed:   7%  11%  24%  40%
+8 letters, skip any seen twice     honest keeps  99 to 100% | edited copy earns, 1 word in 20/10/5/3 changed:  10%  22%  43%  71%
+
+== attack.py
+honest newcomers keep, by paragraphs already in the record: (20, 200, 2000) | outside list has 580 paragraphs
+4 letters (today)                        53%    24%    13%   newcomers over 95% "seen" at 2000: 7 of 60
+4 letters, skip common, outside list     97%    82%    61%   newcomers over 95% "seen" at 2000: 0 of 60
+8 letters                                95%    82%    63%   newcomers over 95% "seen" at 2000: 0 of 60
+8 letters, skip common, outside list     99%    91%    73%   newcomers over 95% "seen" at 2000: 0 of 60
+12 letters                              100%    98%    93%   newcomers over 95% "seen" at 2000: 0 of 60
+3 words                                 100%    99%    95%   newcomers over 95% "seen" at 2000: 0 of 60
+5 words                                 100%   100%   100%   newcomers over 95% "seen" at 2000: 0 of 60
+
+== onesource.py
+                                          overlap with one work: middle / top 5%   flagged at 50%   new 5-word pieces
+honest, other projects                           24% /  31%                   0%               100%
+honest, same project                             37% /  52%                   7%                95%
+copy of one work, 1 word in 20 changed           94% /  96%                 100%                22%
+copy of one work, 1 word in 5 changed            74% /  79%                 100%                99%
+copy of one work, 1 word in 3 changed            59% /  65%                 100%               100%
+copy of one work, 1 word in 2 changed            39% /  47%                   0%               100%
+stitched from 5 works, nothing changed           37% /  46%                   2%                21%
+stitched from 5 works, 1 in 5 changed            33% /  39%                   0%                99%
