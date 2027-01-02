@@ -3,7 +3,8 @@
 An index of the joint work on telling fake mutual use from honest use, started when VovkaBtelege took on the problem on 2026-12-31. Each line is an idea, whose it
 was, and what the test showed. Numbers and limits are in the linked pages. Everything here was tested in simulation or on crates.io records. None of it is built into Noesis.
 
-Details: [D] = [`DESIGN-unscored-until-used.md`](../DESIGN-unscored-until-used.md), [R] = [`rules_on_real_accounts.md`](../../experiments/hidden-ring-2027-01-01/rules_on_real_accounts.md).
+Details: [D] = [`DESIGN-unscored-until-used.md`](../DESIGN-unscored-until-used.md), [R] = [`rules_on_real_accounts.md`](../../experiments/hidden-ring-2027-01-01/rules_on_real_accounts.md),
+[W] = [`attacks.py`](../../experiments/work-oracle-2027-01-02/attacks.py).
 
 | Date | Idea | Whose | What the test showed | Commit |
 |---|---|---|---|---|
@@ -44,6 +45,7 @@ Details: [D] = [`DESIGN-unscored-until-used.md`](../DESIGN-unscored-until-used.m
 | 01-01 | Independent Ancestor Rule: wait for an account 180 days old from another branch | VovkaBtelege; runs by Jarvis | 21% of last year's 47 newcomers get through within 90 days. Loose reading: one free old account opens it. Strict reading: three slips, or two if accounts on hold can vouch, and 6% get through. Mostly a delay: 15 of 29 have any second user after 90 days [R] | see [R] |
 | 01-01 | Judge the work: is its text new, and does somebody outside need it | Jarvis, after VovkaBtelege's point that vouching stays a social risk | Newness of the text fails: copies get outside users as often as originals (7.3% against 6.2%), many are useful forks, and rewording hides a copy. A clue that holds: copies of a package people used that had been silent for a year get users 2 to 3 times as often. It shows where work is needed, not who is honest [R] | see [R] |
 | 01-02 | A careless voucher loses half of what they put behind that vouch | ruled by Will, on VovkaBtelege's bond; arithmetic by Jarvis | With 9 put up per 1 gained, fakes stop paying at 18% caught (10% if all is lost). Holds after one careless vouch, not after ten. Breaks if one amount may stand behind many vouches [D] | see [D] |
+| 01-02 | Judge the work, not the person: run it on hidden tests drawn after it is locked in, and pay for the state it reaches, not for the event of a fix | VovkaBtelege; attacks by Jarvis | Stops memorised tests and a fix made only for the reported case. Beaten three ways: break it and fix it again (ten rounds pay 6.5 times, paying only above the best version so far stops that), write for the public test maker (100% on hidden tests, 0% on larger inputs), and pass without doing the job (a packer that never packs). It shows that work runs right, not that anybody needs it. Toy tasks only [W] | see [W] |
 
 **Still open:** how to make a careless vouch rare or expensive, how to cap it without shutting out the people who come later, whether the account that lets someone in is really someone else, how to find a fake afterwards without hitting honest people, and how much of the need for a piece of work can be read from the record without anybody's word.
 

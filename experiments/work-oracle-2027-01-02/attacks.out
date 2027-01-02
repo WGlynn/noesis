@@ -1,0 +1,17 @@
+pass rate on hidden tests: good 1.00  buggy 0.39  empty answer 0.06
+
+1. break it and fix it again (releases: buggy, good, buggy, good, ...)
+    1 rounds: pay every rise 1.00   pay only above the best so far 1.00
+   10 rounds: pay every rise 6.48   pay only above the best so far 1.00
+
+2. a fix that breaks what worked
+   regress: paid 0.22, worked before 783, broken 783   real fix: paid 0.61, broken 0
+
+3. hidden seed, public test maker
+   aimed at the test maker: 1.00 on hidden tests, 0.00 on larger inputs   good: 1.00 and 1.00
+
+4. the same unchanged buggy file handed in 100 times, 200 tests each time
+   old and new on the same tests: 0.00   each release on its own tests: 1.79
+
+5. a packer that never packs (writes a 1 in front of every value)
+   round trip right: 1.00   size: 2.0 times the original
