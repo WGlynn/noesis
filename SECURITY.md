@@ -59,9 +59,11 @@ to genuinely contribute.
   people who take turns building on each other are charged too. Only one-way trees are sure to stay silent. So the
   alarm is a reason to look, not a verdict, and the penalty must not go live as it is. Pinned in
   `node/tests/ring_alarm_flags_honest_work.rs`. This page said before that honest builders are spared; that was wrong.
-- **🔬 Open: the on-chain finality rule can pass a vote the node refuses (found 2027-01-02).** The fixed-point rule
-  rounds the total weight down, which lowers the bar by a hair. It matters only within rounding distance of the bar, and
-  the on-chain scripts are not live. Pinned in `node/tests/fixed_point_finality_gap.rs`; fix (round the total up) not built.
+- **✅ Fixed 2027-01-02: the on-chain finality rule could pass a vote the node refuses.** The fixed-point rule rounded
+  the total weight down, which lowered the bar by a hair, and a unanimous vote could miss a bar of 100%. Now the votes
+  round down and the total rounds up, so it never passes a vote that exact fractions refuse. It can refuse one that
+  clears the bar by less than one part in ten million. Tested on about 29,000 random vote sets pushed to the line
+  (`node/tests/fixed_point_finality_gap.rs`). The script is not live; the node still decides in floating point.
 - **🔬 Open: repeats inside one submission are paid (found 2026-12-26).** Novelty compares a cell with earlier
   cells only, so one cell of a single repeated letter earns full standing per byte. Pinned in
   `node/tests/semantic_floor_gaps.rs`; fix designed, not built, in `docs/DESIGN-count-once.md`. The fix does not

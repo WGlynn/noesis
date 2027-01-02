@@ -9100,7 +9100,7 @@ pub mod finalization_fixed {
         #[test]
         fn retention_q_mirrors_reference() {
             for &(e, h) in &[(0u64, 100u64), (25, 100), (50, 100), (99, 100), (100, 100), (250, 100), (0, 0)] {
-                let q = retention_q(e, h) as f64 / ONE as f64;
+                let q = retention_q(e, h, false) as f64 / ONE as f64;
                 let f = crate::consensus::retention(e, h);
                 assert!((q - f).abs() < 1e-9, "retention({e},{h}): q {q} vs f {f}");
             }

@@ -42,7 +42,7 @@ measurement improves (`docs/REVIEW-2026-10-19-ledger-explainer.md`).
   provenance; sybil, padding, and *cyclic* collusion drive to zero — but a competently-built *acyclic*
   wash does not, and is the named open problem below), Proof-of-Mind weighted finalization, the
   dispute and slashing mechanics, and the on-chain rules running as type-scripts inside CKB-VM. The
-  Rust implementation is exercised by **799 tests** (2027-01-02): 480 in the node library, the rest in
+  Rust implementation is exercised by **801 tests** (2027-01-02): 480 in the node library, the rest in
   integration suites (two-node join, durable restart, reorg rollback, header binding), the on-chain
   scripts run in CKB-VM, and the shared core. Some of them pin known open gaps (`SECURITY.md`).
 - **Designed, not yet built**: the cross-chain *reconciliation adapter* that actually lets another chain

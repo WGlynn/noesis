@@ -619,7 +619,8 @@ pub mod commit_order {
 // and the node carries the drift-guard `finalizes_fixed ≡ finalizes_hybrid` over an f64 sweep.
 // The arithmetic mirrors `value_fixed`/`settlement_fixed`: saturating, divu-deterministic, and
 // the threshold/quorum-floor are evaluated with ONE ceil (`bps_of_ceil`) so a boundary tie
-// rounds AGAINST finalization. OPEN GAP: `mul` floors the basis too (`fixed_point_finality_gap.rs`).
+// rounds AGAINST finalization. Every step rounds the votes down and the total up (since 2027-01-02;
+// before that the total was rounded down as well, `fixed_point_finality_gap.rs`).
 pub mod finalization {
     use alloc::vec::Vec;
     use core::convert::TryInto;
@@ -629,7 +630,7 @@ pub mod finalization {
     /// Basis points denominator (mirrors `consensus::BPS`). Local so the no_std core is self-contained.
     pub const BPS: u64 = 10_000;
 
-    /// Per-dimension mix fractions in Q32.32 (sum ≈ ONE).
+    /// Per-dimension mix weights in Q32.32. Only their ratio matters to the verdict.
     #[derive(Clone, Copy, Debug)]
     pub struct MixQ {
         pub pow: u128,
@@ -656,41 +657,52 @@ pub mod finalization {
         pub decay_pos: bool,
     }
 
-    /// Q32.32 product: `(a·b) >> Q`, saturating (a floored result — never wraps).
-    fn mul(a: u128, b: u128) -> u128 {
-        a.saturating_mul(b) >> Q
+    /// Q32.32 product: `(a·b) >> Q`, rounded DOWN, or UP when `up`. Saturating, never wraps.
+    fn mul(a: u128, b: u128, up: bool) -> u128 {
+        let p = a.saturating_mul(b);
+        (p >> Q) + (up && p & (ONE - 1) != 0) as u128
     }
 
-    /// Linear retention in Q32.32: ONE fresh, → 0 as `elapsed → horizon`, clamped. Mirrors
-    /// `consensus::retention`. `(elapsed << Q)` fits u128 for any u64 elapsed ⇒ exact integer
-    /// division (deterministic on RISC-V `divu`).
-    pub fn retention_q(elapsed: u64, horizon: u64) -> u128 {
+    /// Linear retention in Q32.32: ONE fresh, → 0 as `elapsed → horizon`, clamped; rounded DOWN, or
+    /// UP when `up`. Mirrors `consensus::retention`. `(elapsed << Q)` fits u128 for any u64 elapsed
+    /// ⇒ exact integer division (deterministic on RISC-V `divu`).
+    pub fn retention_q(elapsed: u64, horizon: u64, up: bool) -> u128 {
         if horizon == 0 {
             return ONE;
         }
         if elapsed >= horizon {
             return 0;
         }
-        ONE - (((elapsed as u128) << Q) / horizon as u128)
+        let (gone, h) = ((elapsed as u128) << Q, horizon as u128);
+        ONE - if up { gone / h } else { (gone + h - 1) / h }
     }
 
-    /// `W = pow·m.pow + pos·m.pos + pom·m.pom` in Q32.32 (mirrors `consensus::base_weight`).
-    pub fn base_weight_q(v: &ValidatorQ, m: MixQ) -> u128 {
-        mul(v.pow, m.pow)
-            .saturating_add(mul(v.pos, m.pos))
-            .saturating_add(mul(v.pom, m.pom))
+    /// `W = pow·m.pow + pos·m.pos + pom·m.pom` in Q32.32 (mirrors `consensus::base_weight`),
+    /// rounded DOWN, or UP when `up`.
+    pub fn base_weight_q(v: &ValidatorQ, m: MixQ, up: bool) -> u128 {
+        mul(v.pow, m.pow, up)
+            .saturating_add(mul(v.pos, m.pos, up))
+            .saturating_add(mul(v.pom, m.pom, up))
     }
 
     /// Retention-adjusted vote weight in Q32.32 (mirrors `consensus::effective_weight`).
-    /// `decay_pos=false` = capital does not decay; `true` = symmetric franchise decay.
-    pub fn effective_weight_q(v: &ValidatorQ, m: MixQ, now: u64, horizon: u64, decay_pos: bool) -> u128 {
-        let ret = retention_q(now.saturating_sub(v.last_heartbeat), horizon);
-        let pos_portion = mul(v.pos, m.pos);
-        let decayable = mul(v.pow, m.pow).saturating_add(mul(v.pom, m.pom));
+    /// `decay_pos=false` = capital does not decay; `true` = symmetric franchise decay. Every step
+    /// rounds DOWN, or UP when `up`.
+    pub fn effective_weight_q(
+        v: &ValidatorQ,
+        m: MixQ,
+        now: u64,
+        horizon: u64,
+        decay_pos: bool,
+        up: bool,
+    ) -> u128 {
+        let ret = retention_q(now.saturating_sub(v.last_heartbeat), horizon, up);
+        let pos_portion = mul(v.pos, m.pos, up);
+        let decayable = mul(v.pow, m.pow, up).saturating_add(mul(v.pom, m.pom, up));
         if decay_pos {
-            mul(decayable.saturating_add(pos_portion), ret)
+            mul(decayable.saturating_add(pos_portion), ret, up)
         } else {
-            pos_portion.saturating_add(mul(decayable, ret))
+            pos_portion.saturating_add(mul(decayable, ret, up))
         }
     }
 
@@ -704,6 +716,10 @@ pub mod finalization {
 
     /// Does a proposal finalize, computed entirely in Q32.32? Bit-for-bit deterministic across
     /// platforms; the on-VM finalization type-script calls this exact arithmetic.
+    ///
+    /// The votes round down and the total rounds up, so rounding alone never passes a vote. When
+    /// everyone votes (`voters_for` is a set drawn from `all`) the two are the same sum and round the
+    /// same way; otherwise a unanimous vote would miss a 100% bar by a hair.
     #[allow(clippy::too_many_arguments)]
     pub fn finalizes_fixed(
         voters_for: &[ValidatorQ],
@@ -715,13 +731,13 @@ pub mod finalization {
         threshold_bps: u64,
         quorum_floor_bps: u64,
     ) -> bool {
-        let weight_for: u128 = voters_for
-            .iter()
-            .fold(0u128, |a, v| a.saturating_add(effective_weight_q(v, m, now, horizon, decay_pos)));
-        let eff_total: u128 = all
-            .iter()
-            .fold(0u128, |a, v| a.saturating_add(effective_weight_q(v, m, now, horizon, decay_pos)));
-        let base_total: u128 = all.iter().fold(0u128, |a, v| a.saturating_add(base_weight_q(v, m)));
+        let sum = |set: &[ValidatorQ], up: bool| -> u128 {
+            set.iter()
+                .fold(0, |a: u128, v| a.saturating_add(effective_weight_q(v, m, now, horizon, decay_pos, up)))
+        };
+        let weight_for = sum(voters_for, voters_for.len() == all.len());
+        let eff_total = sum(all, true);
+        let base_total: u128 = all.iter().fold(0u128, |a, v| a.saturating_add(base_weight_q(v, m, true)));
         let floor = bps_of_ceil(base_total, quorum_floor_bps);
         let basis = eff_total.max(floor);
         basis > 0 && weight_for >= bps_of_ceil(basis, threshold_bps)
@@ -731,9 +747,10 @@ pub mod finalization {
     /// must independently supply ≥ 50% of its OWN dimension total.
     pub const MIN_DIM_BPS: u64 = 5000;
 
-    /// PoW-free finality mix in Q32.32 (mirrors `runtime::finality::FINALITY_MIX = 0 : 1/3 : 2/3`).
-    /// `pos + pom = ONE` exactly (the two fast-final dimensions renormalized; PoW out of finality).
-    pub const FINALITY_MIX_Q: MixQ = MixQ { pow: 0, pos: 0x5555_5555, pom: 0xAAAA_AAAB };
+    /// PoW-free finality mix (mirrors `runtime::finality::FINALITY_MIX = 0 : 1/3 : 2/3`), written as
+    /// 0 : 1 : 2. Thirds have no exact Q32.32 form and whole numbers do; the rule compares two
+    /// weights that carry the same mix, so only the ratio counts.
+    pub const FINALITY_MIX_Q: MixQ = MixQ { pow: 0, pos: ONE, pom: 2 * ONE };
 
     /// A dimension clears the anti-concentration floor. Mirrors `runtime::finality::dim_ok`: a
     /// dimension absent from the whole set can't gate (avoids /0); else the voting weight in that
@@ -782,8 +799,9 @@ pub mod finalization {
     /// Per-side normalization (2026-10-21, mirrors `runtime::finality::side_shares`): the 2/3 bar
     /// weighs each validator's SHARE of its side's total over `all`, so capital holds 1/3 of the
     /// finality vote once contribution weight exists, at any denomination. Conservative rounding:
-    /// voters' shares round DOWN and the basis (`all`) rounds UP, but `mul` then floors both, so near
-    /// the bar this can finalize a case the f64 rule rejects (`fixed_point_finality_gap.rs`).
+    /// voters' shares round DOWN and the basis (`all`) rounds UP, and every later step keeps that
+    /// direction, so this never finalizes a vote that exact fractions refuse
+    /// (`fixed_point_finality_gap.rs`). It can refuse a vote that clears the bar by a hair.
     pub fn finalizes_pos_pom_fixed(
         voters_for: &[ValidatorQ],
         all: &[ValidatorQ],
@@ -813,7 +831,7 @@ pub mod finalization {
         };
         // PoW out of finality + the usual 2/3 supermajority of the fast-final (PoS+PoM) set, in shares.
         if !finalizes_fixed(
-            &shares(voters_for, false),
+            &shares(voters_for, voters_for.len() == all.len()),
             &shares(all, true),
             FINALITY_MIX_Q,
             now,
