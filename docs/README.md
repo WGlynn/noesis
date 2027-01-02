@@ -21,6 +21,7 @@ Start at the top and read down by how deep you want to go. Every mechanism doc m
 ## The full thesis
 | Doc | What it is |
 |---|---|
+| [noesis-paper-draft](noesis-paper-draft.pdf) | Paper draft, 17 pages (2027-01-02): what holds, what is open, each claim tied to code. Source: [`noesis-paper-draft.tex`](noesis-paper-draft.tex). |
 | [WHITEPAPER](WHITEPAPER.md) | The complete design. Demonstrated-vs-designed marked throughout. |
 | [POM-CONSENSUS](POM-CONSENSUS.md) | Proof-of-Mind: contribution as the consensus weight. |
 | [BLOCK-ECONOMY-SPEC](BLOCK-ECONOMY-SPEC.md) | The per-block ownership + value model. |

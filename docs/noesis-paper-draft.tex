@@ -1,0 +1,898 @@
+% Noesis paper draft, 2027-01-02. Numbers and formulas follow the repository at commit 45135a9b.
+% Status words: built, built (not live), simulated, designed, open.
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx,array}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{invariant}{Invariant}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\Noesis}{No\={e}sis}
+\newcommand{\cov}{\mathrm{cov}}
+\newcommand{\hash}{\mathrm{hash}}
+\newcommand{\PoM}{\mathrm{PoM}}
+\newcommand{\st}[1]{\textsc{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title{\textbf{\Noesis{}: Contribution Credit, Two-Key Finality,\\ and the Limits of Graph-Only Defense}}
+\author{WGlynn\\ \small \url{https://github.com/WGlynn/noesis}}
+\date{Draft, January 2, 2027}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Proof-of-work and proof-of-stake pay for energy spent or capital held. \Noesis{} is a reference chain, not yet a
+public network, that gives lasting credit for text that adds something new to a shared record. It is written in Rust on
+the Nervos Cell model. We describe its rules and prove what they do and do not guarantee. Credit does not depend on how many
+names an author uses, and cutting a work into pieces of at least four bytes never earns more than the work's own new text.
+The finality rule needs two keys: once both exist, neither stake nor contribution can finalize alone. Today the second key
+is weak, because meaningless new text also earns credit, while honest people who arrive late often earn none: on one public site the
+score gave zero to 96.6\% of the last tenth of posts. Records of who made what merge between networks in any order. Their
+\emph{scores} need not agree, and we show why. We then adapt a known argument to state a limit. For every
+genuine collaboration there is a fake with the same shape, made by one person under several names, that no score reading only the
+contribution graph can tell apart. Telling them apart takes evidence from outside the graph, and the source of that
+evidence is not built. Every part is labeled built, built but not live, simulated, designed or open. This is progress on an open
+problem, not a solution to it.
+\end{abstract}
+
+% =====================================================================
+\section{Introduction and post-IP attribution economics}
+\label{sec:intro}
+
+\subsection{The problem}
+
+An idea is non-rival: my using it leaves as much for you \cite{romer}. Intellectual property makes ideas
+scarce on purpose so that authors can be paid, and the price is that fewer people may build on them.
+This paper looks at the other route. Leave the idea free, and keep an honest, public account of who added what.
+
+Blockchains already keep public accounts, but of something else. Under proof-of-work \cite{nakamoto} each block has one
+winner, and the energy everyone else spent leaves nothing behind that others can build on. Proof-of-stake, for example with the
+finality layer of \cite{casper}, wastes far less and can pay voters as well as proposers. What it measures is capital held, not work that others can
+use. \Noesis{} calls its alternative Proof-of-Mind (PoM): a contribution is scored against everything committed before it, and
+later work cannot lower that score.
+
+\begin{proposition}[Later work takes nothing away]\label{prop:nonrival}
+The novelty score of a committed contribution (Definition~\ref{def:novelty}) depends only on that contribution
+and on those committed before it. Appending further contributions, by anyone, leaves it unchanged.
+\end{proposition}
+\begin{proof}
+Immediate from Definition~\ref{def:novelty}: the score of cell $i$ reads $d_1,\dots,d_i$ and nothing else.
+\end{proof}
+
+Two limits belong next to this statement. The \emph{share} of finality a given score carries does shrink as
+others contribute, because finality is a vote. And being first is still rival. Text that repeats what is already recorded earns
+nothing, so the supply of new text runs down, which is harsh on honest people who arrive late (Section~\ref{sec:limits}).
+
+\subsection{Declaring what you built on}
+
+In place of exclusion, the design asks for a declaration: say what your work builds on. This is the norm the
+system aims at. It is not a rule the system can enforce today. Naming a parent is optional, the score does not
+read the parent field, and nothing detects a source that was left out. What is enforced is weaker: a parent
+that \emph{is} named must already be on the chain (Invariant~\ref{inv:parent}).
+
+\subsection{What is new here, and what is not}
+
+Most of the pieces are known.
+\begin{itemize}
+  \item \emph{Scoring.} Scoring useful work instead of wasted work goes back at least to proofs of useful work \cite{pouw}. Paying for outputs that
+  validators score is live in Bittensor, though measurement there finds rewards driven mostly by stake \cite{bittensor}. A version based on peer ranking is
+  proposed in Fortytwo \cite{fortytwo}. Those systems ask peers to judge. Here a fixed rule is recomputed by every node, which
+  removes the judges and also the judgment of worth.
+  \item \emph{Contribution graphs.} The closest earlier system is SourceCred \cite{sourcecred}, where credit flows through a graph of contributions. \Noesis{}
+  differs in scoring new text by rule and in feeding the score into finality.
+  \item \emph{Overlap.} Counting shared fixed-length windows, and the containment ratio behind our similarity floor, go back to Broder \cite{broder}.
+  \item \emph{Two keys.} Asking two separate quorums to sign is an option in EigenDA \cite{eigenda}. Theorem~\ref{thm:overlap} is the usual quorum-overlap argument, as in \cite{casper}.
+  \item \emph{Rings.} Using a Hodge decomposition to catch reputation farming was proposed in delegated proof of reputation \cite{dpor}, building on HodgeRank \cite{hodgerank}.
+  \item \emph{Fake identities.} The attack is Douceur's \cite{douceur}. Cheng and Friedman \cite{chengfriedman} proved that no useful symmetric reputation
+  function resists it, and Theorem~\ref{thm:wash} adapts their argument. Defenses that look for fakes in a social graph \cite{alvisi} rely on links to honest people being hard to get.
+  Parent links here are free.
+  \item \emph{Merging and priority.} Conflict-free merging is the theory of CRDTs \cite{crdt}. Linked records as evidence of priority go back to Haber and Stornetta \cite{haber}.
+\end{itemize}
+
+This paper contributes (i) a precise account of one combination of these, tied to code; (ii) short proofs of
+the properties that hold, each with the case where it stops holding; (iii) a statement of what does and does
+not converge when separate networks share their records; and (iv) a boundary result for graph-only scoring, adapted from Cheng and Friedman,
+next to measurements on both sides of it.
+
+\subsection{Status words}
+\label{sec:status}
+
+We use five labels. \st{Built}: implemented, tested, and used by the reference node. \st{Built, not live}:
+implemented and tested, but the running node does not call it. \st{Simulated}: measured in a model, under
+stated parameters. \st{Designed}: written down, not implemented. \st{Open}: no answer yet.
+Table~\ref{tab:status} applies them. All counts refer to commit \code{45135a9b}, where the workspace test suite
+gives 801 passed, 0 failed, 3 ignored. Of these, 63 are in the nine test files that run compiled scripts
+inside a CKB-VM interpreter.
+
+There is no public network. The reference node runs as a single development chain. One node makes every block, and three placeholder
+validators with fixed stake are always counted as voting yes. Contributors are not yet voters. So the finality rule below is evaluated on every block but has never
+faced a missing or an opposing vote, and on the running chain it is still in its stake-only starting case.
+
+\begin{table}[t]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}Y l Y@{}}
+\toprule
+Component & Status & Where \\
+\midrule
+Novelty score, similarity floor, standing & \st{Built} & \code{node/src/lib.rs}, \code{runtime.rs} \\
+Canonical order of a block & \st{Built} & \code{onchain/noesis-core}, \code{runtime.rs} \\
+Commit-reveal before ordering & \st{Designed} & switch \code{COORDS\_BOUND}, off \\
+Two-key finality, the rule & \st{Built} & \code{runtime.rs} (\code{finality}) \\
+Contributors voting on finality & \st{Open} & \code{docs/TESTNET.md} \\
+Intake, index, order, finality scripts in CKB-VM & \st{Built, not live} & \code{onchain/*-typescript} \\
+Realized-flow values \code{value\_v5} to \code{value\_v8} & \st{Built, not live} & \code{node/src/lib.rs} (\code{value}) \\
+Ring detection and ring penalty & \st{Built, not live} & \code{node/src/lib.rs} (\code{dispute}) \\
+Disputes, juries and the appeal court & \st{Built, not live} & \code{node/src/lib.rs} (\code{dispute}) \\
+Record merge and signed record exchange & \st{Built, not live} & \code{reconcile.rs}, \code{factsync.rs} \\
+Independent-use gate & \st{Built, not live} & \code{node/src/lib.rs} (\code{vesting}) \\
+Source of capital-independence data & \st{Open} & none \\
+Carrying cost on waiting credit & \st{Simulated} & \code{node/examples/periphery\_sim.rs} \\
+Minting state-bytes from standing & \st{Designed} & \code{docs/TOKENOMICS.md} \\
+Reconciliation adapter for foreign chains & \st{Designed} & requirements only, \code{docs/CONVERGENCE-\allowbreak{}REVERSE-FORK.md} \\
+Shared clock for cross-network order & \st{Designed} & \code{docs/DESIGN-committee-\allowbreak{}attested-clock.md} \\
+Learned value score from graph features & \st{Built, not live} & no gain on real labels, Section~\ref{sec:df} \\
+Value judge that resists an adversary & \st{Open} & none \\
+\bottomrule
+\end{tabularx}
+\caption{Status of each component.}
+\label{tab:status}
+\end{table}
+
+% =====================================================================
+\section{System architecture and deterministic invariants}
+\label{sec:arch}
+
+\subsection{What we assume}
+\label{sec:threat}
+
+An adversary may create any number of identities for free, write any text, leave out or invent parent links, and hold part of the stake. A block producer
+chooses what to include and, until commit-reveal is enforced, can influence the order inside a block. BLAKE2b-256 is collision resistant. We show
+which sets of votes finalize. We make no claim about message delivery or about how soon finality comes. Credit gives its holder
+weight in the finality vote and, by design, a right to mint storage. We do not rely on a price per submission, because none is set.
+
+\subsection{Cells}
+
+\Noesis{} uses the Cell model of Nervos CKB \cite{ckb}: state is a set of cells, each guarded by a \emph{lock}
+script (who may spend it) and a \emph{type} script (what may be done with it).
+
+\begin{definition}[Cell]\label{def:cell}
+A cell is a tuple $c=(\mathit{id},\mathit{lock},\mathit{type},\mathit{parent},t,d)$ with
+$\mathit{id},t\in\{0,\dots,2^{64}-1\}$, data $d$ a byte string, $\mathit{parent}$ either empty or a cell id,
+and $\mathit{lock},\mathit{type}$ scripts of the form (32-byte code hash, argument bytes).
+The \emph{owner} is named by $\mathit{lock}$. The \emph{contributor} $\kappa(c)$ is the argument of
+$\mathit{type}$.
+\end{definition}
+
+Owner and contributor are separate fields, so a cell can change hands without changing who made it.
+
+\begin{invariant}[Re-derivation, the design rule]\label{inv:rederive}
+A value that affects security is computed from consensus state by whoever checks it, and is never taken from the
+party who benefits.
+\end{invariant}
+
+The node follows this rule for the novelty score, the finality shares and its clock. It does not yet hold for the secrets behind the
+order inside a block (Section~\ref{sec:order}), nor for the scripts, which accept several inputs as supplied (Section~\ref{sec:scripts}).
+
+\begin{invariant}[Committed parents]\label{inv:parent}
+If a contribution names a parent, that parent was committed in an earlier block.
+\end{invariant}
+
+Consequently block height strictly falls along parent links and the graph of cells has no cycles. The graph of
+\emph{contributors} can still have them: Alice builds on Bob, and later Bob builds on Alice.
+
+\subsection{One set of rules on two machines}
+\label{sec:arith}
+
+The rules are checked in two places: by the host node (\code{node/}) and by RISC-V scripts inside CKB-VM, of which
+\code{pom-typescript} handles intake and \code{finalization-typescript} handles finality. If the two disagree, the network splits. The commit order
+and the index rule come from one \code{no\_std} crate, \code{onchain/noesis-core}, that both sides link. Novelty, the two floors and the Merkle checks
+exist twice, and tests compare the copies. They use Q16.16 fixed-point numbers.
+
+Finality also exists twice, and there the copies differ. The node decides in 64-bit floating point. The crate has a Q32.32 version for the script. While writing this paper
+we found that it rounded the total weight down, which lowered the bar slightly: a set of six validators, one of them voting, was finalized although the
+node's rule and exact fractions both refuse. That is fixed. Every step now rounds the votes down and the total up, so the script's rule cannot pass a vote that exact fractions refuse.
+It can refuse a vote that clears the bar by a hair. The test (\code{fixed\_point\_finality\_gap.rs}) compares it with exact fractions on about 29{,}000 random sets pushed to the
+bar, and for sets of up to ten validators every vote that cleared the bar by one part in ten million passed. The two copies can still disagree within that distance, so only one of them may decide
+once the script is live.
+
+\subsection{Commit order}
+\label{sec:order}
+
+Each contribution in a block carries a height and a 32-byte secret. Blocks are ordered by height. Inside
+a block, contributions are first sorted by secret, then shuffled by a Fisher--Yates pass whose randomness is
+\code{splitmix64} seeded with the exclusive-or of all secrets in the block, folded to 64 bits:
+\begin{equation}
+  j_i \;=\; \mathrm{splitmix64}(\text{state}) \bmod (i+1),\qquad i=n-1,\dots,1 .
+\end{equation}
+The node rejects a block that is not in this order. If all secrets in a block differ, the order does not depend on how the producer lists the
+contributions. Two contributions with the same secret keep the order in which they were listed, and such a block is not rejected.
+
+The order does depend on the secrets. The intended protocol is commit-reveal: publish a hash of content and secret first, reveal later. It is
+\st{designed}. Neither the node nor the order script checks a secret against an earlier commitment, and today the node simply fills the field with the
+contribution's own cell number. A producer could try secrets until the order suits it, for example to place a copied text ahead of the original in
+the same block and take its credit.
+
+\subsection{Novelty and the two floors}
+
+\begin{definition}[Coverage]\label{def:cov}
+For $|d|\ge 4$, $\cov(d)$ is the sequence of 64-bit FNV-1a hashes (offset \code{0xcbf29ce484222325}, prime
+\code{0x100000001b3}) of all $|d|-3$ windows of four consecutive bytes. For $1\le|d|\le 3$ it is the single hash of
+$d$, and for empty $d$ it is empty. Write $S(d)$ for the \emph{set} of values in $\cov(d)$.
+\end{definition}
+
+\begin{definition}[Temporal novelty and standing]\label{def:novelty}
+Let $c_1,c_2,\dots$ be the cells in commit order, with data $d_i$, and let
+$\mathrm{Seen}_i=\bigcup_{j<i}S(d_j)$. The novelty of $c_i$ is the number of entries of $\cov(d_i)$, counted
+with repetition, that are not in $\mathrm{Seen}_i$:
+\begin{equation}\label{eq:novelty}
+  \nu_i=\bigl|\{\,x\in\cov(d_i): x\notin \mathrm{Seen}_i\,\}\bigr| .
+\end{equation}
+The standing of a contributor $k$ is $\PoM(k)=\sum_{i:\,\kappa(c_i)=k}\hat\nu_i$, where $\hat\nu_i$ is $\nu_i$
+after the similarity floor below.
+\end{definition}
+
+\begin{definition}[Similarity floor]\label{def:floor}
+Let $u_i=|S(d_i)|$ and $o_i=|S(d_i)\cap\mathrm{Seen}_i|$. With a threshold $\theta$ in Q16.16,
+\begin{equation}\label{eq:floor}
+  \hat\nu_i=\begin{cases}0 & \text{if } o_i\cdot 2^{16}>\theta\,u_i,\\ \nu_i & \text{otherwise.}\end{cases}
+\end{equation}
+\end{definition}
+
+The node uses $\theta=62259$, which is $0.95$ of $2^{16}$.
+
+\begin{definition}[Entropy floor]\label{def:entropy}
+For data of length $n\ge 2$ with byte counts $c_b$, the score is set to zero when
+\begin{equation}
+  n\log_2 n-\sum_b c_b\log_2 c_b\;\ge\;\theta_{e}\; n\log_2\!\bigl(\min(n,256)\bigr),\qquad \theta_e=62259/2^{16}.
+\end{equation}
+Shorter data is not affected.
+\end{definition}
+
+The left side is $n$ times the byte entropy of $d$, so this floor removes data that looks like random noise. Logarithms
+are computed in Q16.16 with 16 shift-and-square steps. The floor is blunt in both directions. Noise written out as hex passes it, while an honest 32-byte key
+and a short word whose letters all differ, such as \code{planets}, do not.
+
+\begin{remark}[Where host and script differ today]\label{rem:mismatch}
+Besides the finality arithmetic of Section~\ref{sec:arith}, four differences are known. The intake script uses a similarity threshold of $52429$ (about
+$0.8$), not $62259$. It applies the entropy floor, which the node's standing does not. It refuses a contribution that scores zero, while the node records it with zero credit. And
+the finality script measures time by a block header's timestamp, while the node measures it by accumulated work. All must be aligned before deployment.
+\end{remark}
+
+\subsection{The novelty index}
+
+The intake script sees one transaction, not the whole chain, so it needs a short proof that a hash was or was not
+seen before. \Noesis{} keeps $\mathrm{Seen}$ in a sparse Merkle tree \cite{smt} of depth 64, where $\hash$ is BLAKE2b-256
+\cite{blake2} under the personalization \code{noesis-smt-v1}. Key $k$ has leaf $\ell(k)=\hash(\text{``leaf''}\,\|\,k)$, an
+absent key has leaf $0^{32}$, and bit $i$ of $k$ decides left or right at level $i$. Let $R(k,\ell,s)$ be the root
+computed from leaf $\ell$ at position $k$ with sibling path $s$. Then
+\begin{align}
+  \text{member:}\quad & R(k,\ell(k),s)=\mathit{root}, \\
+  \text{absent:}\quad & R(k,0^{32},s)=\mathit{root}, \\
+  \text{insert:}\quad & R(k,0^{32},s)=\mathit{root}_{\text{old}}\ \text{ and }\ R(k,\ell(k),s)=\mathit{root}_{\text{new}}
+    \quad\text{with the same } s .
+\end{align}
+
+\begin{invariant}[Index transition]\label{inv:index}
+In the node, the index after a block is the old index plus every window hash of every contribution in the block. The index script checks that the
+listed insertions are single-key, are grouped by contribution in commit order, are each valid against the root left by the one before, and end at the claimed new root.
+\end{invariant}
+
+The script does not see the data, so it cannot tell whether a key was left out. An omitted key would stay unseen, and a later copy of that text would be paid again.
+
+\begin{proposition}[Insertions are exact]\label{prop:smt}
+Suppose BLAKE2b-256 is collision resistant and no key with leaf $0^{32}$ is known. Then no efficient party can produce a path $s$ that passes the insert check for
+a tree $\mathcal T$ with root $\mathit{root}_{\text{old}}$ unless $k\notin\mathcal T$ and $\mathit{root}_{\text{new}}$ is the root of
+$\mathcal T\cup\{k\}$.
+\end{proposition}
+\begin{proof}
+The absent check opens position $k$ of the committed tree to $0^{32}$. If $\mathcal T$ has another value there, or if $s$
+differs from the true siblings, then walking the two computations up to the shared root reaches a level with equal
+outputs and different inputs, which is a collision. So position $k$ is empty and $s$ is the true path. The
+second check recomputes the root with only that leaf changed.
+\end{proof}
+
+The proposition is about keys, not about content. Keys are 64-bit FNV hashes, which are not collision resistant.
+We make no claim that two different windows cannot share a key.
+
+\subsection{Realized flow}
+\label{sec:flow}
+
+Novelty says that text is new. It does not say that it is useful. A second family of scores waits until others build on a
+contribution. Let $C(b)$ be the children of $b$ whose contributor differs from $b$'s, sorted by flow,
+largest first. Given own values $\omega$, the iteration starts from $f=\omega$ and applies, to all contributions at once,
+\begin{equation}\label{eq:flow}
+  f(b)=\omega(b)+\delta\sum_{j\ge 0}\rho^{\,j}\,f\bigl(C(b)_{j}\bigr),\qquad \rho=0.6180339887498949 .
+\end{equation}
+Here $0<\delta<1$ is a damping factor set by the caller (0.85 in the simulations) and $\rho$ is a chosen default, not a derived constant. However many children a
+contribution has, their combined weight is at most $\delta/(1-\rho)\approx 2.618\,\delta$. The iteration stops when no value moves by
+$10^{-9}$ or more, or after a set number of rounds.
+
+\begin{proposition}\label{prop:flow}
+On a parent graph without cycles, and without the early stop, the iteration is exact for $b$ after as many rounds as the longest chain of
+descendants below $b$.
+\end{proposition}
+\begin{proof}
+By induction on that length. A contribution without children has $f=\omega$ from the start. Otherwise all its children are
+exact one round earlier, and one more round computes \eqref{eq:flow} from exact inputs.
+\end{proof}
+
+The flow that reaches $b$ from below is $f(b)-\omega(b)$. With $g(x)=x/(x+h)$ for $x>0$, $g(x)=0$ for $x\le 0$, and a half-point $h$, the values are
+\begin{equation}\label{eq:value}
+  V(b)=\hat\nu_b\cdot g\bigl(f(b)-\omega(b)\bigr).
+\end{equation}
+The versions differ in what a contribution may pass up, that is, in $\omega$, and the last one also in $C(b)$:
+\begin{itemize}
+  \item \code{value\_v5}: its floored novelty;
+  \item \code{value\_v6}: the same, but zero unless its contributor's standing is at least a set floor;
+  \item \code{value\_v7}: as v6, and zero if the entropy floor calls it noise;
+  \item \code{value\_v8}: as v7, times a learned factor in $[0,1]$; here $C(b)$ holds all children of $b$, including those by its own author.
+\end{itemize}
+These functions are \st{built, not live}. The running node computes standing and finality from novelty alone, and
+a test pins that separation.
+
+\subsection{Two-key finality}
+\label{sec:finality}
+
+The rulebook carries an overall consensus mix of work, stake and contribution, $0.10/0.30/0.60$. It is meant for block production, but no production rule reads
+it yet: a block needs a proof-of-work seal and the finality check. Finality uses a different mix, and the two should not be confused. Work is left out there, because a mined block can be
+reorganized.
+
+A \emph{checkpoint} is a block put to a vote. The \emph{registered set} is the list of validators that may vote, and a \emph{heartbeat} is a validator's last sign of activity.
+
+\begin{definition}[Finality rule]\label{def:final}
+Each registered validator $v$ has stake $p_v$ and standing $q_v$. Let $P=\sum p_v$ and $Q=\sum q_v$, and
+define side shares $\bar p_v=p_v/P$, $\bar q_v=q_v/Q$ (zero if the side is empty). The voting weight of standing, not the standing itself, can fade with the time $e_v$ since
+the last heartbeat: $r_v=\max(0,1-e_v/H)$ for a horizon $H$, and $r_v=1$ if $H=0$, which is the default. The weight of $v$ is
+\begin{equation}\label{eq:weight}
+  w_v=\tfrac13\,\bar p_v+\tfrac23\,\bar q_v\,r_v .
+\end{equation}
+A set of voters $A$ finalizes a checkpoint when the right side of \eqref{eq:bar} is positive and
+\begin{align}
+  \textstyle\sum_{v\in A}w_v &\ge T\cdot\max\Bigl(\textstyle\sum_v w_v,\ \phi B\Bigr), & T&=0.6667, \label{eq:bar}\\
+  \textstyle\sum_{v\in A}p_v &\ge \tfrac12 P \ \text{ if } P>0, &
+  \textstyle\sum_{v\in A}q_v &\ge \tfrac12 Q \ \text{ if } Q>0. \label{eq:dims}
+\end{align}
+Here $B$ is the total weight without fading and $\phi$ a participation floor, zero by default.
+\end{definition}
+
+The standing $q_v$ is that of Definition~\ref{def:novelty}, counted over contributions that are older than a waiting window (zero by default) and were not refuted in a dispute. The script stores the
+mix in Q32.32 as \code{0x55555555} and \code{0xAAAAAAAB}, the bar $T$ as 6667 basis points and the
+halves in \eqref{eq:dims} as 5000. The contribution side's \emph{weight} ($\tfrac23$) and the \emph{bar}
+($0.6667$) are different things with similar values.
+
+\begin{theorem}[No single key]\label{thm:twokey}
+Suppose $P>0$ and $Q>0$. Then any finalizing set holds at least half of the stake and at least half of the
+standing of the registered validators. In particular, a coalition with all of the stake and no standing cannot finalize, nor can one with
+all of the standing and no stake.
+\end{theorem}
+\begin{proof}
+This is \eqref{eq:dims}. Without fading, and with $\phi=0$, \eqref{eq:bar} alone also excludes both coalitions, since
+$\tfrac13<T$ and $\tfrac23<0.6667$. The second margin is thin, and it is \eqref{eq:dims} that carries the property.
+\end{proof}
+
+With no fading and $\phi=0$, write $a$ and $b$ for the fractions of stake and standing in $A$. When both sides exist, the rule becomes
+\begin{equation}\label{eq:ab}
+  a+2b\ge 3T,\qquad a\ge\tfrac12,\qquad b\ge\tfrac12 .
+\end{equation}
+
+\begin{theorem}[Overlap]\label{thm:overlap}
+Take one registered set, no fading, and $\phi=0$. If $A$ and $A'$ both finalize, the validators in both sets carry at least
+the fraction $2T-1$ of the total weight.
+\end{theorem}
+\begin{proof}
+Let $W=\sum_v w_v>0$. By \eqref{eq:bar} each set weighs at least $TW$, so $w(A\cap A')\ge w(A)+w(A')-W\ge(2T-1)W$.
+\end{proof}
+
+So two conflicting checkpoints, judged against the same registered set, need validators with at least that weight to vote twice. When both sides exist, this overlap must
+include standing, since all the stake together weighs only $\tfrac13<2T-1$. It need not include any stake, so the double voters may have nothing to lose but standing.
+The theorem counts double voters and does not punish them. A check that voids double votes inside one epoch is \st{built, not live}. Votes for rival checkpoints in
+different epochs are not detected, and a two-step rule in the style of \cite{casper} is \st{designed}. Nor does the theorem cover two sides of a network split that each fade the other.
+
+\begin{remark}[What finality costs]\label{rem:finality}
+(i) At genesis $Q=0$ and stake finalizes alone. The first contribution that counts, however small, brings
+the full $\tfrac23$ at once. (ii) A group can stall finality for as long as it likes if it holds more than half of either side, or a little over a third of
+the combined weight: by \eqref{eq:ab}, $34\%$ of each side is enough. A decay for validators who stay silent would end the second kind of stall and is \st{built, not live}. The design accepts a stall over a
+captured checkpoint. (iii) The second key is only as hard to get as the score is hard to game. Table~\ref{tab:payoffs} shows that today it is not hard: a staker can post new,
+meaningless text and earn standing. The theorem is about holdings, and says nothing about one party acquiring both.
+\end{remark}
+
+\subsection{State-bytes}
+
+\begin{definition}[Minting rule, designed]\label{def:mint}
+One unit of standing entitles its holder to mint one byte of on-chain state:
+\begin{equation}
+  \text{mintable bytes}(k)=\PoM(k)\times 1\ \text{byte}.
+\end{equation}
+Standing stays with the contributor. The minted state-bytes can be traded.
+\end{definition}
+
+The purpose is that storage can be bought while a say in consensus cannot. We read the rule as a lifetime total per contributor. Its source, \code{docs/TOKENOMICS.md}, does not say
+how earlier mints are counted. No code mints state-bytes yet, so the rule is \st{designed}.
+
+\subsection{The on-chain scripts}
+\label{sec:scripts}
+
+Table~\ref{tab:layout} gives the byte layouts. All integers are little-endian.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}l Y l@{}}
+\toprule
+Object & Layout (bytes) & Script \\
+\midrule
+Intake witness & one path of $64\times 32$ per distinct window hash & \code{pom-typescript} \\
+Order record (40) & height $0..8$, secret $8..40$ & \code{commit-order-typescript} \\
+Index batch & old root 32, new root 32; per cell: height 8, secret 32, step count 4, then steps of key 8 and path $64\times32$ & \code{index-typescript} \\
+Finality header (64) & mix $0..48$ (three 16-byte values), horizon $48..56$, bar $56..58$, floor $58..60$, fade-stake flag $60$, padding & \code{finalization-typescript} \\
+Validator record (64) & id $0..8$, work $8..24$, stake $24..40$, standing $40..56$, last heartbeat $56..64$ & \code{finalization-typescript} \\
+Votes & list of 2-byte validator indices, no repeats & \code{finalization-typescript} \\
+\bottomrule
+\end{tabularx}
+\caption{Wire formats of the on-chain scripts. The fade-stake flag makes stake fade like standing. It is off by default.}
+\label{tab:layout}
+\end{table}
+
+The finality script ignores the mix and the participation floor written in the cell. The mix and the one-half floors of \eqref{eq:dims} are constants in its code. It does read the bar $T$, the
+horizon and the fade-stake flag from the cell, and it does not check that $T$ is $0.6667$. So Theorem~\ref{thm:twokey} holds in the script for any cell, while Theorem~\ref{thm:overlap} needs a
+cell with the right bar: with a bar of zero, two separate halves of the validators both pass. The script takes the time from a block header, at byte offset 8. The transaction names which header, and the script does not check
+that it is recent.
+
+The scripts are tested inside a CKB-VM interpreter with a harness that serves the cells. Four switches that tie their inputs to
+authenticated chain state are off: the identity of the index cell read at intake (\code{BINDING\_ACTIVE}), the roots and coordinates of an index update (\code{PROVENANCE\_BOUND}), the validator set
+(\code{REGISTRY\_BINDING\_ACTIVE}) and the commit coordinates (\code{COORDS\_BOUND}). The lock script has a fifth, for spend signatures (\code{CONTROL\_ENFORCED}). Until they are on, the
+scripts check the arithmetic of what they are given. They do not check that they were given the right thing.
+
+% =====================================================================
+\section{Structural game theory and provenance defense}
+\label{sec:game}
+
+Anyone may submit under any number of names. Intake does not try to recognize people. The aim is that
+the payoff gives no reason to pretend. This section shows what each strategy changes in the score, and where the aim is met. We do not model prices or prove
+an equilibrium.
+
+\subsection{Splitting names and splitting work}
+
+\begin{theorem}[Standing does not depend on names]\label{thm:names}
+Fix a sequence of cells in commit order. The total standing $\sum_k\PoM(k)$, and the sum of $\hat\nu_i$ over any fixed subset of the cells, are the same for every assignment of
+contributor names to those cells.
+\end{theorem}
+\begin{proof}
+Equations \eqref{eq:novelty} and \eqref{eq:floor} read only data and order, so each $\hat\nu_i$ is independent of
+$\kappa$. The names only decide how the same terms are grouped.
+\end{proof}
+
+So a thousand names earn the same standing as one. Finality weight is linear in standing, so splitting gains nothing there either. The theorem is about standing only. The realized-flow
+values \code{value\_v5} to \code{value\_v7} do depend on names: an author who builds on their own work earns nothing from it under one name and something under two, if both names
+have standing. That is the wash of Section~\ref{sec:wash}.
+
+\begin{theorem}[Cutting up work does not beat its new text]\label{thm:split}
+Let $d=e_1\|\cdots\|e_m$ with every $|e_t|\ge 4$, and suppose the pieces are committed in this order, none before the point
+where $d$ itself would have been. Then
+\begin{equation}
+  \sum_{t=1}^m\hat\nu(e_t)\;\le\;\sum_{t=1}^m\nu(e_t)\;\le\;\nu(d).
+\end{equation}
+\end{theorem}
+\begin{proof}
+The first inequality holds because the floor only lowers a score. For the second, each window of a piece is a window of $d$, at
+its own position, and different pieces occupy different positions. If a window counts in $e_t$, its hash was not seen
+before $e_t$, hence not before $d$ would have been committed, so the same position counts in $\nu(d)$. The map is injective.
+\end{proof}
+
+\begin{remark}[Where it stops]\label{rem:split}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Very short pieces.} Below four bytes a piece hashes as a unit. The word \code{abcdef} scores 3 whole and 6
+  as six single letters. The gain is bounded, since each string of one to three bytes can pay only once, but it is a gain.
+  \item \emph{Dodging the floor.} The bound is against $\nu(d)$, not $\hat\nu(d)$. A work that is more than 95\% old text scores 0
+  whole, while its new part, submitted alone, keeps its credit.
+\end{enumerate}
+\end{remark}
+
+\subsection{Copies and padding}
+
+\begin{proposition}[Old text earns nothing]\label{prop:copy}
+If $S(d_i)\subseteq\mathrm{Seen}_i$ then $\nu_i=0$. This covers exact copies and excerpts of at least four bytes. Joining old pieces
+end to end creates at most 3 new windows per joint.
+\end{proposition}
+\begin{proof}
+The first part is \eqref{eq:novelty}. A window of a joined text that lies in no single piece spans a joint, and at most three start positions do so for each joint.
+\end{proof}
+
+The bound is per joint, so it is weak for short pieces. Old text cut into four-byte pieces and shuffled can earn up to three quarters of its length.
+
+\subsection{Rings}
+
+\begin{proposition}[A ring without standing earns no flow value]\label{prop:ring}
+Under \code{value\_v6}, if no contributor of a descendant of $b$ has standing at or above the floor, then $V(b)=0$,
+whatever the number of identities or links.
+\end{proposition}
+\begin{proof}
+Every descendant has $\omega=0$, so by \eqref{eq:flow} no flow reaches $b$, and $g(0)=0$.
+\end{proof}
+
+The condition is weak in practice, because standing is cheap to start. At the floor of 10 used in the repository's tests, one new text of 13 bytes is enough. A chain of fresh accounts that
+each post one such text and build on each other is paid, and it has no cycle to detect. A test records this as an open gap (\code{self\_earned\_standing\_ring.rs}).
+
+For rings that do form cycles, two detectors look at the graph of contributors. Let $y_{ij}$ be the number of times $i$ built on $j$.
+
+\begin{definition}[Ring signals]\label{def:signals}
+The \emph{circulation} is $\sum_{\{i,j\}}\min(y_{ij},y_{ji})$. The \emph{cycle energy} is
+$E=\min_s\sum_{\{i,j\}}\bigl((y_{ij}-y_{ji})-(s_i-s_j)\bigr)^2$, the part of the net flow that no ranking $s$ can explain,
+over pairs whose net flow is not zero. This is the residual of a combinatorial Hodge decomposition \cite{hodgerank}.
+\end{definition}
+
+\begin{proposition}\label{prop:cycle}
+For a directed ring of $k\ge 3$ contributors with one link each, $E=k$. If the graph of net links is a forest, $E=0$. If the graph of contributors has any directed cycle,
+then the circulation or the cycle energy is positive.
+\end{proposition}
+\begin{proof}
+In the ring, in-flow equals out-flow at every contributor, so the best-fitting $s$ is constant and $E=\sum 1^2=k$. On a forest, set $s$
+at one contributor of each tree and propagate the differences; nothing is left over. For the last part, suppose the circulation is 0. Then every linked pair goes one way only, so every
+net flow along the directed cycle is positive. A ranking that fits them all would need positive differences that add up to 0 around the cycle, so $E>0$.
+\end{proof}
+
+\begin{remark}[The detectors also flag honest work]\label{rem:false}
+Zero energy requires more than the absence of cycles. Suppose Bob builds on Alice, and Carol builds on both. Nothing here is
+circular, yet $E=\tfrac13$, and the penalty function charges all three. Likewise two people who take turns building on each
+other have circulation 1, and both are charged. We found this by running the detectors while writing this paper, and a test now records it
+(\code{ring\_alarm\_flags\_honest\_work.rs}). The detectors are a reason to look at a group of accounts. They are not proof against it, and the running node calls neither them nor the penalty.
+\end{remark}
+
+\subsection{Summary of payoffs}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}Y Y Y@{}}
+\toprule
+Strategy & Extra credit & Basis \\
+\midrule
+More names, same work & 0 in standing & Theorem~\ref{thm:names} \\
+Cutting work into pieces of 4 bytes or more & none beyond the work's own new text & Theorem~\ref{thm:split} \\
+Exact copy, or padding with old text & 0, up to 3 per joint & Proposition~\ref{prop:copy} \\
+Ring of identities without standing & 0 under \code{value\_v6}, until each posts one short new text & Proposition~\ref{prop:ring}; \st{not live} \\
+Directed or mutual ring with standing & flagged, as some honest work is & Proposition~\ref{prop:cycle}, Remark~\ref{rem:false}; \st{not live} \\
+\midrule
+Repeating one letter inside one submission & paid in full & \st{open}, fix designed \\
+Random bytes & paid by the node; the script stops them only in raw form & \st{open} \\
+Old text cut small and shuffled & mostly paid & \st{open} \\
+Rewording someone else's text & its new windows, if more than 5\% are new & \st{open} \\
+Copying a pending text and being ordered first & paid & \st{open}, commit-reveal not enforced \\
+Distinct names, new text, honest-looking links & paid & \st{open}, Section~\ref{sec:wash} \\
+Bribing real contributors & not addressed & \st{open} \\
+\bottomrule
+\end{tabularx}
+\caption{What each strategy earns. The lower half is not defended.}
+\label{tab:payoffs}
+\end{table}
+
+It would be wrong to summarize Table~\ref{tab:payoffs} as cheating being worth zero. Multiplying names and plain copying are worth zero in standing.
+Producing cheap new text is not.
+
+% =====================================================================
+\section{Interoperability and the reverse fork theorem}
+\label{sec:merge}
+
+When two chains commit to different orders, they fork, and no later history contains both. Records of who made what behave differently.
+This section says exactly how far that goes. We call it the \emph{reverse fork}: separate records become one.
+
+\subsection{Records without coordinates}
+
+A cell's id, timestamp, lock and height are local to one chain. To talk about the same work on two chains, \Noesis{} names it
+by content.
+
+\begin{definition}[Record]\label{def:record}
+A record is $(\alpha,\eta,\pi)$: an author $\alpha$, the hash $\eta$ of the data, and optionally the name $\pi$ of a parent
+record. Its name is
+\begin{equation}
+  \mathrm{cid}=\hash_{\text{cid}}\bigl(|\alpha|\,\|\,\alpha\,\|\,\eta\,\|\,\tau\bigr),\qquad
+  \tau=0\ \text{(no parent)}\ \text{ or }\ 1\|\pi ,
+\end{equation}
+with $\hash_{\text{cid}}$ BLAKE2b-256 under the personalization \code{noesis-cid-v1}. A record is \emph{well formed} if its stated name
+re-derives from its fields. A \emph{record set} is a finite set of well-formed records, and $\mathrm{merge}$ is set union keyed by name.
+\end{definition}
+
+\begin{theorem}[Merging is order-free]\label{thm:merge}
+Assume $\hash_{\text{cid}}$ is collision resistant, so that distinct records in use have distinct names. Then record sets under merge form a
+join-semilattice: merge is commutative, associative and idempotent, with the empty set as least element.
+\end{theorem}
+\begin{proof}
+With distinct names, a record set is determined by its set of names and merge is union of finite sets, which has the stated laws.
+\end{proof}
+
+Chains of parent names do not loop either, under a stronger assumption: if the hash behaves like a random function, closing a loop needs an output that hits a value already fixed.
+
+\begin{theorem}[Reverse fork, for records]\label{thm:reverse}
+Let networks $1,\dots,n$ start from record sets $R_1,\dots,R_n$, create no further records, and exchange and merge records in any order, with any repetition.
+If each record eventually reaches every network, then all of them end with the same set $\bigcup_i R_i$.
+\end{theorem}
+\begin{proof}
+No merge removes a record and no merge invents one, so every set always lies between its start and $\bigcup_i R_i$. By assumption
+each record arrives everywhere. By Theorem~\ref{thm:merge} neither order nor repetition matters.
+\end{proof}
+
+This is the state-based CRDT argument \cite{crdt} applied to provenance, and the delivery condition does much of the work. If new records keep arriving, the same holds for any two networks that have received
+the same records.
+
+\begin{proposition}[Ledgers do not do this]\label{prop:fork}
+Let two histories be finite sequences of blocks such that neither is a prefix of the other. Then no history extends both.
+\end{proposition}
+\begin{proof}
+Two prefixes of one sequence are comparable: the shorter is a prefix of the longer.
+\end{proof}
+
+So two networks that disagree about order share only the history before the split, and to agree again one of them must discard blocks. Two networks that hold different records can always be
+joined, and neither discards anything. The difference is that a ledger commits to one order and a record set does not.
+
+\subsection{What does not converge}
+
+\begin{proposition}[Equal records, different scores]\label{prop:scores}
+Two networks can hold the same record set and assign different standing.
+\end{proposition}
+\begin{proof}
+Let $z$ and $z'$ have the same eight distinct bytes of data and different authors. A network that committed $z$ first gives its author
+5 and the author of $z'$ 0. One that committed $z'$ first does the opposite. Both hold $\{z,z'\}$ after merging.
+\end{proof}
+
+\begin{assumption}[Shared order, shared rule, shared data]\label{as:clock}
+All networks use the same total order on records, for example one trusted timestamp source with ties broken by name. They use the same scoring function with the same parameters. And each can obtain the
+data behind every record it holds.
+\end{assumption}
+
+\begin{corollary}\label{cor:scores}
+Under Assumption~\ref{as:clock} and the conditions of Theorem~\ref{thm:reverse}, the networks also end with the same scores.
+\end{corollary}
+\begin{proof}
+Equal records, equal data and equal order, under one function, give equal values.
+\end{proof}
+
+Assumption~\ref{as:clock} is strong, and \Noesis{} does not meet it. The shared clock is \st{designed}, and the record exchange that exists carries hashes, not data. Nor is the assumption
+obviously desirable. Communities may value the same work differently, and nothing in Theorem~\ref{thm:reverse} asks them to stop.
+The result we stand behind is the modest one: \emph{the record merges, the valuation need not}. Separate networks can hold the same list of claims about who made what without becoming one
+network. The merge needs no clock. Scoring does: as soon as two works share even one window, the order decides who is paid for it.
+
+\subsection{Rival claims}
+
+If the same data appears under two authors, both records survive the merge and the pair is reported. It is not resolved. A proposal in the
+repository (\code{docs/DESIGN-layer-map.md}) separates two cases. If neither author could have seen the other's work, they share the credit. If one could have, it
+is a dispute. It is not built. A merge can also bring in text that overlaps with honest local work, and how credit should respond to that is \st{open}.
+
+\subsection{Status}
+
+The merge (\code{reconcile.rs}) and a signed exchange of records between two separate processes (\code{factsync.rs}) are \st{built, not live}.
+They read cells and never touch consensus. The signed exchange has run only with demo keys derived from public names, because the live node does not keep the wallet's signature in this format. Even a real
+signature shows who signed a claim, not that the claim is honest. What is missing is the reconciliation adapter that would turn another chain's history into records, and it is
+\st{designed}. A separate module, \code{interop/sage-receipts}, verifies signed outcome receipts from an outside project, SAGE. It is \st{built, not live}, and no receipt from a real pilot has been
+checked with it yet. It is an input for judging usefulness and has no role in the merge.
+
+% =====================================================================
+\section{Empirical evaluation and the acyclic wash boundary}
+\label{sec:wash}
+
+\subsection{The boundary}
+
+A \emph{wash} is fake collaboration by distinct identities that write new text and link to each other the way honest people do.
+Names and copies do not enter into it, and it needs no ring, so Section~\ref{sec:game} does not help.
+
+\begin{definition}[Graph-only score]\label{def:graphonly}
+Let $G=(N,L,x)$ be a finite graph of contributions $N$ with parent links $L$, a partition of $N$ by contributor, and attributes $x$. The attributes give each contribution and each contributor values
+computed by a public rule from the contributed data, the links and the relative order, and from nothing else. A score $\Phi$ is \emph{graph-only} if $\Phi(G)=\Phi(G')$ whenever $G$ and $G'$ are
+isomorphic by a map that preserves links, order, attributes and the partition by contributor.
+\end{definition}
+
+\begin{theorem}[Every collaboration has a wash that no graph-only score can separate]\label{thm:wash}
+Suppose identities and parent links are free and that, step by step in the order of $G$, an adversary can produce new content under new names whose attributes together equal those of the corresponding
+contribution and contributor. Scores are evaluated on each graph by itself. Then for every genuine collaboration $G$ there is a wash $W$ run by one adversary with $\Phi(W)=\Phi(G)$ for every graph-only score $\Phi$.
+Any test, randomized or not, that sees only graph-only scores accepts $G$ and $W$ with equal probability, so its balanced accuracy on the pair is exactly $\tfrac12$.
+\end{theorem}
+\begin{proof}
+Create one identity per contributor of $G$. In the order of $G$, commit for each contribution one with the same attributes, under the
+corresponding identity, naming the corresponding parent. The result $W$ is isomorphic to $G$ as Definition~\ref{def:graphonly} requires, so all
+graph-only scores agree. A test that receives equal inputs has equal acceptance probability $\beta$ on both, and $\tfrac12\bigl(\beta+(1-\beta)\bigr)=\tfrac12$.
+\end{proof}
+
+The proof is short; the assumptions carry the result. The argument is the one Cheng and Friedman use \cite{chengfriedman}: copy the graph, then appeal to symmetry. They also show that
+reputation measured from one fixed trusted participant can resist fakes. Such a score is not graph-only in our sense, because the choice of whom to trust comes from outside. The theorem
+says that a matching fake exists for every honest graph. It says nothing about how common such fakes are, or about what a real adversary bothers to imitate. Any
+rule that separates $G$ from $W$ must use something the adversary cannot reproduce for free.
+
+\subsection{Simulation of a matched pair}
+
+The program \code{node/examples/wash\_sim.rs} builds a genuine tree of four contributions by four people and a wash of the same shape by one
+actor with four keys. A third case adds a fifth contribution that closes the wash into a ring. It then runs the repository's signals on all three.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Signal & Genuine & Wash & Ring & Genuine against wash \\
+\midrule
+Total novelty & 124 & 124 & 158 & 0.0\% apart \\
+Total synergy & 124.0 & 124.0 & 158.0 & 0.0\% apart \\
+Cycle energy & 0.0 & 0.0 & 4.0 & 0.0\% apart \\
+Circulation & 0 & 0 & 0 & 0.0\% apart \\
+\bottomrule
+\end{tabular}
+\caption{Output of \code{wash\_sim}. Novelty is taken without the similarity floor. Synergy is the average coverage a contribution adds over 3{,}000 random orders. The ring is caught by its cycle energy
+and the wash is not. The program also reports \code{value\_v8} (similarity threshold 0.8, entropy threshold 0.95, damping 0.85, 200 iterations, half-point 8, standing floor 10). It is 0 in all three
+columns here and so carries no information.}
+\label{tab:wash}
+\end{table}
+
+The pair was built to match, so this illustrates Theorem~\ref{thm:wash} and is not separate evidence for it.
+
+\subsection{One signal from outside: independent use}
+
+\begin{definition}[Independent-use gate]\label{def:gate}
+Let $\gamma$ be a partial map from contributors to \emph{capital clusters}. A contribution keeps its value if some child was made by a contributor whose
+cluster is known and differs from the known cluster of the contribution's own author. Otherwise it keeps 0.
+\end{definition}
+
+If all keys of a wash share one cluster and no outsider builds on it, every contribution in it keeps 0, by definition. All the difficulty has moved into
+$\gamma$. The gate is \st{built, not live}, and no source for $\gamma$, a capital-independence oracle, exists.
+
+On real data we can only test the logic, with a weaker stand-in for $\gamma$: crates.io package owners as clusters, over 1{,}940{,}630 dependency links. Here we count, for each package, the links
+that come from packages with no owner in common. Of the 111{,}689 packages with a known owner that at least one other package uses, 78.8\% are used only by packages that share an owner and have no such link. The other
+21.2\% have 69.36 such links on average. Links between packages that share an owner are 15.4\% of all links. Owners are accounts, and accounts are free, so this does not test an adversary.
+
+\subsection{Pricing what cannot be detected}
+
+Since a well-made wash cannot be recognized from the graph, the design tries to make it unprofitable. Let $Z$ be the credit one identity harvests, $\lambda$ the fraction that passes the
+gate, $\chi$ a carrying cost on credit that is waiting, $\psi$ the chance of being penalized, $\sigma$ the size of the penalty, and $K$ the cost of capital posted to look
+independent. The simulated expected value per identity is
+\begin{equation}\label{eq:ev}
+  \mathrm{EV}=Z\,(\lambda-\chi-\psi\,\sigma)-K .
+\end{equation}
+
+\begin{proposition}\label{prop:ev}
+A closed wash ($\lambda=0$) has negative expected value whenever $Z>0$, $K\ge0$ and $\chi+\psi\sigma>0$. If a fraction $\lambda$ of it leaks through the gate, it turns
+profitable only when $\lambda>\chi+\psi\sigma+K/Z$.
+\end{proposition}
+\begin{proof}
+Rearrange \eqref{eq:ev}.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrr@{\hspace{2.2em}}lr@{}}
+\toprule
+ & Genuine & Closed wash & Leak $\lambda$ & Wash EV \\
+\midrule
+$Z$ (one 48-byte test block) & 45 & 45 & 0.00 & $-36.00$ \\
+$\lambda$ (from the gate) & 0.750 & 0.000 & 0.10 & $-31.50$ \\
+$\chi$ (chosen) & 0.30 & 0.30 & 0.25 & $-24.75$ \\
+$\psi$ (chosen) & 0.02 & 0.50 & 0.50 & $-13.50$ \\
+$\sigma$ (chosen) & 1.0 & 1.0 & 1.00 & $+9.00$ \\
+\midrule
+EV per identity & $+19.35$ & $-36.00$ & & \\
+\bottomrule
+\end{tabular}
+\caption{Output of \code{periphery\_sim}. Only $Z$ and $\lambda$ come from running repository code. $Z$ was measured once and is used in both columns. The gate is given the clusters as input.}
+\label{tab:ev}
+\end{table}
+
+With these parameters the gate may leak up to 80\% before a closed wash pays. If everything an actor makes passes the gate ($\lambda=1$), posting real independent capital for each identity pays only
+while that costs less than $Z(1-\chi-\psi\sigma)=9.00$.
+
+Three warnings belong next to these numbers. First, the gate does not demand capital for every identity. It asks for one independent child per contribution, so one bought outsider can build on
+every contribution of a ring and release all of it. The ring's gain then grows with its size against a single payment. This partly funded ring is the cheapest attack we know of, and nothing here stops it. Second, the result
+depends on the chosen $\psi=0.5$ for a wash against $0.02$ for genuine work. That gap assumes penalties already find the wash 25 times as often as they hit honest people. Against a wash built to match,
+Theorem~\ref{thm:wash} denies that ability to graph-only tests, so it would have to come from outside evidence. Third, the program has one more layer, which lowers the credit of junk by an assumed factor of 1, 0.5, 0.2 or 0.05. It stands in
+for a judge of value that does not exist, and we do not use it. The frozen learners of Section~\ref{sec:judges} are not part of any of these simulations. All of this shows that some parameters would make a wash unprofitable. It does not show that real ones do.
+
+\subsection{Learning value from human judgments}
+\label{sec:df}
+
+Can a model learn what a contribution is worth? We tested against the Deep Funding jury data: 2{,}387 pairwise judgments over 117 software repositories.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Features & Split & Accuracy & Std.\ over 20 seeds \\
+\midrule
+Graph shape only, learned & by pair & 0.5349 & 0.0220 \\
+Graph shape only, fixed proxy & by pair & 0.5280 & 0.0187 \\
+Popularity, age, funding; logistic & by repository & 0.5803 & 0.0624 \\
+Popularity, age, funding; boosted trees & by repository & 0.6000 & 0.0654 \\
+Popularity, age, funding; boosted trees & by pair & 0.6840 & 0.0233 \\
+\bottomrule
+\end{tabular}
+\caption{Agreement with human juries on held-out pairs; guessing gives 0.5. The rich features cover 108 of the 117 repositories and 1{,}965 of the pairs.}
+\label{tab:df}
+\end{table}
+
+Graph shape is a null result: the learned model beats the fixed proxy by 0.007, inside the sampling noise of 0.023 on about 465 test pairs. The learned factor in the code looks at a contribution's ancestors, and that could not be
+tested on this data: for 95 of the 115 judged repositories found in the dependency graph, the set of ancestors is the repository alone. The two graph rows use the opposite direction, the repositories that depend on the judged one.
+On 3{,}000 crates.io packages with a median of 127 ancestors, the intended direction could be tested, with later reuse as the label. It gave 0.5201 against 0.5167 for the fixed proxy, again inside the noise of 0.0144.
+
+The richer model reaches 0.60 when no repository appears in both training and test data. The 0.68 obtained otherwise is inflated by that overlap. With about 76 test pairs per split the 0.60 is noisy, and it comes mostly from
+popularity. These labels are honest, so none of this says anything about resistance to an adversary.
+
+\subsection{Judges fixed in advance}
+\label{sec:judges}
+
+One further idea is to measure usefulness on a small learning program. Teach it the contribution, leave an identical copy untaught, and compare the two on a task the contributor does not control.
+If learner, task and baseline are all frozen before the contribution arrives, there is nobody left to persuade. In \Noesis{} this is \st{designed}. It has been tried only on small tasks in
+a separate public notebook.\footnote{\url{https://github.com/WGlynn/cadence-teachers}} Trust is moved by this and not removed, since whoever supplies most of the tasks decides the result.
+
+\subsection{Limits}
+\label{sec:limits}
+
+\begin{itemize}
+  \item \textbf{The central problem is open.} A patient group with distinct keys and new, pointless text is paid by the rules that run today, and the standing it earns counts toward finality.
+  \item \textbf{Late arrivals.} On 11{,}645 posts by 4{,}086 people on one English question site, 96.6\% of the last tenth scored zero, mostly honest writing made of common words. Half of new posts already score zero after about 300 posts.
+  Random letters, meanwhile, earn about 400 times what an honest late post does. The node's own submission filter, which is not a consensus rule, would refuse 99\% of the late posts before scoring. This has to change before the system is opened to the public.
+  \item \textbf{Text, not meaning.} Novelty is counted in four-byte windows. It is blind to worth.
+  \item \textbf{Declared links.} All graph arguments use declared parents, which can be omitted or invented.
+  \item \textbf{Money in the appeal court.} The first dispute court counts contributors only. To keep a cartel of contributors from protecting its own junk, the appeal court weighs mining at 0.225, stake at 0.675 and standing at 0.10, with a two-thirds bar. It also works in
+  reverse: a party with three quarters of both the stake and the mining can have a newcomer's work refuted although every contributor defends it. The guard covers only defendants whose own standing protects them. So as written, money has a
+  say in what counts as contribution, which the design means to rule out. Disputes are not carried in blocks yet (\code{node/tests/appeal\_court\_lets\_stake\_convict.rs}).
+  The designed replacement (\code{docs/DESIGN-appeal-rehearing.md}) lets money ask for one new hearing and never convict. Contributors drawn at random would decide it by simple majority. It is not built,
+  and it gives up the protection against a group that holds more than half of all standing.
+  \item \textbf{No live network.} The finality rule has been tested and has never met a real vote (Section~\ref{sec:status}).
+  \item \textbf{Checked by its authors.} No outside party has audited the code or the proofs.
+\end{itemize}
+
+\subsection{Conclusion}
+
+Three things hold. Standing does not depend on how many names an author uses. The finality rule needs both stake and contribution once both exist. Records of who made what can merge between networks without
+forcing agreement on what the work is worth. One thing cannot hold: no score that treats graphs of the same shape alike will separate every real collaboration from a careful imitation of it.
+What is left to solve is how to get evidence that something was useful to somebody independent, and what it costs to fake that. Until then, \Noesis{} is a
+careful ledger of novelty. It is not yet a measure of value, and it does not yet treat people who arrive late fairly.
+
+\section*{Reproducing the numbers}
+\sloppy At commit \code{45135a9b}: \code{cargo test -{}-workspace} for the test counts; \code{cargo run -p noesis -{}-example wash\_sim} and \code{periphery\_sim} for
+Tables~\ref{tab:wash} and~\ref{tab:ev}; \code{data/deepfunding/RESULTS-RICH-JUDGE.md} and \code{RESULTS-FAITHFUL.md} for Table~\ref{tab:df};
+\code{data/crates/RESULTS.md} and \code{RESULTS-PERIPHERY.md} for the crates.io figures; \code{experiments/late-arrivals-2026-12-30} for the late-arrival figures.
+Formulas: \code{node/src/lib.rs} (\code{coverage}, \code{temporal\_novelty}, \code{flow}, \code{value}, \code{dispute}, \code{vesting}), \code{node/src/runtime.rs}
+(\code{finality}), \code{node/src/reconcile.rs}, and \code{onchain/noesis-core/src/lib.rs}.
+
+Data: the crates.io database dump of July 15, 2026; the Deep Funding jury comparisons; and posts from \url{opensource.stackexchange.com}, June 2015 to March 2024, from the Stack Exchange archive, CC BY-SA 4.0.
+
+\section*{Acknowledgments}
+AI systems helped make this paper. The outline was developed with Gemini. The text, the proofs and the checks against the code were drafted with Claude, and separate Claude instances then attacked the draft, which corrected several claims.
+Counting each side of the finality vote as a share of its own total came out of a question by Boardy, an AI agent, in a review of an earlier explainer.
+
+\begin{thebibliography}{99}\small
+\bibitem{romer} P.~M. Romer. Endogenous technological change. \emph{Journal of Political Economy} 98(5, Part 2):S71--S102, 1990.
+\bibitem{nakamoto} S.~Nakamoto. Bitcoin: a peer-to-peer electronic cash system. 2008. \url{https://bitcoin.org/bitcoin.pdf}
+\bibitem{casper} V.~Buterin and V.~Griffith. Casper the friendly finality gadget. arXiv:1710.09437, 2017.
+\bibitem{pouw} M.~Ball, A.~Rosen, M.~Sabin and P.~N. Vasudevan. Proofs of useful work. Cryptology ePrint Archive 2017/203, 2017. Revised as ePrint 2018/559.
+\bibitem{bittensor} E.~Lui and J.~Sun. Bittensor protocol: the Bitcoin in decentralized artificial intelligence? A critical and empirical analysis. arXiv:2507.02951, 2025.
+\bibitem{fortytwo} V.~Larin, I.~Naumenko, A.~Ivashov, I.~Nikitin and A.~Firsov. Fortytwo: swarm inference with peer-ranked consensus. arXiv:2510.24801, 2025.
+\bibitem{sourcecred} SourceCred. The SourceCred algorithm. \url{https://github.com/sourcecred/research/blob/master/algorithm.md}
+\bibitem{broder} A.~Z. Broder. On the resemblance and containment of documents. In \emph{Compression and Complexity of SEQUENCES 1997}, pages 21--29. IEEE.
+\bibitem{eigenda} Eigen Labs. Intro to EigenDA: hyperscale data availability for rollups. 2023. \url{https://www.eigenlabs.org/blog/intro-to-eigenda-hyperscale-data-availability-for-rollups/}
+\bibitem{dpor} T.~Do, T.~Nguyen and H.~Pham. Delegated proof of reputation: a novel blockchain consensus. arXiv:1912.04065, 2019.
+\bibitem{hodgerank} X.~Jiang, L.-H. Lim, Y.~Yao and Y.~Ye. Statistical ranking and combinatorial Hodge theory. \emph{Mathematical Programming} 127(1):203--244, 2011.
+\bibitem{douceur} J.~R. Douceur. The Sybil attack. In \emph{IPTPS 2002}, LNCS 2429, pages 251--260. Springer, 2002.
+\bibitem{chengfriedman} A.~Cheng and E.~Friedman. Sybilproof reputation mechanisms. In \emph{P2PECON 2005}, pages 128--132. ACM, 2005.
+\bibitem{alvisi} L.~Alvisi, A.~Clement, A.~Epasto, S.~Lattanzi and A.~Panconesi. SoK: the evolution of Sybil defense via social networks. In \emph{IEEE Symposium on Security and Privacy}, pages 382--396, 2013.
+\bibitem{crdt} M.~Shapiro, N.~Pregui\c{c}a, C.~Baquero and M.~Zawirski. Conflict-free replicated data types. In \emph{SSS 2011}, LNCS, pages 386--400. Springer, 2011.
+\bibitem{haber} S.~Haber and W.~S. Stornetta. How to time-stamp a digital document. \emph{Journal of Cryptology} 3(2):99--111, 1991.
+\bibitem{ckb} J.~Xie. Nervos CKB: a common knowledge base for crypto-economy. Nervos RFC 0002, 2018. \url{https://github.com/nervosnetwork/rfcs}
+\bibitem{smt} R.~Dahlberg, T.~Pulls and R.~Peeters. Efficient sparse Merkle trees: caching strategies and secure (non-)membership proofs. Cryptology ePrint Archive 2016/683, 2016.
+\bibitem{blake2} J.-P. Aumasson, S.~Neves, Z.~Wilcox-O'Hearn and C.~Winnerlein. BLAKE2: simpler, smaller, fast as MD5. In \emph{ACNS 2013}, LNCS, pages 119--135. Springer, 2013.
+\end{thebibliography}
+
+\end{document}
