@@ -30,6 +30,9 @@ invariants carry most of the weight:
 A standing internal audit of these surfaces lives in the design docs (see the
 attacker-choosable-input audit and the per-mechanism critical-QA notes in `docs/`).
 
+Risks outside the mechanism (whether developers want it, work built to attack its judge, who watches the security) are in
+[docs/OPEN-RISKS.md](docs/OPEN-RISKS.md).
+
 ## Attack-class defense matrix
 
 The idea (contribution as a conserved, measured quantity) is not the thing critics
