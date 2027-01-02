@@ -142,7 +142,14 @@ Vovka took on the fake-work problem and found what condition 3 depends on. Statu
   also what gets its fakes past the gate. Honest vouchers pay for mistakes too: if 11% of honest newcomers are flagged, someone with 5 standing
   lets in about 16 before being locked out. Will leans towards this: losing standing for
   vouching for a fake "seems pretty reasonable. that way the vouching can cut both ways, helping honest while punishing dishonest"
-  (2027-01-01). Not decided: who says what is fake, how much is lost, who may vouch, and why anyone would vouch if it earns nothing.
+  (2027-01-01). **Ruled 2027-01-02: whoever vouches for a fake loses half of what they put behind that vouch**, not half of everything they have, so an
+  accident or a trick can't ruin them. Not built. What the arithmetic says (`experiments/vouch-half-2027-01-02/`):
+  - Only the amount lost matters. With 9 put up for every 1 a fake brings in, losing all of it makes faking a loss once more than 10% are caught. Losing half
+    needs 18%. Putting up 18 and losing half brings it back to 10%.
+  - Our best link check catches 73% of a quiet ring and 21% of a copying ring after one careless vouch, and 11% and 5% after ten. So 9 with half lost holds at
+    one careless vouch and fails at ten.
+  - **Each vouch needs its own amount.** If the same 9 stands behind many vouches, 100 fakes pay even when 90% of them are caught.
+  - Not decided: how much has to be put up, who says what is fake, who may vouch, and why anyone would vouch if it earns nothing.
 - **Limiting how fast one account may let others in is a speed limit, not a wall** (2027-01-01). Vovka measured his own check against a quiet ring whose
   accounts have standing: 0 of 2,000 fakes caught. He then proposed watching for accounts that suddenly vouch for many empty ones. That is cheap for
   honest accounts: of 2,801 crates.io accounts with 10 or more users, 1.1% were the first user of 3 or more newcomers within some 30 days
