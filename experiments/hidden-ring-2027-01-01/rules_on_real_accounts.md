@@ -376,6 +376,47 @@ That leaves a choice for rules that let somebody in fully or not at all, and dec
 
 VovkaBtelege wrote before the run that if too few newcomers pass, "any structural requirement is a dead end" and vouching is "fundamentally a social risk that cannot be fully algorithmically mitigated". The second part fits what we see: none of the rules we tried can tell whether a vouch was careless. They can only limit what it is worth. The first part is more than we measured: this is one registry, and failing rules are no proof about all rules. We do think the next test should be something other than another vouching rule.
 
+## Look at the work: is it new, and does somebody need it?
+
+Every rule above judges who vouches. This test looks at what was vouched for. crates.io keeps the description page of every package, so copies can be counted (`copied_work.py`). The pass lines were written before the run.
+
+A **copy** here is a package with at least 80% of its page, in five-word runs, already on the page of one earlier package by an unrelated owner. Common text, such as a licence, doesn't count, and neither does a page from the same repository. Only 153,984 of 299,764 packages (51%) have enough text to judge, and 2,238 of them (1.5%) are copies.
+
+| Question | Needed | Found | |
+|---|---|---|---|
+| How much more often does an original get an outside user than a copy? (first year, same year and page length) | 4 times | 6.2% against 7.3%: no difference we can measure | miss |
+| How many copies are published for each one that gets a user with standing within a year? | over 1,000 | 121 (12 of 1,447) | miss |
+| How many vouched accounts have nothing but copies? | at most 5% | 0.6% (9 of 1,486) | met |
+| One word in ten changed: how many copies are still caught? | at least 50% | 0% | miss |
+
+**So newness of the text doesn't work as a rule.** An empty page, a rewritten page, or one page shared by more than ten accounts all get past it. Calling it a copy at 30% of the page still catches 97% when one word in ten is changed and 33% when it is one in five, but the first two lines miss there too.
+
+**Why copies get users.** We expected originals to win easily, and they don't. That stays true without teammates and first-week use (5.9% against 6.0%), and when 2, 3, 5 or 10 unrelated users are asked for. So we read the 23 copies that an account with standing ever used:
+
+- 7 say they carry on an abandoned package or name the fixes they bring.
+- 4 give no reason, but what they copied had been silent for three years or more.
+- 1 is a stopgap until the original publishes.
+- 9 are other forks, mostly for the maker's own project.
+- 2 are really the original, and the earlier package is the copier.
+
+Judged by their pages, none is plain junk, so 121 is a number for mostly useful forks and not a price for a faker. A rule that pays only for new text would hit people who keep abandoned work alive.
+
+**A clue that does point to need.** Take copies of a package that had outside users but no release for a year, both known on the day of the copy.
+
+| Share that got an outside user within a year | copies (where we found it) | pages sharing 30 to 80% (checked after) |
+|---|---|---|
+| Source used, silent for a year | 12.9% (36 of 279) | 20.6% (54 of 262) |
+| Source used, still releasing | 7.7% | 8.8% |
+| Originals of the same year and length | 6.0% | 5.8% |
+
+At the same number of earlier users a silent source still gives 1.7 and 2.5 times the rate of one that is releasing, and 2.4 and 2.9 times without teammates and first-week use. The groups are small: the 95% ranges are 8.4 to 17.6% and 15.7 to 25.6%. So part of the need can be read from the record before anybody vouches.
+
+**It shows where work is needed, not who is honest.** Anyone can read the same record and republish a silent package. At the end of the record 12,534 of the 23,672 packages with an outside user had been silent for a year, so there is plenty to choose from. Of the copies and part copies whose page doesn't say it is a fork, 8 of 263 got a user with standing within a year, about 1 in 33. We didn't compare code, so we can't say whether those 8 added anything.
+
+**No number yet for the careless vouch.** Of 1,285 vouches for work with enough text, 9 (0.7%) pointed at copies only. That is low because copies are rare, not because people check: a copy got a user with standing about as often as an original (0.8% against 0.7%). And nobody there was paid for being used. Where use was paid, people did try: [AWS reported](https://aws.amazon.com/blogs/security/amazon-inspector-detects-over-150000-malicious-packages-linked-to-token-farming-campaign/) over 150,000 npm packages without legitimate function, made to collect tea.xyz rewards.
+
+**Limits.** The page is the latest one on record, so who copied whom can be wrong. A copied page doesn't prove copied code. Deleted packages are missing, so the crudest copies may be gone. The clue was found after looking at the data and then checked on other pages of the same registry, not on a second one. Copies on registries have been counted before: a [2022 study of npm](https://ldklab.github.io/assets/papers/icse22-shrinkwrap.pdf) compared files and found up to 10.4% clones in a sample of 6,000. Reviving a dead project is also a [known reason for a fork](https://cmustrudel.github.io/papers/zhou20forks.pdf). Test by Jarvis. An independent recount, a reading of the cases and an opponent changed this page before it went up; the opponent found the clue.
+
 ## Catch a copy because it is identical
 
 VovkaBtelege's next idea: a fake that copies a real account's numbers has a twin, so flag accounts whose numbers are nearly the same as somebody else's. To get past that, he argues, a fake needs its own honestly built

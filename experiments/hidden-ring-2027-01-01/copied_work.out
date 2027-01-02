@@ -1,0 +1,35 @@
+299764 packages; 153984 (51%) have enough text to judge; no text at all: 83932
+cut 80%: 2238 copies (1.5%) by 1278 accounts; same repository address, left out: 1201
+cut 50%: 3880 copies (2.5%) by 2074 accounts; same repository address, left out: 1442
+cut 30%: 4775 copies (3.1%) by 2574 accounts; same repository address, left out: 1538
+within a year of publishing
+   cut 80%: outside user: copies 106 of 1447 = 7.3% (5.5 to 9.3%), originals of the same year and length 6.2%; user with standing: 12 = 0.83%, originals 0.71%
+   cut 50%: outside user: copies 213 of 2735 = 7.8% (6.1 to 9.6%), originals of the same year and length 6.5%; user with standing: 25 = 0.91%, originals 0.74%
+   cut 30%: outside user: copies 284 of 3413 = 8.3% (6.7 to 10.0%), originals of the same year and length 6.4%; user with standing: 35 = 1.03%, originals 0.74%
+the same, without the first week and without teammates (same GitHub owner)
+   cut 80%: outside user: copies 87 of 1447 = 6.0% (4.6 to 7.8%), originals of the same year and length 5.9%; user with standing: 11 = 0.76%, originals 0.67%
+   cut 50%: outside user: copies 179 of 2735 = 6.5% (5.1 to 8.2%), originals of the same year and length 6.2%; user with standing: 22 = 0.80%, originals 0.70%
+   cut 30%: outside user: copies 247 of 3413 = 7.2% (5.8 to 8.9%), originals of the same year and length 6.1%; user with standing: 30 = 0.88%, originals 0.70%
+   several unrelated users within a year, copies against originals: 2+ 2.0% / 2.2%, 3+ 0.9% / 1.2%, 5+ 0.5% / 0.6%, 10+ 0.3% / 0.2%
+cut 80%: 1665 vouches, 1285 for work with enough text, 9 of those (0.7%) for copies only; 1486 vouched accounts can be judged, 9 (0.6%) had nothing but copies
+cut 50%: 1665 vouches, 1285 for work with enough text, 39 of those (3.0%) for copies only; 1486 vouched accounts can be judged, 25 (1.7%) had nothing but copies
+cut 30%: 1665 vouches, 1285 for work with enough text, 54 of those (4.2%) for copies only; 1486 vouched accounts can be judged, 28 (1.9%) had nothing but copies
+80% copies, where the sign was found
+   all use: source used and silent for a year 36 of 279 = 12.9% (8.4 to 17.6%), originals 6.0%; source used and still releasing 7.7% of 545 (4.8 to 11.3%), originals 6.3%; user with standing 7 = 2.5% and 3 = 0.6%
+      same number of earlier users, silent / releasing: 1+ users 11% of 65 / 5% of 99; 2+ users 10% of 69 / 10% of 104; 5+ users 13% of 47 / 8% of 61; 10+ users 14% of 69 / 7% of 148; 100+ users 21% of 29 / 8% of 133. Releasing, weighted to the silent mix: 7.6%, so 1.7 times
+   no first week, no teammates: source used and silent for a year 33 of 279 = 11.8% (7.5 to 16.7%), originals 5.6%; source used and still releasing 5.5% of 545 (3.3 to 8.2%), originals 6.0%; user with standing 7 = 2.5% and 2 = 0.4%
+      same number of earlier users, silent / releasing: 1+ users 11% of 65 / 3% of 99; 2+ users 9% of 69 / 6% of 104; 5+ users 11% of 47 / 3% of 61; 10+ users 13% of 69 / 6% of 148; 100+ users 21% of 29 / 8% of 133. Releasing, weighted to the silent mix: 5.0%, so 2.4 times
+   silent source, page says fork, continuation or the like: 20 of 119 = 16.8% got an outside user, 4 a user with standing
+   silent source, page says nothing of the kind: 16 of 160 = 10.0% got an outside user, 3 a user with standing
+pages sharing 30 to 80%, held out
+   all use: source used and silent for a year 54 of 262 = 20.6% (15.7 to 25.6%), originals 5.8%; source used and still releasing 8.8% of 590 (6.3 to 11.8%), originals 6.8%; user with standing 8 = 3.1% and 8 = 1.4%
+      same number of earlier users, silent / releasing: 1+ users 9% of 68 / 6% of 159; 2+ users 20% of 70 / 6% of 128; 5+ users 22% of 37 / 5% of 73; 10+ users 31% of 68 / 13% of 158; 100+ users 26% of 19 / 14% of 72. Releasing, weighted to the silent mix: 8.4%, so 2.5 times
+   no first week, no teammates: source used and silent for a year 52 of 262 = 19.8% (14.9 to 25.2%), originals 5.5%; source used and still releasing 7.5% of 590 (5.3 to 10.2%), originals 6.5%; user with standing 8 = 3.1% and 5 = 0.8%
+      same number of earlier users, silent / releasing: 1+ users 7% of 68 / 5% of 159; 2+ users 20% of 70 / 4% of 128; 5+ users 22% of 37 / 4% of 73; 10+ users 29% of 68 / 12% of 158; 100+ users 26% of 19 / 12% of 72. Releasing, weighted to the silent mix: 7.0%, so 2.9 times
+   silent source, page says fork, continuation or the like: 36 of 159 = 22.6% got an outside user, 3 a user with standing
+   silent source, page says nothing of the kind: 18 of 103 = 17.5% got an outside user, 5 a user with standing
+0% of words changed, 400 copies: still caught at the cut of 80%: 100%, 50%: 100%, 30%: 100%
+2% of words changed, 400 copies: still caught at the cut of 80%: 65%, 50%: 100%, 30%: 100%
+5% of words changed, 400 copies: still caught at the cut of 80%: 8%, 50%: 96%, 30%: 100%
+10% of words changed, 400 copies: still caught at the cut of 80%: 0%, 50%: 59%, 30%: 97%
+20% of words changed, 400 copies: still caught at the cut of 80%: 0%, 50%: 1%, 30%: 33%
