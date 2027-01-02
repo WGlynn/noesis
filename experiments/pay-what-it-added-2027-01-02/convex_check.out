@@ -1,0 +1,7 @@
+convex games: 392, rule differs from Shapley in 0
+games where joining never hurts, but not convex: 28, rule differs in 21
+example: {'a': 6, 'b': 2, 'c': 6, 'ab': 11, 'ac': 12, 'bc': 11, 'abc': 18}
+  owed    {'a': 7.5, 'b': 4.261, 'c': 6.239}
+  Shapley {'a': 6.833, 'b': 4.333, 'c': 6.833}
+groups, 600 random games: total wrong 0, two finders of the same thing paid differently 0
+two finders of one thing worth 1, same group: {'a': 0.5, 'z': 0.5}  one group later: {'a': 1.0, 'z': 0.0}

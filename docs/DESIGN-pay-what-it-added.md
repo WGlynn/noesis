@@ -52,7 +52,8 @@ Exact arithmetic on small cases (`split_rules.py`), except where a brain measure
 
 The Shapley value recomputed from nothing at every arrival breaks parts 1 and 2. If A and B work together and C later does the same job as B, B falls from 0.50 to 0.17
 and C is paid 0.17 for adding nothing. So the two are combined: **the new money is only what the new work added, and it goes to whoever the Shapley value says is
-still owed, in proportion to what they are owed.** In that case A and B keep 0.50 each and C gets nothing. When every work helps the others, the result is the plain Shapley value.
+still owed, in proportion to what they are owed.** In that case A and B keep 0.50 each and C gets nothing. The result is the plain Shapley value
+whenever each work adds at least as much when more is already there (`convex_check.py`; a proof is in the [paper draft](noesis-paper-draft.pdf)). Otherwise the order of arrival can matter.
 
 - **Checked** on 1,500 random small cases (`split_many.py`): the total always equals the value made. Earlier pay never falls and a late copy gets nothing, but
   both of those are built into the rule.

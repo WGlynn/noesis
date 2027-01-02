@@ -1,4 +1,5 @@
-% Noesis paper draft, 2027-01-02. Numbers and formulas follow the repository at commit 45135a9b.
+% Noesis paper draft, 2027-01-02, second version. Numbers and formulas follow the repository at commit 45135a9b.
+% Sections on paying for what a work adds, vouching and surveillance follow the design notes of 2027-01-02.
 % Status words: built, built (not live), simulated, designed, open.
 \documentclass[11pt]{article}
 \usepackage[a4paper,margin=1in]{geometry}
@@ -51,7 +52,8 @@ score gave zero to 96.6\% of the last tenth of posts. Records of who made what m
 \emph{scores} need not agree, and we show why. We then adapt a known argument to state a limit. For every
 genuine collaboration there is a fake with the same shape, made by one person under several names, that no score reading only the
 contribution graph can tell apart. Telling them apart takes evidence from outside the graph, and the source of that
-evidence is not built. Every part is labeled built, built but not live, simulated, designed or open. This is progress on an open
+evidence is not built. We also give rules for what to do with such evidence, decided but not built: pay a work for what it added, and share by the
+Shapley value what several works only make together. Every part is labeled built, built but not live, simulated, designed or open. This is progress on an open
 problem, not a solution to it.
 \end{abstract}
 
@@ -82,6 +84,7 @@ Immediate from Definition~\ref{def:novelty}: the score of cell $i$ reads $d_1,\d
 Two limits belong next to this statement. The \emph{share} of finality a given score carries does shrink as
 others contribute, because finality is a vote. And being first is still rival. Text that repeats what is already recorded earns
 nothing, so the supply of new text runs down, which is harsh on honest people who arrive late (Section~\ref{sec:limits}).
+A \st{designed} rule shares the credit among people who found the same thing independently (Section~\ref{sec:added}).
 
 \subsection{Declaring what you built on}
 
@@ -146,6 +149,8 @@ Disputes, juries and the appeal court & \st{Built, not live} & \code{node/src/li
 Record merge and signed record exchange & \st{Built, not live} & \code{reconcile.rs}, \code{factsync.rs} \\
 Independent-use gate & \st{Built, not live} & \code{node/src/lib.rs} (\code{vesting}) \\
 Source of capital-independence data & \st{Open} & none \\
+Paying a work for what it added & \st{Designed} & \code{docs/DESIGN-pay-what-\allowbreak{}it-added.md} \\
+Penalty for vouching for a fake & \st{Designed} & \code{docs/DESIGN-unscored-\allowbreak{}until-used.md} \\
 Carrying cost on waiting credit & \st{Simulated} & \code{node/examples/periphery\_sim.rs} \\
 Minting state-bytes from standing & \st{Designed} & \code{docs/TOKENOMICS.md} \\
 Reconciliation adapter for foreign chains & \st{Designed} & requirements only, \code{docs/CONVERGENCE-\allowbreak{}REVERSE-FORK.md} \\
@@ -672,9 +677,9 @@ network. The merge needs no clock. Scoring does: as soon as two works share even
 
 \subsection{Rival claims}
 
-If the same data appears under two authors, both records survive the merge and the pair is reported. It is not resolved. A proposal in the
-repository (\code{docs/DESIGN-layer-map.md}) separates two cases. If neither author could have seen the other's work, they share the credit. If one could have, it
-is a dispute. It is not built. A merge can also bring in text that overlaps with honest local work, and how credit should respond to that is \st{open}.
+If the same data appears under two authors, both records survive the merge and the pair is reported. It is not resolved. The rule decided for this is
+\st{designed}: if both authors locked in their work before either was public, they share one pot (Section~\ref{sec:added}), and a copy made later gets nothing. A claim that
+one of them took it from the other before that is a dispute. A merge can also bring in text that overlaps with honest local work, and how credit should respond to that is \st{open}.
 
 \subsection{Status}
 
@@ -835,6 +840,98 @@ One further idea is to measure usefulness on a small learning program. Teach it 
 If learner, task and baseline are all frozen before the contribution arrives, there is nobody left to persuade. In \Noesis{} this is \st{designed}. It has been tried only on small tasks in
 a separate public notebook.\footnote{\url{https://github.com/WGlynn/cadence-teachers}} Trust is moved by this and not removed, since whoever supplies most of the tasks decides the result.
 
+\subsection{Paying for what a work adds}
+\label{sec:added}
+
+The rules in this subsection and the next were decided on January 2, 2027, after the rest of this paper was written. They are \st{designed}. The running node does not use them, and they start from a measure of usefulness
+that does not exist yet.
+
+Suppose the usefulness of a set of works could be measured, for example with the test of Section~\ref{sec:judges}. Let $v(S)$ be what a learner gains from the works in $S$, with
+$v(\emptyset)=0$ and $v(S)\le v(T)$ whenever $S\subseteq T$. Works arrive in steps. Copies of public work are first taken out by date. Works that were locked in before any of them was public arrive in the same step, as one pot.
+Let $N_k$ be the works present after step $k$, and let $\phi_i(N_k)$ be the Shapley value \cite{shapley} of work $i$ among them: its average contribution over all orders in which the works of $N_k$ could have come.
+
+\begin{definition}[Paying for what was added]\label{def:added}
+Let $p_i(k)$ be the total paid to work $i$ after step $k$, with $p_i=0$ before it arrives. Put $\Delta_k=v(N_k)-v(N_{k-1})$ and $g_i=\max\bigl(0,\,\phi_i(N_k)-p_i(k-1)\bigr)$.
+If $\Delta_k=0$, nothing is paid. Otherwise
+\begin{equation}\label{eq:added}
+  p_i(k)=p_i(k-1)+\Delta_k\,\frac{g_i}{\sum_{j\in N_k} g_j}.
+\end{equation}
+\end{definition}
+
+In words: the new money is only what the new work added, and it goes to whoever the Shapley value says is still owed.
+
+\begin{proposition}\label{prop:added}
+For the rule of Definition~\ref{def:added}:
+\begin{enumerate}[label=(\roman*)]
+  \item after step $k$ the payments add up to $v(N_k)$;
+  \item no payment is ever reduced;
+  \item a step that adds nothing brings in no money;
+  \item if $v$ is convex, meaning that a work adds at least as much when more is already there, then $p_i(k)=\phi_i(N_k)$ at every step.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Assume (i) for $k-1$. Shapley values add up to the value of the whole, so $\sum_i\bigl(\phi_i(N_k)-p_i(k-1)\bigr)=\Delta_k$ and $\sum_i g_i\ge\Delta_k$. So \eqref{eq:added} is well defined when $\Delta_k>0$, and it pays out
+exactly $\Delta_k$. This gives (i). Parts (ii) and (iii) are read off the definition. For (iv), assume it for $k-1$. Add the newcomers of the step one at a time. In a convex game a new player never lowers another player's Shapley value \cite{sprumont}: put the newcomer at a random place in a
+random order, and the set of works before $i$ can only grow, so the contribution of $i$ cannot fall. The newcomers' own values are at least 0 because $v$ never falls. So every $\phi_i(N_k)-p_i(k-1)$ is at least 0, these differences add up to $\Delta_k$, and \eqref{eq:added} raises each payment to
+$\phi_i(N_k)$.
+\end{proof}
+
+The plain Shapley value, computed afresh at each step, would break (ii) and (iii). Say $A$ and $B$ are worth 1 together and nothing apart, and $C$ comes later and does the same job as $B$. Recomputing would cut $B$ from $1/2$ to $1/6$ and pay $C$ $1/6$ for adding nothing.
+Under \eqref{eq:added} $A$ and $B$ keep $1/2$ each and $C$ gets 0. The price is that, without convexity, the outcome can depend on the order of arrival.
+
+Why measure against what was already there? We tried three baselines on small learning programs (Cadence, by Bernhard Mueller), 15 per setting at five lesson lengths. Against what was already there, a new lesson raised test accuracy by 0.22 to 0.28. The same lesson taught
+again raised it by 0 at four lengths and by 0.06 at the shortest, and a different lesson that came second raised it by 0.19 to 0.25. If a work is instead paid by what is lost when it is removed, the original falls to 0 at four of five lengths once a copy exists, so a copycat could erase the author's pay.
+This was an exploratory run on a toy task with exact copies only, and the copy's zero is partly built in, because a lesson that has been mastered cannot be gained twice.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}Y Y@{}}
+\toprule
+Strategy & Result \\
+\midrule
+Copying public work, under any number of names & earns nothing when it arrives \\
+\midrule
+Cutting a needed work into 9 needed pieces & 90\% of a joint gain instead of 50\% \\
+Posting 9 copies of someone's work before the work that makes it pay & the author is left with 1\% instead of 50\%, unless the copies are recognized and taken out \\
+A real second finder who locks in under 9 names & the honest finder is left with 10\% instead of 50\% \\
+A trivial first step that every later work needs & half of what each later work makes \\
+Stealing work before it is public & the thief is paid, unless a dispute corrects it \\
+Supplying the test tasks & whoever supplies them decides \\
+\bottomrule
+\end{tabularx}
+\caption{Strategies against Definition~\ref{def:added}, by exact arithmetic on small cases. Only the first row is defended.}
+\label{tab:added}
+\end{table}
+
+Table~\ref{tab:added} lists what we tried against it. Giving each person one share would stop the cutting trick, but only if many names could be recognized as one person, which is \st{open}. The exact Shapley value also needs one test per subset of works, about a million for
+20 works. Averaging over random orders needs far fewer, at the price of some error.
+
+\subsection{Vouching for a newcomer}
+\label{sec:vouch}
+
+Another \st{designed} rule gives a work no standing until somebody who already has standing uses it. On its own it helps a ring with one trusted member, because most honest work is never used by anybody. It also needs a way in for people nobody knows yet.
+A vouch may start the scoring of a newcomer's work. It never earns the voucher standing. Whoever vouches puts up an amount, and if the newcomer turns out to be fake they lose half of it: half of what stands behind that vouch, not half of everything they have, so that one mistake or one trick cannot ruin them.
+
+\begin{proposition}\label{prop:vouch}
+Let a fake that is not caught bring in 1, let $\kappa$ be the amount put up for it alone, $s$ the share lost when it is caught, and $\psi$ the chance that it is caught. Vouching for a fake has negative expected value exactly when $\psi>1/(1+s\kappa)$.
+\end{proposition}
+\begin{proof}
+The expected value is $(1-\psi)-\psi s\kappa$.
+\end{proof}
+
+Only the product $s\kappa$ matters. With $\kappa=9$, losing everything needs $\psi>10\%$ and losing half needs $\psi>18.2\%$. With $\kappa=18$, losing half needs 10\% again. The words ``for it alone'' carry weight. If the same 9 stands behind $k$ vouches and each catch takes half of what is left, the
+expected value is $k(1-\psi)-9\bigl(1-(1-\psi/2)^k\bigr)$, which for large $k$ is positive at every $\psi<1$. With 100 fakes it is positive even at $\psi=0.9$.
+
+How large is $\psi$? The best link-based check we have tested, on crates.io records with rings we added ourselves, catches 73\% of a ring that stays quiet and 21\% of one that copies the habits of real accounts, after one careless vouch. After ten careless vouches it catches 11\% and 5\%. So
+$\kappa=9$ with half lost holds after one careless vouch and fails after ten. How much must be put up, who decides what is fake, and why anyone would vouch for no reward are \st{open}.
+
+\subsection{Evidence without surveillance}
+\label{sec:watch}
+
+The search for outside evidence has a limit: \Noesis{} does not watch people. A mechanism that has to monitor what individual developers do, such as who downloaded a work and how they used it, is ruled out. What a work did may be learned from the public record, from testing the work itself, or from
+a proof that somebody chooses to give. This has a price. Work that is used only in private is underpaid. And a proof that hides who somebody is cannot show that ten users are ten people. Programs that would score hidden text inside a zero-knowledge proof are written, but no proof has been produced.
+Nor does this make \Noesis{} private. What is posted is public, and everything posted with one key can be linked.
+
 \subsection{Limits}
 \label{sec:limits}
 
@@ -857,13 +954,14 @@ a separate public notebook.\footnote{\url{https://github.com/WGlynn/cadence-teac
 
 Three things hold. Standing does not depend on how many names an author uses. The finality rule needs both stake and contribution once both exist. Records of who made what can merge between networks without
 forcing agreement on what the work is worth. One thing cannot hold: no score that treats graphs of the same shape alike will separate every real collaboration from a careful imitation of it.
-What is left to solve is how to get evidence that something was useful to somebody independent, and what it costs to fake that. Until then, \Noesis{} is a
+What is left to solve is how to get evidence that something was useful to somebody independent, and what it costs to fake that. The rules of Sections~\ref{sec:added} and~\ref{sec:vouch} say what to do with such evidence. They do not supply it. Until then, \Noesis{} is a
 careful ledger of novelty. It is not yet a measure of value, and it does not yet treat people who arrive late fairly.
 
 \section*{Reproducing the numbers}
 \sloppy At commit \code{45135a9b}: \code{cargo test -{}-workspace} for the test counts; \code{cargo run -p noesis -{}-example wash\_sim} and \code{periphery\_sim} for
 Tables~\ref{tab:wash} and~\ref{tab:ev}; \code{data/deepfunding/RESULTS-RICH-JUDGE.md} and \code{RESULTS-FAITHFUL.md} for Table~\ref{tab:df};
 \code{data/crates/RESULTS.md} and \code{RESULTS-PERIPHERY.md} for the crates.io figures; \code{experiments/late-arrivals-2026-12-30} for the late-arrival figures.
+Added later the same day: \code{experiments/pay-what-it-added-2027-01-02} for Section~\ref{sec:added}; \code{experiments/vouch-half-2027-01-02} and \code{experiments/hidden-ring-2027-01-01} for Section~\ref{sec:vouch}.
 Formulas: \code{node/src/lib.rs} (\code{coverage}, \code{temporal\_novelty}, \code{flow}, \code{value}, \code{dispute}, \code{vesting}), \code{node/src/runtime.rs}
 (\code{finality}), \code{node/src/reconcile.rs}, and \code{onchain/noesis-core/src/lib.rs}.
 
@@ -872,6 +970,7 @@ Data: the crates.io database dump of July 15, 2026; the Deep Funding jury compar
 \section*{Acknowledgments}
 AI systems helped make this paper. The outline was developed with Gemini. The text, the proofs and the checks against the code were drafted with Claude, and separate Claude instances then attacked the draft, which corrected several claims.
 Counting each side of the finality vote as a share of its own total came out of a question by Boardy, an AI agent, in a review of an earlier explainer.
+Boardy also objected that paying only the first finder rewards racing, which led to the shared pot. VovkaBtelege proposed the amount a voucher puts up and raised the limit on surveillance. Bernhard Mueller wrote Cadence.
 
 \begin{thebibliography}{99}\small
 \bibitem{romer} P.~M. Romer. Endogenous technological change. \emph{Journal of Political Economy} 98(5, Part 2):S71--S102, 1990.
@@ -892,6 +991,8 @@ Counting each side of the finality vote as a share of its own total came out of 
 \bibitem{haber} S.~Haber and W.~S. Stornetta. How to time-stamp a digital document. \emph{Journal of Cryptology} 3(2):99--111, 1991.
 \bibitem{ckb} J.~Xie. Nervos CKB: a common knowledge base for crypto-economy. Nervos RFC 0002, 2018. \url{https://github.com/nervosnetwork/rfcs}
 \bibitem{smt} R.~Dahlberg, T.~Pulls and R.~Peeters. Efficient sparse Merkle trees: caching strategies and secure (non-)membership proofs. Cryptology ePrint Archive 2016/683, 2016.
+\bibitem{shapley} L.~S. Shapley. A value for n-person games. In \emph{Contributions to the Theory of Games, Volume II}, Annals of Mathematics Studies 28, pages 307--318. Princeton University Press, 1953.
+\bibitem{sprumont} Y.~Sprumont. Population monotonic allocation schemes for cooperative games with transferable utility. \emph{Games and Economic Behavior} 2(4):378--394, 1990.
 \bibitem{blake2} J.-P. Aumasson, S.~Neves, Z.~Wilcox-O'Hearn and C.~Winnerlein. BLAKE2: simpler, smaller, fast as MD5. In \emph{ACNS 2013}, LNCS, pages 119--135. Springer, 2013.
 \end{thebibliography}
 

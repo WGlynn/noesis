@@ -8,5 +8,6 @@
 - `split_rules.py`, `split_rules.out`: exact arithmetic on copies, co-finders, puzzle pieces, many names and the toll booth. Runs in a second. Case 4 and 5 use the
   averages measured in that lab's EXP-18.
 - `split_many.py`, `split_many.out`: the same question with three or more works that need each other. Exact arithmetic, a few seconds.
+- `convex_check.py`, `convex_check.out`: when the rule gives the plain Shapley value, and works that arrive as one group.
 
 Each brain learns the right answers on four of eight situations. A copy teaches the same four again, new work teaches the other four, and a useless lesson rewards coin flips.
