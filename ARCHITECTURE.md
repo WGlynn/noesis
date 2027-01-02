@@ -637,6 +637,9 @@ September-October 2026 research:
     crossover is half the task pool; about a third against an adversary who knows the task, derived, not
     measured). Transfer moves the honest-majority assumption from peers to tasks. That is progress, because a
     task has an answer that can be checked and a peer report doesn't, but it is not an escape.
+- **What the twin is compared with (ruled 2027-01-02, not built).** Pay what a work added to what was already there, and split one pot
+  per discovery between everybody who locked in before it was public. On toy brains a later copy then adds nothing, while "remove it
+  and see" lets a copy erase the author's pay. Open: a gain two works make together (`docs/DESIGN-pay-what-it-added.md`).
 - **Judges out of the contributor's reach** (`sessions/2026-10-19-judges-out-of-reach.md`). Law below state:
   a cheater can buy state (tokens, an aged account) but not law, so fix everything that judges (model, task,
   baseline, rules) before the work it judges arrives. Adopted 2026-10-21: a frozen judge pins its whole setup

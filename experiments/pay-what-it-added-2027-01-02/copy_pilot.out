@@ -1,0 +1,40 @@
+
+lesson 50, 15 brains; accuracy: fresh 0.508 O1 0.725 N 0.525 O1+copy 0.783 O1+N 0.608 O1+O2 0.975
+  first work, vs knows-nothing lesson    +0.200 (se 0.048)
+  copy after it, vs no extra lesson      +0.058 (se 0.027)
+  copy after it, vs knows-nothing lesson +0.175 (se 0.040)
+  new work after it, vs no extra lesson  +0.250 (se 0.027)
+  original, 'remove it and see', no copy +0.217 (se 0.026)
+  original, 'remove it and see', copied  +0.058 (se 0.027)
+
+lesson 100, 15 brains; accuracy: fresh 0.508 O1 0.783 N 0.525 O1+copy 0.783 O1+N 0.592 O1+O2 1.000
+  first work, vs knows-nothing lesson    +0.258 (se 0.051)
+  copy after it, vs no extra lesson      +0.000 (se 0.000)
+  copy after it, vs knows-nothing lesson +0.192 (se 0.038)
+  new work after it, vs no extra lesson  +0.217 (se 0.029)
+  original, 'remove it and see', no copy +0.275 (se 0.037)
+  original, 'remove it and see', copied  +0.000 (se 0.000)
+
+lesson 200, 15 brains; accuracy: fresh 0.508 O1 0.792 N 0.533 O1+copy 0.792 O1+N 0.617 O1+O2 1.000
+  first work, vs knows-nothing lesson    +0.258 (se 0.038)
+  copy after it, vs no extra lesson      +0.000 (se 0.000)
+  copy after it, vs knows-nothing lesson +0.175 (se 0.032)
+  new work after it, vs no extra lesson  +0.208 (se 0.026)
+  original, 'remove it and see', no copy +0.283 (se 0.038)
+  original, 'remove it and see', copied  +0.000 (se 0.000)
+
+lesson 400, 15 brains; accuracy: fresh 0.508 O1 0.792 N 0.575 O1+copy 0.792 O1+N 0.550 O1+O2 1.000
+  first work, vs knows-nothing lesson    +0.217 (se 0.057)
+  copy after it, vs no extra lesson      +0.000 (se 0.000)
+  copy after it, vs knows-nothing lesson +0.242 (se 0.035)
+  new work after it, vs no extra lesson  +0.208 (se 0.026)
+  original, 'remove it and see', no copy +0.283 (se 0.038)
+  original, 'remove it and see', copied  +0.000 (se 0.000)
+
+lesson 1600, 15 brains; accuracy: fresh 0.508 O1 0.792 N 0.533 O1+copy 0.792 O1+N 0.492 O1+O2 0.983
+  first work, vs knows-nothing lesson    +0.258 (se 0.052)
+  copy after it, vs no extra lesson      +0.000 (se 0.000)
+  copy after it, vs knows-nothing lesson +0.300 (se 0.051)
+  new work after it, vs no extra lesson  +0.192 (se 0.034)
+  original, 'remove it and see', no copy +0.283 (se 0.038)
+  original, 'remove it and see', copied  +0.000 (se 0.000)

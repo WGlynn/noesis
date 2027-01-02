@@ -1,0 +1,45 @@
+
+1. late copy
+  added on arrival         orig 4.000  copy 0.000   sum 4.000 of 4.000
+  remove and see           orig 0.000  copy 0.000   sum 0.000 of 4.000
+  split over everybody     orig 2.000  copy 2.000   sum 4.000 of 4.000
+  rounds (ruling 3+6)      orig 4.000  copy 0.000   sum 4.000 of 4.000
+  rounds + shared pieces   orig 4.000  copy 0.000   sum 4.000 of 4.000
+
+2. two honest finders, locked in before publication
+  added on arrival         ann 4.000  bob 0.000   sum 4.000 of 4.000
+  remove and see           ann 0.000  bob 0.000   sum 0.000 of 4.000
+  split over everybody     ann 2.000  bob 2.000   sum 4.000 of 4.000
+  rounds (ruling 3+6)      ann 2.000  bob 2.000   sum 4.000 of 4.000
+  rounds + shared pieces   ann 2.000  bob 2.000   sum 4.000 of 4.000
+
+3. finders who overlap by half
+  added on arrival         ann 4.000  bob 2.000   sum 6.000 of 6.000
+  remove and see           ann 2.000  bob 2.000   sum 4.000 of 6.000
+  split over everybody     ann 3.000  bob 3.000   sum 6.000 of 6.000
+  rounds (ruling 3+6)      ann 3.000  bob 3.000   sum 6.000 of 6.000
+  rounds + shared pieces   ann 3.000  bob 3.000   sum 6.000 of 6.000
+
+4. two pieces that only work together (measured on brains, EXP-18), lock first
+  added on arrival         lock 0.083  key 0.438   sum 0.521 of 0.521
+  remove and see           lock 0.459  key 0.438   sum 0.897 of 0.521
+  split over everybody     lock 0.271  key 0.250   sum 0.521 of 0.521
+  rounds (ruling 3+6)      lock 0.083  key 0.438   sum 0.521 of 0.521
+  rounds + shared pieces   lock 0.271  key 0.250   sum 0.521 of 0.521
+
+5. same, key first
+  added on arrival         key 0.062  lock 0.459   sum 0.521 of 0.521
+  remove and see           key 0.438  lock 0.459   sum 0.897 of 0.521
+  split over everybody     key 0.250  lock 0.271   sum 0.521 of 0.521
+  rounds (ruling 3+6)      key 0.062  lock 0.459   sum 0.521 of 0.521
+  rounds + shared pieces   key 0.250  lock 0.271   sum 0.521 of 0.521
+
+6. bob really found it too, but locks in under 9 names: ann gets 0.4 of 4; with one name each she gets 2.0
+7. ann found it alone, bob saw it after she published and posts 9 copies: ann 4.0 of 4, bob 0
+8. one author, one work cut into 4 pieces or sent whole: 4.0 against 4.0
+
+9. toll booth: a trivial first step everybody needs (worth 0 alone), then n later works worth 1 each that need it
+   n=  1  added on arrival: first step 0, each later work 1.  split: first step 0.5, each later work 0.5
+   n=  5  added on arrival: first step 0, each later work 1.  split: first step 2.5, each later work 0.5
+   n= 20  added on arrival: first step 0, each later work 1.  split: first step 10.0, each later work 0.5
+   n=100  added on arrival: first step 0, each later work 1.  split: first step 50.0, each later work 0.5

@@ -91,6 +91,8 @@ contribution adapter** — a first-class import interface, not a bespoke bridge.
   contribution arriving from two source chains is credited once, to the earliest provable commit. The
   commit-reveal order is the canonical clock; imports carry their source timestamp as evidence, subject
   to the same novelty rule.
+  (Superseded 2027-01-02: it is still credited once, but split between everybody who locked in before it was public, not
+  given to the earliest. `DESIGN-pay-what-it-added.md`.)
 - **The import boundary is an airgap, and must be treated as one.** Trusting a foreign chain's
   attestation is exactly the blockchain-vs-reality airgap. The adapter does not assume foreign
   honesty; it bonds and disputes imported attestations like any other value claim, and the HodgeRank

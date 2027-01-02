@@ -119,6 +119,9 @@ the reference; the stability reserve is built but unwired; economics are unset (
 
 ## 4. Rival authorship: the split is the rule, and first commit pays nobody (proposal)
 
+> Ruled 2027-01-02: one pot per discovery, split between everybody who locked in before it was public. The pot is what the
+> work added to what was already there. See `DESIGN-pay-what-it-added.md`, which also lists what still beats it. Not built.
+
 `rival_claims` surfaces the collision; this section is what happens next. The 10-22 note listed three
 resolutions: priority, a plagiarism dispute, or a coalition. Boardy objected (10-22) that
 first-commit-wins fights the thesis: it rewards racing, lets a rough early version beat a good later
