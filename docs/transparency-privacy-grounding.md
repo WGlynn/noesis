@@ -69,6 +69,24 @@ So the factoring composes into a single sentence:
 > rule **correctly applied even when the data it ran on is hidden**. Public rule, private inputs,
 > verifiable either way.
 
+## Hard limit: Noesis doesn't watch people (2027-01-02)
+
+Raised by VovkaBtelege, agreed by Will the same day. **If a mechanism has to monitor what individual developers do, it is out.** That covers tracking who downloaded
+something and how they used it. What a work did may be learned in three ways (his list):
+
+1. **The public record**, such as published dependency files.
+2. **Testing the work itself** in isolation, without linking it to who uses it. The with-and-without test in [DESIGN-pay-what-it-added](DESIGN-pay-what-it-added.md) is this kind.
+3. **A proof somebody chooses to give** that hides who they are and what they use it for. Designed here as Fits 2 to 4, not built.
+
+What it costs, and what it leaves open:
+
+- **Work used only in private is underpaid**, unless a user chooses to show it.
+- **A private proof doesn't stop fakes.** It can show that code passed a test. It doesn't show that the test was a good one, or that ten provers are ten people, because
+  hiding who they are is the point. The `nullifier` below stops one work from counting twice, not one person.
+- **One person with many names** can't be caught by watching them either. That problem stays open, with one way to solve it ruled out.
+- **Not settled:** the fake-ring signs we tested ([fake-work log](research/fake-work-log.md)) read patterns in single accounts, but only from the public record.
+- The node has not been checked against this limit yet.
+
 ## The two artifacts that demonstrate it
 
 - **`onchain/zk-finalize/`** — Fit 1. Public inputs, public rule, succinct public verdict. *Axis-A

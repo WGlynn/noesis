@@ -700,6 +700,9 @@ claimed for demonstrated vectors only, never as a finished proof.
 
 ## Security model — see `SECURITY.md` (read it; don't paraphrase from here)
 
+- **Hard limit (2027-01-02): Noesis doesn't watch people.** A mechanism that has to monitor individual developers is out; what a work did is learned from the public
+  record, from testing the work itself, or from a proof somebody chooses to give (`docs/transparency-privacy-grounding.md`). The node hasn't been checked against this yet.
+
 Five attack classes, honest status: (1) `v(S)` gameability ✅ built (reference+runtime),
 isomorphism-invariance open; (2) DoS/spam — economic ✅, **resource-DoS Bound A (mempool cap)
 ✅, Bound B commit-deposit ✅ (reference layer, inert by default)**; (3) double-spend ✅ reference / 🟡 deploy-coupled crypto;
